@@ -5,12 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>DEAD HOOK</title>
 <style>
+  /* =========================================================================
+     DEAD HOOK — STRICT NO-RED / NO-BLUE-YELLOW MOBILE-FIRST TELEMETRY THEME
+     Approved Palette Only:
+     #08090c, #12151c, #1f2430, #cbd5e1, #f8fafc,
+     #00e5ff (cyan), #0d9488 (teal), #10b981 (emerald), #a855f7 (royal purple)
+     ========================================================================= */
   :root {
     --bg-0: #08090c;
     --bg-1: #12151c;
     --bg-2: #1f2430;
-    --bg-3: #2a3140;
-    --border: #2d3545;
+    --border: #2a3140;
     --silver: #cbd5e1;
     --muted: #8b98ad;
     --white: #f8fafc;
@@ -22,9 +27,16 @@
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
-    margin: 0; padding: 0;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
     background: var(--bg-0);
     color: var(--silver);
     font-family: var(--sans);
@@ -45,118 +57,355 @@
   .bold { font-weight: 700; }
 
   @keyframes pulsePurple {
-    0%, 100% { box-shadow: 0 0 6px var(--purple); border-color: var(--purple); color: var(--purple); }
-    50% { box-shadow: 0 0 22px var(--purple), inset 0 0 12px rgba(168, 85, 247, 0.35); border-color: var(--white); color: var(--white); }
+    0%, 100% {
+      box-shadow: 0 0 6px var(--purple);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+    50% {
+      box-shadow: 0 0 20px var(--purple), inset 0 0 10px rgba(168, 85, 247, 0.35);
+      border-color: var(--white);
+      color: var(--white);
+    }
   }
-  @keyframes flashWhite {
-    0%, 100% { background: var(--bg-2); color: var(--white); }
-    50% { background: var(--white); color: var(--bg-0); }
-  }
-  .pulse-purple { animation: pulsePurple 0.6s infinite; }
-  .flash-warn { animation: flashWhite 0.45s infinite; }
+  .pulse-purple { animation: pulsePurple 0.65s infinite; }
 
-  /* TOP HUD */
+  /* =========================================================================
+     COMPACT MOBILE-FIRST HUD & HORIZONTAL NAV
+     ========================================================================= */
   #hud {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(8, 9, 12, 0.96);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8, 9, 12, 0.97);
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(8px);
-    padding: 8px 12px;
+    padding: 8px 10px;
   }
-  .hud-row {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px 14px; max-width: 1440px; margin: 0 auto;
+  .hud-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .brand {
-    font-family: var(--mono); font-weight: 900; letter-spacing: 1px;
-    color: var(--white); font-size: 15px; display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--white);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
   }
-  .brand span { color: var(--cyan); }
-  .hud-stats {
-    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
-    font-family: var(--mono); font-size: 12px;
+  .brand span.accent { color: var(--cyan); }
+  .hud-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
   }
   .hud-chip {
-    background: var(--bg-1); border: 1px solid var(--border);
-    padding: 4px 8px; border-radius: 4px; white-space: nowrap;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
   }
   .hud-chip strong { color: var(--white); }
   .hud-chip.cash strong { color: var(--emerald); }
-  .hud-chip.trend { border-color: var(--teal); color: var(--cyan); }
+  .hud-chip.trend {
+    border-color: var(--teal);
+    color: var(--cyan);
+    white-space: normal;
+    line-height: 1.25;
+  }
 
-  /* NAV */
   #nav {
     background: var(--bg-1);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  #nav::-webkit-scrollbar { display: none; }
   .nav-inner {
-    display: flex; gap: 4px; padding: 6px 10px;
-    max-width: 1440px; margin: 0 auto; min-width: max-content;
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+    max-width: 1280px;
+    margin: 0 auto;
+    min-width: max-content;
   }
   .nav-btn {
-    background: var(--bg-2); color: var(--silver);
-    border: 1px solid var(--border); border-radius: 4px;
-    padding: 7px 11px; font-family: var(--mono); font-size: 12px; font-weight: 700;
-    cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    background: var(--bg-2);
+    color: var(--silver);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 12px;
+    min-height: 40px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
     transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
   .nav-btn:hover { border-color: var(--cyan); color: var(--white); }
   .nav-btn.active {
-    background: var(--cyan); color: var(--bg-0); border-color: var(--cyan);
+    background: var(--cyan);
+    color: var(--bg-0);
+    border-color: var(--cyan);
   }
   .nav-btn.god-tab { border-color: var(--purple); color: var(--purple); }
-  .nav-btn.god-tab.active { background: var(--purple); color: var(--white); border-color: var(--purple); }
+  .nav-btn.god-tab.active {
+    background: var(--purple);
+    color: var(--white);
+    border-color: var(--purple);
+  }
 
-  /* MAIN LAYOUT */
+  /* =========================================================================
+     MOBILE-FIRST LAYOUT GRIDS
+     ========================================================================= */
   #app {
-    max-width: 1440px; margin: 0 auto; padding: 12px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px;
   }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .grid-sidebar { display: grid; grid-template-columns: 340px 1fr; gap: 12px; }
-  @media (max-width: 960px) {
-    .grid-2, .grid-3, .grid-sidebar { grid-template-columns: 1fr; }
+  .layout-2,
+  .layout-sidebar,
+  .card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
-  /* CARDS & PANELS */
-  .card {
+  @media (min-width: 900px) {
+    #app { padding: 14px; }
+    .hud-inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .layout-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .layout-sidebar { grid-template-columns: 350px minmax(0, 1fr); gap: 12px; }
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+
+  /* =========================================================================
+     PANELS, TELEMETRY CARDS & STAT CHIPS
+     ========================================================================= */
+  .panel {
     background: var(--bg-1);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
-  .card-title {
-    font-family: var(--mono); font-size: 13px; font-weight: 800;
-    color: var(--white); text-transform: uppercase; letter-spacing: 0.8px;
-    border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 0 0 10px 0;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin: 0 0 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
+
+  .t-card {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .t-card.active-card {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.25);
+  }
+  .t-card.rare-card {
+    border-color: var(--purple);
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.25);
+  }
+  .t-card.done-card {
+    border-color: var(--emerald);
+  }
+  .t-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .t-card-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .t-card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+
+  .stat-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .stat-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .stat-chip {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 7px;
+    min-width: 0;
+  }
+  .stat-chip .k {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .stat-chip .v {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(42, 49, 64, 0.6);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .stat-kv span:first-child { color: var(--muted); }
+  .stat-kv span:last-child {
+    color: var(--white);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  /* =========================================================================
+     BADGES, SUB-TABS, BUTTONS & INPUTS (40px+ TOUCH TARGETS)
+     ========================================================================= */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    background: var(--bg-2);
+    color: var(--silver);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .badge-cyan { border-color: var(--cyan); color: var(--cyan); }
+  .badge-emerald { border-color: var(--emerald); color: var(--emerald); }
+  .badge-purple { border-color: var(--purple); color: var(--purple); }
+  .badge-teal {
+    border-color: var(--teal);
+    color: var(--white);
+    background: rgba(13, 148, 136, 0.25);
+  }
+
   .sub-tabs {
-    display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
   }
   .sub-btn {
-    background: var(--bg-2); color: var(--silver); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 4px; font-family: var(--mono); font-size: 11px;
-    font-weight: 700; cursor: pointer; touch-action: manipulation;
+    background: var(--bg-2);
+    color: var(--silver);
+    border: 1px solid var(--border);
+    padding: 0 11px;
+    min-height: 40px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
   }
-  .sub-btn.active { background: var(--teal); color: var(--white); border-color: var(--cyan); }
+  .sub-btn.active {
+    background: var(--teal);
+    color: var(--white);
+    border-color: var(--cyan);
+  }
 
-  /* BUTTONS */
   .btn {
-    background: var(--bg-2); color: var(--white);
-    border: 1px solid var(--border); border-radius: 4px;
-    padding: 7px 12px; font-family: var(--mono); font-size: 12px; font-weight: 700;
-    cursor: pointer; touch-action: manipulation; display: inline-flex;
-    align-items: center; justify-content: center; gap: 6px;
+    background: var(--bg-2);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 14px;
+    min-height: 40px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
   }
   .btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   .btn-cyan { background: var(--cyan); color: var(--bg-0); border-color: var(--cyan); }
   .btn-cyan:hover:not(:disabled) { background: var(--white); color: var(--bg-0); border-color: var(--white); }
   .btn-emerald { background: var(--emerald); color: var(--bg-0); border-color: var(--emerald); }
@@ -164,164 +413,233 @@
   .btn-teal { background: var(--teal); color: var(--white); border-color: var(--teal); }
   .btn-purple { background: var(--purple); color: var(--white); border-color: var(--purple); }
   .btn-purple:hover:not(:disabled) { background: var(--white); color: var(--bg-0); }
-  .btn-sm { padding: 4px 8px; font-size: 11px; }
-  .btn-lg { padding: 13px 18px; font-size: 14px; }
+  .btn-lg { min-height: 48px; padding: 0 18px; font-size: 14px; }
   .btn-block { width: 100%; }
 
-  /* INPUTS */
-  input[type="text"], input[type="number"], select, textarea {
-    background: var(--bg-0); color: var(--white);
-    border: 1px solid var(--border); border-radius: 4px;
-    padding: 6px 8px; font-family: var(--mono); font-size: 12px;
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    background: var(--bg-0);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    min-height: 40px;
+    font-family: var(--mono);
+    font-size: 13px;
+    width: 100%;
+    max-width: 100%;
   }
   input[type="range"] {
-    width: 100%; accent-color: var(--cyan); cursor: pointer;
+    width: 100%;
+    height: 30px;
+    accent-color: var(--cyan);
+    cursor: pointer;
   }
-  label { font-size: 12px; color: var(--silver); }
-
-  /* BADGES */
-  .badge {
-    display: inline-block; padding: 2px 6px; border-radius: 3px;
-    font-family: var(--mono); font-size: 10px; font-weight: 800;
-    text-transform: uppercase; letter-spacing: 0.4px;
-    background: var(--bg-2); color: var(--silver); border: 1px solid var(--border);
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--silver);
+    margin-bottom: 3px;
   }
-  .badge-cyan { border-color: var(--cyan); color: var(--cyan); }
-  .badge-emerald { border-color: var(--emerald); color: var(--emerald); }
-  .badge-purple { border-color: var(--purple); color: var(--purple); }
-  .badge-teal { border-color: var(--teal); color: var(--white); background: rgba(13,148,136,0.25); }
 
-  /* PROGRESS BARS */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 700px) {
+    .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* =========================================================================
+     PROGRESS BARS, CHRISTMAS TREE, SHIFT LIGHT & TIME SLIP
+     ========================================================================= */
   .bar-wrap {
-    background: var(--bg-0); border: 1px solid var(--border);
-    border-radius: 4px; height: 16px; overflow: hidden; position: relative;
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    height: 20px;
+    overflow: hidden;
+    position: relative;
   }
   .bar-fill {
-    height: 100%; width: 0%; transition: width 0.05s linear;
+    height: 100%;
+    width: 0%;
+    transition: width 0.05s linear;
     background: var(--cyan);
   }
   .bar-fill.emerald { background: var(--emerald); }
   .bar-fill.teal { background: var(--teal); }
   .bar-fill.purple { background: var(--purple); }
-  .bar-fill.silver { background: var(--silver); }
   .bar-label {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 6px; font-family: var(--mono); font-size: 10px; font-weight: 800;
-    color: var(--white); text-shadow: 0 1px 2px #000;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--white);
+    text-shadow: 0 1px 2px #000;
   }
 
-  /* TABLES */
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table {
-    width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px;
-  }
-  th, td {
-    text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  th {
-    background: var(--bg-2); color: var(--cyan); font-size: 11px;
-    text-transform: uppercase; letter-spacing: 0.5px;
-  }
-  tr:hover td { background: rgba(0, 229, 255, 0.04); }
-  tr.selected-row td { background: rgba(0, 229, 255, 0.12); }
-
-  /* CHRISTMAS TREE LEDS */
   .tree-housing {
-    background: var(--bg-0); border: 2px solid var(--border); border-radius: 8px;
-    padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px;
-    width: 150px; margin: 0 auto;
+    background: var(--bg-0);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 156px;
+    margin: 0 auto;
   }
-  .tree-row { display: flex; gap: 14px; align-items: center; justify-content: center; }
+  .tree-row { display: flex; gap: 16px; align-items: center; justify-content: center; }
   .bulb {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #1a1f2b; border: 2px solid #2d3545;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #1a1f2b;
+    border: 2px solid #2d3545;
     transition: background 0.03s, box-shadow 0.03s;
   }
-  .bulb.sm { width: 14px; height: 14px; }
+  .bulb.sm { width: 15px; height: 15px; }
   .bulb.on-silver { background: var(--white); border-color: var(--silver); box-shadow: 0 0 12px var(--white); }
   .bulb.on-cyan { background: var(--cyan); border-color: var(--white); box-shadow: 0 0 16px var(--cyan); }
   .bulb.on-emerald { background: var(--emerald); border-color: var(--white); box-shadow: 0 0 20px var(--emerald); }
   .bulb.on-purple { background: var(--purple); border-color: var(--white); box-shadow: 0 0 22px var(--purple); animation: pulsePurple 0.4s infinite; }
 
-  /* SHIFT LIGHT */
   .shift-light {
-    padding: 8px 12px; border-radius: 4px; text-align: center;
-    font-family: var(--mono); font-weight: 900; font-size: 13px; letter-spacing: 1px;
-    background: var(--bg-0); border: 2px solid var(--border); color: var(--muted);
+    padding: 10px 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-family: var(--mono);
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    background: var(--bg-0);
+    border: 2px solid var(--border);
+    color: var(--muted);
   }
   .shift-light.cyan { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(0,229,255,0.3); }
   .shift-light.emerald { border-color: var(--emerald); color: var(--bg-0); background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
   .shift-light.purple { border-color: var(--purple); color: var(--white); background: var(--purple); animation: pulsePurple 0.3s infinite; }
 
-  /* TIME SLIP */
-  .timeslip {
-    background: var(--bg-0); border: 1px dashed var(--silver);
-    padding: 12px; font-family: var(--mono); font-size: 12px; color: var(--white);
-    white-space: pre-wrap; line-height: 1.5; border-radius: 4px;
+  .track-lane {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .track-markers {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
   }
 
-  /* TOAST */
+  .timeslip {
+    background: var(--bg-0);
+    border: 1px dashed var(--silver);
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--white);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+    border-radius: 6px;
+  }
+
+  .callout {
+    background: var(--bg-0);
+    border-left: 3px solid var(--purple);
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .manual-body h3 { color: var(--cyan); font-family: var(--mono); margin: 14px 0 6px; font-size: 14px; }
+  .manual-body p { margin: 0 0 10px; color: var(--silver); }
+  .manual-body ul, .manual-body ol { margin: 0 0 10px; padding-left: 18px; }
+  .manual-body li { margin-bottom: 5px; }
+
+  .scroll-list {
+    max-height: 520px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+
+  /* TOASTS */
   #toast-box {
-    position: fixed; bottom: 14px; right: 14px; z-index: 999;
-    display: flex; flex-direction: column; gap: 6px; max-width: 340px;
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
     pointer-events: none;
   }
   .toast {
-    background: var(--bg-1); border: 1px solid var(--cyan); color: var(--white);
-    padding: 8px 12px; border-radius: 4px; font-family: var(--mono); font-size: 12px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    background: var(--bg-1);
+    border: 1px solid var(--cyan);
+    color: var(--white);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    max-width: 360px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
   }
   .toast.purple { border-color: var(--purple); }
   .toast.emerald { border-color: var(--emerald); }
-
-  /* TRACK VISUALIZER */
-  .track-lane {
-    background: var(--bg-0); border: 1px solid var(--border); border-radius: 4px;
-    padding: 6px 8px; margin-bottom: 6px;
-  }
-  .track-markers {
-    display: flex; justify-content: space-between; font-family: var(--mono);
-    font-size: 10px; color: var(--muted); margin-top: 3px;
-  }
-
-  /* MANUAL */
-  .manual-body h3 { color: var(--cyan); font-family: var(--mono); margin: 14px 0 6px; font-size: 14px; }
-  .manual-body p { margin: 0 0 10px; color: var(--silver); }
-  .manual-body ul { margin: 0 0 10px; padding-left: 18px; }
-  .manual-body li { margin-bottom: 4px; }
-  .manual-callout {
-    background: var(--bg-0); border-left: 3px solid var(--purple);
-    padding: 8px 12px; margin: 10px 0; font-family: var(--mono); font-size: 12px; color: var(--white);
-  }
-
-  .stat-kv {
-    display: flex; justify-content: space-between; padding: 3px 0;
-    border-bottom: 1px solid rgba(45,53,69,0.5); font-family: var(--mono); font-size: 12px;
-  }
-  .stat-kv span:first-child { color: var(--muted); }
-  .stat-kv span:last-child { color: var(--white); font-weight: 700; }
-
-  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .scroll-box { max-height: 460px; overflow-y: auto; padding-right: 4px; }
 </style>
 </head>
 <body>
 
+<!-- TOP TELEMETRY HUD -->
 <div id="hud">
-  <div class="hud-row">
-    <div class="brand">DEAD <span>HOOK</span> <span class="badge badge-teal" id="hud-prestige">TIER 1</span></div>
-    <div class="hud-stats">
-      <div class="hud-chip cash">CASH: <strong id="hud-cash">$0</strong></div>
-      <div class="hud-chip">WK <strong id="hud-week">1</strong> | <strong id="hud-season">SPRING</strong></div>
-      <div class="hud-chip trend" id="hud-trend">MARKET: STABLE</div>
-      <div class="hud-chip">BAYS: <strong id="hud-bays">1/2</strong></div>
-      <div class="hud-chip">CAR: <strong id="hud-car">NONE</strong> (<span class="text-cyan" id="hud-hp">0 HP</span> | <span class="text-emerald" id="hud-et">--</span>)</div>
+  <div class="hud-inner">
+    <div class="hud-top">
+      <div class="brand">DEAD <span class="accent">HOOK</span> <span class="badge badge-teal" id="hud-prestige">DYNASTY 1</span></div>
       <div class="hud-chip text-muted" id="hud-save">SAVED</div>
+    </div>
+    <div class="hud-chips">
+      <div class="hud-chip cash">CASH <strong id="hud-cash">$25,000</strong></div>
+      <div class="hud-chip">WK <strong id="hud-week">1</strong> <strong id="hud-season">SPR</strong></div>
+      <div class="hud-chip">BAYS <strong id="hud-bays">1/4</strong></div>
+      <div class="hud-chip"><strong id="hud-car">EG6 SiR</strong> · <span class="text-cyan" id="hud-hp">0 HP</span> · <span class="text-emerald" id="hud-et">--</span></div>
+      <div class="hud-chip trend" id="hud-trend">MARKET: BALANCED</div>
     </div>
   </div>
 </div>
 
+<!-- HORIZONTAL SCROLLABLE NAV -->
 <div id="nav">
   <div class="nav-inner" id="nav-buttons">
     <button class="nav-btn active" data-tab="strip">DRAG STRIP</button>
@@ -337,6 +655,7 @@
   </div>
 </div>
 
+<!-- MAIN CONTENT -->
 <div id="app">
   <section id="tab-strip" class="tab-panel active"></section>
   <section id="tab-practice" class="tab-panel"></section>
@@ -357,11 +676,11 @@
   'use strict';
 
   /* =========================================================================
-     1. MASTER GAME DATA: 30 CARS, SWAPS, PARTS, BODY KITS, 20x25 TIERS, 50 RIVALS
+     1. MASTER GAME DATA (30 CARS, SWAPS, PARTS, BODY KITS, 20x25 TIERS, 50 RIVALS)
      ========================================================================= */
 
   const CARS_DB = [
-    // JDM CLASSICS (10)
+    // JDM Classics (10)
     { id: 'stagea_260rs', name: 'Nissan Stagea 260RS (WC34)', cls: 'JDM', body: 'Wagon', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 280, weight: 3790, cd: 0.36, value: 48000 },
     { id: 'skyline_r32', name: 'Nissan Skyline GT-R (R32)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 280, weight: 3153, cd: 0.40, value: 62000 },
     { id: 'skyline_r34', name: 'Nissan Skyline GT-R (R34)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 320, weight: 3439, cd: 0.34, value: 185000 },
@@ -372,21 +691,21 @@
     { id: 'evo_vi', name: 'Mitsubishi Lancer Evo VI', cls: 'JDM', body: 'Sedan', dt: 'AWD', engine: '4G63T 2.0L I4 Turbo', cyl: '4-Cyl', hp: 276, weight: 2998, cd: 0.34, value: 52000 },
     { id: 'impreza_22b', name: 'Subaru Impreza 22B STi', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'EJ22G 2.2L Flat-4 Turbo', cyl: '4-Cyl', hp: 280, weight: 2800, cd: 0.35, value: 240000 },
     { id: 'silvia_s15', name: 'Nissan Silvia S15 Spec-R', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'SR20DET 2.0L I4 Turbo', cyl: '4-Cyl', hp: 247, weight: 2734, cd: 0.31, value: 44000 },
-    // PORSCHE (6)
+    // Porsche (6)
     { id: 'porsche_930', name: '1978 Porsche 930 Turbo', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: '3.3L Air-Cooled Flat-6 T', cyl: 'F6', hp: 296, weight: 2866, cd: 0.38, value: 195000 },
     { id: 'porsche_964rs', name: '1991 Porsche 964 Carrera RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'M64/03 3.6L Flat-6 NA', cyl: 'F6', hp: 260, weight: 2690, cd: 0.32, value: 275000 },
     { id: 'porsche_993gt2', name: '1996 Porsche 993 GT2', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'M64/60R 3.6L Flat-6 TT', cyl: 'F6', hp: 430, weight: 2855, cd: 0.34, value: 950000 },
     { id: 'porsche_996t', name: '2004 Porsche 996 Turbo', cls: 'Porsche', body: 'Coupe', dt: 'AWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 415, weight: 3395, cd: 0.31, value: 82000 },
     { id: 'porsche_997gt2rs', name: '2011 Porsche 997 GT2 RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 620, weight: 3020, cd: 0.34, value: 420000 },
     { id: 'porsche_991gt3rs', name: '2019 Porsche 991.2 GT3 RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: '4.0L Flat-6 NA', cyl: 'F6', hp: 520, weight: 3153, cd: 0.35, value: 265000 },
-    // AUDI (6)
+    // Audi (6)
     { id: 'audi_urquattro', name: '1984 Audi Sport Quattro (Ur-Quattro)', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: '2.1L 20V I5 Turbo', cyl: 'I5', hp: 302, weight: 2866, cd: 0.42, value: 380000 },
     { id: 'audi_rs2', name: '1994 Audi RS2 Avant', cls: 'Audi', body: 'Wagon', dt: 'AWD', engine: 'ADU 2.2L I5 Turbo', cyl: 'I5', hp: 311, weight: 3516, cd: 0.34, value: 88000 },
     { id: 'audi_rs4b5', name: '2001 Audi RS4 Avant (B5)', cls: 'Audi', body: 'Wagon', dt: 'AWD', engine: 'ASJ 2.7L V6 Bi-Turbo', cyl: 'V6', hp: 375, weight: 3571, cd: 0.33, value: 74000 },
     { id: 'audi_ttrs', name: '2013 Audi TTRS (5-Cyl)', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: 'CEPA 2.5L I5 Turbo', cyl: 'I5', hp: 360, weight: 3306, cd: 0.32, value: 46000 },
     { id: 'audi_rs3', name: '2018 Audi RS3 Sedan', cls: 'Audi', body: 'Sedan', dt: 'AWD', engine: 'DAZA 2.5L I5 Turbo', cyl: 'I5', hp: 400, weight: 3593, cd: 0.31, value: 54000 },
     { id: 'audi_r8v10', name: '2020 Audi R8 V10 Performance', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: '5.2L V10 FSI', cyl: 'V10', hp: 602, weight: 3627, cd: 0.34, value: 185000 },
-    // AMERICAN MUSCLE (8)
+    // American Muscle (8)
     { id: 'chevelle_ss454', name: '1969 Chevrolet Chevelle SS 454', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS6 454ci Big Block V8', cyl: 'V8', hp: 450, weight: 3850, cd: 0.44, value: 115000 },
     { id: 'hemi_cuda', name: '1970 Plymouth Hemi \'Cuda', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '426ci Hemi V8', cyl: 'V8', hp: 425, weight: 3780, cd: 0.43, value: 340000 },
     { id: 'buick_gnx', name: '1987 Buick Grand National GNX', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '3.8L V6 Garrett Turbo', cyl: 'V6', hp: 300, weight: 3545, cd: 0.38, value: 195000 },
@@ -454,9 +773,9 @@
 
   const BODY_KITS = [
     { id: 'stock', name: 'Factory OEM Bodywork', weightDelta: 0, cdDelta: 0, stability: 1.0, prestige: 1.0, chute: false, cost: 0, synergy: [], desc: 'Clean factory panels.' },
-    { id: 'rwb', name: 'RWB (RAUH-Welt Begriff)', weightDelta: 25, cdDelta: 0.02, stability: 1.15, prestige: 1.48, chute: false, cost: 42000, synergy: ['porsche_930','porsche_964rs','porsche_993gt2'], desc: 'Hand-cut Nakai-San widebody. Massive air-cooled Porsche collector synergy (+45%).' },
-    { id: 'rocketbunny', name: 'Rocket Bunny / Pandem Widebody', weightDelta: 15, cdDelta: 0.01, stability: 1.12, prestige: 1.36, chute: false, cost: 26000, synergy: ['stagea_260rs','silvia_s15','rx7_fd3s','skyline_r32'], desc: 'Riveted widebody aero. Huge JDM & Stagea wagon hype (+40%).' },
-    { id: 'spoon', name: 'Spoon Sports Carbon Aero', weightDelta: -95, cdDelta: -0.025, stability: 1.14, prestige: 1.38, chute: false, cost: 28000, synergy: ['civic_eg6','nsx_r_na1'], desc: 'Featherweight functional aero. Huge Honda purist value (+45%).' },
+    { id: 'rwb', name: 'RWB (RAUH-Welt Begriff)', weightDelta: 25, cdDelta: 0.02, stability: 1.15, prestige: 1.48, chute: false, cost: 42000, synergy: ['porsche_930','porsche_964rs','porsche_993gt2'], desc: 'Hand-cut Nakai-San widebody. Massive air-cooled Porsche collector synergy (+42%).' },
+    { id: 'rocketbunny', name: 'Rocket Bunny / Pandem Widebody', weightDelta: 15, cdDelta: 0.01, stability: 1.12, prestige: 1.36, chute: false, cost: 26000, synergy: ['stagea_260rs','silvia_s15','rx7_fd3s','skyline_r32'], desc: 'Riveted widebody aero. Huge JDM & Stagea wagon hype (+42%).' },
+    { id: 'spoon', name: 'Spoon Sports Carbon Aero', weightDelta: -95, cdDelta: -0.025, stability: 1.14, prestige: 1.38, chute: false, cost: 28000, synergy: ['civic_eg6','nsx_r_na1'], desc: 'Featherweight functional aero. Huge Honda purist value (+42%).' },
     { id: 'topsecret', name: 'Top Secret (Smokey Nagata Spec)', weightDelta: -65, cdDelta: -0.055, stability: 1.24, prestige: 1.44, chute: false, cost: 48000, synergy: ['supra_mk4','skyline_r34','skyline_r32'], desc: 'Wangan 200+ MPH wind-tunnel nose. Ultra-low drag for trap speed.' },
     { id: 'veilside', name: 'VeilSide Fortune / Combat', weightDelta: 10, cdDelta: -0.015, stability: 1.10, prestige: 1.42, chute: false, cost: 38000, synergy: ['rx7_fd3s','supra_mk4','nsx_r_na1'], desc: 'Iconic underground show-stopper silhouette.' },
     { id: 'lbwk', name: 'Liberty Walk (LBWK) Silhouette', weightDelta: 20, cdDelta: 0.015, stability: 1.14, prestige: 1.46, chute: false, cost: 56000, synergy: ['audi_r8v10','corvette_z06','porsche_997gt2rs','porsche_991gt3rs'], desc: 'Supercar/Euro widebody flex with huge cash-whale appeal.' },
@@ -464,7 +783,6 @@
     { id: 'promod', name: 'Pro-Mod Carbon 1-Piece Clip + Dual Chutes', weightDelta: -360, cdDelta: -0.095, stability: 1.50, prestige: 1.35, chute: true, cost: 115000, synergy: ['foxbody_cobra','camaro_z28','chevelle_ss454','hemi_cuda','buick_gnx','challenger_demon'], desc: 'Maximum weight loss, lowest Cd, and dual Simpson parachutes for safe 200+ MPH passes.' }
   ];
 
-  /* 20 CATEGORIES x 25 NAMED TIERS (14 Mechanical + 6 Skills = 500 Progression Steps) */
   const TIER_PREFIXES_25 = [
     'Stock OEM', 'Street Mild', 'Street Sport', 'Stage 1 Club', 'Stage 2 Track',
     'Stage 3 Street-Strip', 'Forged Entry', 'Forged Heavy-Duty', 'Billet Street', 'Billet Strip',
@@ -523,7 +841,6 @@
     return TIER_PREFIXES_25[idx];
   }
 
-  /* 50-RIVAL UNDERGROUND LADDER (5 LEAGUES) */
   const LEAGUES = [
     { id: 1, name: 'Street Legal', range: '13.5s – 11.0s', minEt: 13.4, maxEt: 11.0, basePurse: 3500 },
     { id: 2, name: 'Midnight Grudge', range: '10.8s – 9.0s', minEt: 10.8, maxEt: 9.0, basePurse: 16000 },
@@ -533,7 +850,6 @@
   ];
 
   const RIVAL_DATA = [
-    // League 1: Street Legal (1-10)
     ['Dante "Clutch-Kick" Vega','civic_eg6','B16 screams louder than your excuses.'],
     ['Mikey "F-Body" Kowalski','camaro_z28','Stock LS1 still gaps imports on the highway.'],
     ['Tasha "Boost-Leak" Lin','silvia_s15','My wastegate is louder than your exhaust.'],
@@ -544,7 +860,6 @@
     ['Rico "Cobra" Alvarez','terminator_cobra','Hear that Eaton whine? That is your L.'],
     ['Elena "B5" Novak','audi_rs4b5','Twin turbos in a wagon. Bring tissues.'],
     ['BOSS: "BIG BLOCK" EARL','chevelle_ss454','Pink slips on the dash. Let us see what you built.'],
-    // League 2: Midnight Grudge (11-20)
     ['Jules "Evo" Takahashi','evo_vi','AWD dump at 7,500 RPM. Catch me if you can.'],
     ['Marcus "Mezger" Vance','porsche_996t','German precision beats backyard wrenching.'],
     ['Sasha "DAZA" Volkov','audi_rs3','Nine-second daily driver, kid.'],
@@ -555,7 +870,6 @@
     ['Nadia "22B" Okafor','impreza_22b','Built EJ, dogbox, no lift to shift.'],
     ['Otis "Demon" McCoy','challenger_demon','Factory transbrake, factory wheelies.'],
     ['BOSS: SMOKEY "MIDNIGHT" KATO','skyline_r34','You want the Midnight crown? Put your title up.'],
-    // League 3: 10.5 Outlaw (21-30)
     ['Hector "K-Series" Ruiz','civic_eg6','FWD 8-second Civic. Hope you like taillights.'],
     ['Gunnar "Ur-Q" Lindqvist','audi_urquattro','Group B rally blood on a 10.5 slick.'],
     ['Lamar "LSX" Jenkins','camaro_z28','Twin 76s on a 427. Better bring a chute.'],
@@ -566,7 +880,6 @@
     ['Trey "Z06" Holloway','corvette_z06','Mid-engine hook hits different at 170 MPH.'],
     ['Viktor "RS2" Petrov','audi_rs2','Porsche-built wagon running low 7s.'],
     ['BOSS: "SMALL-TIRE" SALVATORE','porsche_997gt2rs','10.5 Outlaw belongs to me. Keys on the tree.'],
-    // League 4: Radial vs The World (31-40)
     ['Caleb "315" Boone','buick_gnx','6-second V6 on radial tires. Do the math.'],
     ['Hana "Z-Tune" Morita','skyline_r34','Billet RB30 pushing 65 PSI.'],
     ['Dex "Terminator" Shaw','terminator_cobra','3,200 HP on a 315 radial. Hold on tight.'],
@@ -577,7 +890,6 @@
     ['Ren "4-Rotor" Fujimoto','rx7_fd3s','26B quad-turbo. Sounds like an F1 car in hell.'],
     ['Knox "Demon" Sterling','challenger_demon','Screw-blown Hemi pulling the front wheels at the 330.'],
     ['BOSS: "RADIAL QUEEN" VALERIE','porsche_993gt2','My 993 GT2 runs 6.0s on radials. Race for pinks.'],
-    // League 5: Pro-Mod Unlimited (41-50)
     ['"NITRO" NATE CRAWFORD','hemi_cuda','521 billet Hemi on 90% nitro. Wear earplugs.'],
     ['"WAGON KING" TAKUYA','stagea_260rs','5-second Stagea. 250 MPH with room for groceries.'],
     ['"GHOST" MALIK REID','foxbody_cobra','Tube-chassis Foxbody. Blink and I am in the sand.'],
@@ -615,7 +927,6 @@
     };
   });
 
-  /* WEEKLY MARKET TRENDS */
   const MARKET_TRENDS = [
     { id: 'stable', name: 'Balanced Street Market', desc: 'Normal demand across all classes.', mult: () => 1.0, buyMult: () => 1.0 },
     { id: 'jdm_wagon', name: 'JDM Wagon Craze', desc: '+45% resale on Stagea & Avants!', mult: c => (c.body === 'Wagon' ? 1.45 : c.cls === 'JDM' ? 1.12 : 1.0), buyMult: () => 1.0 },
@@ -624,11 +935,11 @@
     { id: 'jdm_boom', name: 'Tokyo Midnight Spec Boom', desc: '+35% resale on all JDM Classics!', mult: c => (c.cls === 'JDM' ? 1.35 : 1.0), buyMult: () => 1.05 },
     { id: 'euro_whale', name: 'Euro Collector Auction Surge', desc: '+35% resale on Audi & Porsche!', mult: c => ((c.cls === 'Audi' || c.cls === 'Porsche') ? 1.35 : 1.0), buyMult: () => 1.0 },
     { id: 'v8_frenzy', name: 'No-Prep V8 Cash Days', desc: '+38% resale on American Muscle!', mult: c => (c.cls === 'Muscle' ? 1.38 : 1.0), buyMult: () => 1.0 },
-    { id: 'impound_flood', name: 'Police Taskforce Sweep', desc: '-20% Impound starting prices across all lots!', mult: () => 0.95, buyMult: () => 0.80 }
+    { id: 'impound_flood', name: 'Police Taskforce Sweep', desc: '-20% Impound buyout prices across all lots!', mult: () => 0.95, buyMult: () => 0.80 }
   ];
 
   const CREW_DB = [
-    { id: 'scout', name: 'Impound Scout', role: 'Improves auction refresh quality & boosts rare 99% off odds.', maxLvl: 10, baseCost: 12000 },
+    { id: 'scout', name: 'Impound Scout', role: 'Improves impound refresh quality & boosts rare 99% off odds.', maxLvl: 10, baseCost: 12000 },
     { id: 'fab', name: 'Master Fabricator', role: 'Slashes restoration, repair, and swap costs by 4% per level.', maxLvl: 10, baseCost: 15000 },
     { id: 'tuner', name: 'Chassis Tuner', role: 'Auto-calculates optimal gear ratios & boosts traction efficiency.', maxLvl: 10, baseCost: 18000 },
     { id: 'broker', name: 'Underground Broker', role: 'Boosts Underground Market buyer offers & reserve bids by 5% per level.', maxLvl: 10, baseCost: 20000 }
@@ -637,7 +948,7 @@
   const ACHIEVEMENTS_DB = [
     { id: 'first_pass', name: 'Strip Debut', desc: 'Complete your first 1/4-mile pass.', bonus: '+2% Cash', check: s => s.stats.passes >= 1 },
     { id: 'triple_zero', name: 'Triple-Zero Tree', desc: 'Cut a .000 to .005 reaction time on the strip or Practice Tree.', bonus: '+3% Tree XP', check: s => s.stats.bestRt <= 0.005 },
-    { id: 'bandit_99', name: '99% Off Bandit', desc: 'Snipe an Impound lot at 90%+ off clean market value.', bonus: '+5% Flip Value', check: s => s.stats.sniped90 },
+    { id: 'bandit_99', name: '99% Off Bandit', desc: 'Buy an Impound lot at 90%+ off clean market value.', bonus: '+5% Flip Value', check: s => s.stats.sniped90 },
     { id: 'rwb_purist', name: 'RWB Purist', desc: 'Install an RWB kit on an air-cooled Porsche.', bonus: '+5% Porsche Value', check: s => s.garage.some(c => c.bodyKit === 'rwb' && ['porsche_930','porsche_964rs','porsche_993gt2'].includes(c.carId)) },
     { id: 'wagon_200', name: '200 MPH Wagon', desc: 'Trap 200+ MPH in a Stagea, RS2 Avant, or RS4 Avant.', bonus: '+5% Wagon Value', check: s => s.stats.wagon200 },
     { id: 'club_9', name: '9-Second Street Car', desc: 'Run under 10.000s in the 1/4 mile.', bonus: '+3% Race Purse', check: s => s.records.overall.et < 10 },
@@ -664,14 +975,16 @@
     { name: 'Hans (Quattro Fanatic)', prefCls: 'Audi', mult: 1.18 },
     { name: 'Big Tex (Street Outlaw)', prefCls: 'Muscle', mult: 1.16 },
     { name: 'Sheikh Tariq (Cash Whale)', prefCls: 'ANY', mult: 1.32 },
-    { name: 'Vegas Vic (Syndicate Buyer)', prefCls: 'ANY', mult: 1.25 }
+    { name: 'Vegas Vic (High-Roller)', prefCls: 'ANY', mult: 1.25 }
   ];
 
   /* =========================================================================
-     2. STATE MANAGEMENT & AUTO-SAVE
+     2. STATE MANAGEMENT & AUTO-SAVE (4 STARTING BAYS + UPGRADE ON LOAD)
      ========================================================================= */
 
   const SAVE_KEY = 'dead_hook_save_v1';
+  let resetConfirmArmed = false;
+  let resetConfirmTimer = null;
 
   function makeCarInstance(carId, opts = {}) {
     const base = CARS_DB.find(c => c.id === carId) || CARS_DB[0];
@@ -717,7 +1030,7 @@
       week: 1,
       trendId: 'stable',
       trendWeeksLeft: 3,
-      bays: 2,
+      bays: 4, // Start with 4 garage bays
       prestige: 0,
       garage: [starter],
       activeCarUid: starter.uid,
@@ -776,6 +1089,7 @@
         garageFilterCls: 'ALL',
         garageFilterDt: 'ALL',
         garageSub: 'upgrades',
+        ladderSub: 'rivals',
         manualChap: 0,
         raceMode: 'test',
         treeMode: 'pro400',
@@ -795,6 +1109,7 @@
       return {
         ...def,
         ...parsed,
+        bays: Math.max(4, parsed.bays || 4), // Guarantee at least 4 bays on existing saves
         skills: { ...def.skills, ...(parsed.skills || {}) },
         crew: { ...def.crew, ...(parsed.crew || {}) },
         records: { ...def.records, ...(parsed.records || {}) },
@@ -813,7 +1128,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify(S));
       const el = document.getElementById('hud-save');
       if (el) {
-        el.textContent = 'SAVED ' + new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        el.textContent = 'SAVED ' + new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit' });
       }
     } catch (e) {}
   }
@@ -833,11 +1148,12 @@
 
   function toast(msg, type = '') {
     const box = document.getElementById('toast-box');
+    if (!box) return;
     const d = document.createElement('div');
     d.className = 'toast ' + type;
     d.textContent = msg;
     box.appendChild(d);
-    setTimeout(() => d.remove(), 3400);
+    setTimeout(() => d.remove(), 3200);
   }
 
   function getActiveCar() {
@@ -1051,7 +1367,6 @@
     phase: 'idle',
     mode: 'test',
     rival: null,
-    bet: 0,
     tireTemp: 75,
     tireWear: 0,
     burnoutHeld: false,
@@ -1072,14 +1387,11 @@
     nosActive: false,
     nosBottle: 100,
     chuteDeployed: false,
-    tractionText: 'STAGED',
+    tractionText: 'IN THE PITS',
     engineBlown: false,
     transBroken: false,
     splits: { t60: 0, t330: 0, t660: 0, mph660: 0, t1000: 0, t1320: 0, mph1320: 0 },
     oppDistM: 0,
-    oppEt: 12.0,
-    oppMph: 115,
-    oppRt: 0.08,
     lastSlip: null,
     rafId: null,
     lastTs: 0
@@ -1143,6 +1455,8 @@
     RACE.rival = getOpponentSetup(RACE.mode);
     RACE.phase = 'burnout';
     RACE.tractionText = 'WATER BOX — HEAT TIRES (145–185°F)';
+    const oppLane = document.getElementById('opp-lane');
+    if (oppLane) oppLane.style.display = RACE.rival ? 'block' : 'none';
     RACE.lastTs = performance.now();
     RACE.rafId = requestAnimationFrame(raceLoop);
     renderStripControls();
@@ -1150,13 +1464,11 @@
 
   function stageCar() {
     if (RACE.phase !== 'burnout' && RACE.phase !== 'idle') return;
-    if (RACE.phase === 'idle') {
-      startBurnoutPhase();
-    }
+    if (RACE.phase === 'idle') startBurnoutPhase();
     RACE.burnoutHeld = false;
     RACE.phase = 'staging';
     RACE.bulbStage = 1;
-    RACE.tractionText = 'STAGED — HOLD TRANSBRAKE / LAUNCH (SPACE)';
+    RACE.tractionText = 'STAGED — HOLD TRANSBRAKE / LAUNCH';
     renderStripControls();
   }
 
@@ -1501,7 +1813,6 @@
     startTs: 0,
     delayStart: 0,
     greenTs: 0,
-    firstBulbTs: 0,
     bulbStage: 0,
     rafId: null,
     lastRt: null,
@@ -1527,7 +1838,6 @@
     PT.startTs = performance.now();
     PT.delayStart = PT.startTs + autoDelay * 1000;
     const cfg = ptGetTimings();
-    PT.firstBulbTs = PT.delayStart;
     PT.greenTs = PT.delayStart + cfg.wait * 1000;
     PT.rafId = requestAnimationFrame(ptLoop);
     updatePtTreeDOM();
@@ -1647,7 +1957,7 @@
   }
 
   /* =========================================================================
-     6. DUAL-ECONOMY MARKETS (POLICE IMPOUND & UNDERGROUND MARKET)
+     6. DUAL-ECONOMY MARKETS (STRAIGHT BUYOUT IMPOUND + UNDERGROUND CONSIGNMENT)
      ========================================================================= */
 
   function generateImpoundLot(force99 = false) {
@@ -1657,7 +1967,7 @@
     const cond = CONDITIONS[Math.floor(Math.random() * CONDITIONS.length)];
     const discount = isUltraRare ? (0.94 + Math.random() * 0.05) : (0.33 + Math.random() * 0.45);
     const trend = getTrend();
-    const startBid = Math.max(150, Math.round(base.value * (1 - discount) * trend.buyMult(base)));
+    const price = Math.max(150, Math.round(base.value * (1 - discount) * trend.buyMult(base)));
 
     const hiddenKit = Math.random() < 0.25 ? BODY_KITS[1 + Math.floor(Math.random() * (BODY_KITS.length - 1))].id : 'stock';
     const hiddenTier = Math.random() < 0.30 ? (1 + Math.floor(Math.random() * 5)) : 0;
@@ -1674,10 +1984,8 @@
       condition: cond.id,
       hiddenKit,
       hiddenTier,
-      currentBid: startBid,
-      highBidder: 'IMPOUND RESERVE',
-      isPlayerHigh: false,
-      timeLeft: 45 + Math.floor(Math.random() * 75)
+      price,
+      timeLeft: 25 + Math.floor(Math.random() * 11) // 25–35 seconds
     };
   }
 
@@ -1689,19 +1997,31 @@
     if (currentTab === 'impound') renderImpoundTab();
   }
 
-  function bidImpoundLot(lotId) {
-    const lot = S.impoundLots.find(l => l.id === lotId);
-    if (!lot) return;
-    if (S.garage.length >= S.bays) return toast('Garage full (' + S.garage.length + '/' + S.bays + ' bays)! Expand your shop or flip a car.', 'purple');
-    const increment = Math.max(250, Math.round(lot.currentBid * 0.08));
-    const nextBid = lot.isPlayerHigh ? lot.currentBid : (lot.highBidder === 'IMPOUND RESERVE' ? lot.currentBid : lot.currentBid + increment);
-    if (!S.god.infiniteCash && S.cash < nextBid) return toast('Not enough cash to place bid (' + fmt$(nextBid) + ')', 'purple');
+  function buyImpoundLot(lotId) {
+    const idx = S.impoundLots.findIndex(l => l.id === lotId);
+    if (idx === -1) return;
+    const lot = S.impoundLots[idx];
+    if (S.garage.length >= S.bays) {
+      return toast('Garage full (' + S.garage.length + '/' + S.bays + ' bays)! Expand your shop or flip a car.', 'purple');
+    }
+    const cost = lot.price ?? 500;
+    if (!spendCash(cost)) return;
 
-    lot.currentBid = nextBid;
-    lot.highBidder = 'YOU';
-    lot.isPlayerHigh = true;
-    if (lot.timeLeft < 10) lot.timeLeft += 6;
-    toast('Bid placed on ' + lot.name + ': ' + fmt$(nextBid), 'emerald');
+    const wonCar = makeCarInstance(lot.carId, {
+      condition: lot.condition,
+      bodyKit: lot.hiddenKit || 'stock',
+      tier: lot.hiddenTier || 0,
+      purchasePrice: cost
+    });
+    S.garage.push(wonCar);
+    updateRegistry(wonCar);
+    if (lot.discountPct >= 90) S.stats.sniped90 = true;
+
+    toast('BOUGHT ' + lot.name + ' for ' + fmt$(cost) + ' (' + lot.discountPct + '% OFF)!', 'emerald');
+    S.impoundLots[idx] = generateImpoundLot(false);
+    checkAchievements();
+    saveState();
+    updateHud();
     renderImpoundTab();
   }
 
@@ -1766,50 +2086,32 @@
     if (currentTab === 'garage') renderGarageTab();
   }
 
-  /* 1-SECOND MARKET & AUCTION TICKER */
+  /* 1-SECOND MARKET & IMPOUND TICKER (IN-PLACE DOM UPDATES — ZERO SCROLL SNAP) */
   setInterval(() => {
     if (S.god.freezeAuctions) return;
 
-    let impoundDirty = false;
+    let impoundExpired = false;
     S.impoundLots.forEach((lot, idx) => {
-      lot.timeLeft--;
-      const maxNpcWilling = lot.cleanValue * (1 - (lot.discountPct / 100) * 0.55);
-      if (lot.timeLeft > 0 && lot.timeLeft < 35 && lot.currentBid < maxNpcWilling && Math.random() < 0.08) {
-        const bump = Math.max(200, Math.round(lot.currentBid * 0.07));
-        lot.currentBid += bump;
-        lot.highBidder = 'SNIPER_' + (100 + Math.floor(Math.random() * 899));
-        lot.isPlayerHigh = false;
-        impoundDirty = true;
-      }
+      lot.timeLeft = (lot.timeLeft || 0) - 1;
       if (lot.timeLeft <= 0) {
-        if (lot.isPlayerHigh) {
-          if (S.garage.length < S.bays && spendCash(lot.currentBid)) {
-            const wonCar = makeCarInstance(lot.carId, {
-              condition: lot.condition,
-              bodyKit: lot.hiddenKit,
-              tier: lot.hiddenTier,
-              purchasePrice: lot.currentBid
-            });
-            S.garage.push(wonCar);
-            updateRegistry(wonCar);
-            if (lot.discountPct >= 90) S.stats.sniped90 = true;
-            toast('IMPOUND WIN! ' + lot.name + ' sniped for ' + fmt$(lot.currentBid) + ' (' + lot.discountPct + '% OFF)!', 'emerald');
-            checkAchievements();
-            saveState();
-            updateHud();
-          }
-        }
         S.impoundLots[idx] = generateImpoundLot(false);
-        impoundDirty = true;
+        impoundExpired = true;
+      } else if (currentTab === 'impound') {
+        const tEl = document.querySelector('[data-lot-timer="' + lot.id + '"]');
+        if (tEl) {
+          tEl.textContent = lot.timeLeft + 's';
+          tEl.className = 'badge ' + (lot.timeLeft <= 8 ? 'badge-purple pulse-purple' : 'badge-cyan');
+        }
       }
     });
-    if (impoundDirty && currentTab === 'impound') renderImpoundTab();
+    if (impoundExpired && currentTab === 'impound') renderImpoundTab();
 
     if (S.marketListing) {
       const m = S.marketListing;
       m.timeLeft--;
       const hypeMult = (1 + S.skills.sk_hype * 0.03 + S.crew.broker * 0.04) * (S.god.hype100x ? 100 : 1);
       const maxCeiling = m.appraised * 1.42 * hypeMult;
+      let bidChanged = false;
       if (m.timeLeft > 0 && m.currentBid < maxCeiling && Math.random() < (0.28 + S.skills.sk_hype * 0.012)) {
         const buyer = BUYER_ARCHETYPES[Math.floor(Math.random() * BUYER_ARCHETYPES.length)];
         const clsBoost = (buyer.prefCls === m.cls || buyer.prefCls === 'ANY') ? buyer.mult : 1.0;
@@ -1819,6 +2121,7 @@
         m.bidsCount++;
         m.log.unshift(buyer.name + ' bid ' + fmt$(m.currentBid) + '!');
         if (m.log.length > 8) m.log.pop();
+        bidChanged = true;
         if (m.currentBid >= m.buyout && !S.god.hype100x) {
           m.currentBid = m.buyout;
           completeMarketSale(false);
@@ -1828,13 +2131,22 @@
       if (m.timeLeft <= 0) {
         completeMarketSale(false);
       } else if (currentTab === 'market') {
-        renderMarketTab();
+        const mt = document.getElementById('mkt-timer');
+        if (mt) mt.textContent = m.timeLeft + 's LEFT';
+        if (bidChanged) {
+          const mb = document.getElementById('mkt-bid');
+          const mh = document.getElementById('mkt-high');
+          const ml = document.getElementById('mkt-log');
+          if (mb) mb.textContent = fmt$(m.currentBid);
+          if (mh) mh.textContent = m.highBidder;
+          if (ml) ml.innerHTML = m.log.map(l => `<div style="padding:3px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('');
+        }
       }
     }
   }, 1000);
 
   /* =========================================================================
-     7. UI RENDERERS
+     7. MOBILE-FIRST CARD UI RENDERERS (ZERO TABLES ANYWHERE)
      ========================================================================= */
 
   let currentTab = 'strip';
@@ -1842,9 +2154,9 @@
   function updateHud() {
     const car = getActiveCar();
     const specs = car ? calcCarSpecs(car) : null;
-    const seasons = ['SPRING', 'SUMMER', 'FALL', 'WINTER'];
+    const seasons = ['SPR', 'SUM', 'FALL', 'WIN'];
     const season = seasons[Math.floor(((S.week - 1) % 16) / 4)];
-    document.getElementById('hud-cash').textContent = S.god.infiniteCash ? 'INFINITE' : fmt$(S.cash);
+    document.getElementById('hud-cash').textContent = S.god.infiniteCash ? 'INF' : fmt$(S.cash);
     document.getElementById('hud-week').textContent = S.week;
     document.getElementById('hud-season').textContent = season;
     document.getElementById('hud-trend').textContent = 'MARKET: ' + getTrend().name.toUpperCase();
@@ -1859,18 +2171,18 @@
   function renderStripTab() {
     const el = document.getElementById('tab-strip');
     const car = getActiveCar();
-    if (!car) { el.innerHTML = '<div class="card">No car in garage.</div>'; return; }
+    if (!car) { el.innerHTML = '<div class="panel">No car in garage.</div>'; return; }
     const specs = calcCarSpecs(car);
     const nextRival = RIVALS[Math.min(RIVALS.length - 1, S.ladderRank - 1)];
 
     el.innerHTML = `
-      <div class="grid-sidebar">
+      <div class="layout-sidebar">
         <div>
-          <div class="card">
-            <div class="card-title">RACE SETUP <span class="badge badge-cyan">${specs.base.dt}</span></div>
+          <div class="panel">
+            <div class="panel-title">RACE SETUP <span class="badge badge-cyan">${specs.base.dt}</span></div>
             <div style="margin-bottom:8px;">
               <label>Event Mode</label>
-              <select id="strip-mode" style="width:100%;margin-top:3px;">
+              <select id="strip-mode">
                 <option value="test" ${S.ui.raceMode==='test'?'selected':''}>Test &amp; Tune (Free Pass)</option>
                 <option value="grudge" ${S.ui.raceMode==='grudge'?'selected':''}>Street Grudge Race (Cash Bet)</option>
                 <option value="ladder" ${S.ui.raceMode==='ladder'?'selected':''}>50-Rival Ladder (#${nextRival.rank}: ${nextRival.name})</option>
@@ -1880,29 +2192,27 @@
             ${S.ui.raceMode === 'grudge' ? `
               <div style="margin-bottom:8px;">
                 <label>Grudge Cash Bet ($)</label>
-                <input type="number" id="strip-bet" value="${S.ui.grudgeBet}" min="500" step="500" style="width:100%;margin-top:3px;">
+                <input type="number" id="strip-bet" value="${S.ui.grudgeBet}" min="500" step="500">
               </div>` : ''}
             ${S.ui.raceMode === 'ladder' ? `
-              <div class="manual-callout" style="margin:6px 0;">
+              <div class="callout">
                 <strong>RANK #${nextRival.rank} [${nextRival.leagueName}]</strong><br>
                 ${nextRival.name} — ${nextRival.carName}<br>
                 Est: <span class="text-cyan">${nextRival.targetEt.toFixed(3)}s @ ${nextRival.trapMph} MPH</span> | Purse: <span class="text-emerald">${fmt$(nextRival.purse)}</span><br>
                 <span class="text-muted">"${nextRival.taunt}"</span>
               </div>` : ''}
-            <div style="margin-bottom:8px;">
+            <div style="margin-bottom:10px;">
               <label>Christmas Tree Format</label>
-              <select id="strip-tree" style="width:100%;margin-top:3px;">
+              <select id="strip-tree">
                 <option value="pro400" ${S.ui.treeMode==='pro400'?'selected':''}>.400 Pro Tree (Instant All-3)</option>
                 <option value="sports500" ${S.ui.treeMode==='sports500'?'selected':''}>.500 Sportsman Tree (Sequential)</option>
               </select>
             </div>
-            <div class="pill-row">
-              <button class="btn btn-cyan btn-block" id="btn-to-lanes">PULL INTO WATER BOX</button>
-            </div>
+            <button class="btn btn-cyan btn-lg btn-block" id="btn-to-lanes">PULL INTO WATER BOX</button>
           </div>
 
-          <div class="card">
-            <div class="card-title">CHRISTMAS TREE</div>
+          <div class="panel">
+            <div class="panel-title">CHRISTMAS TREE</div>
             <div class="tree-housing" id="strip-tree-leds">
               <div class="tree-row"><div class="bulb sm" id="st-pre"></div><div class="bulb sm" id="st-stg"></div></div>
               <div class="tree-row"><div class="bulb" id="st-c1"></div></div>
@@ -1912,26 +2222,26 @@
               <div class="tree-row"><div class="bulb" id="st-foul"></div></div>
             </div>
             <div class="mono text-muted" style="text-align:center;font-size:11px;margin-top:8px;">
-              HOTKEYS: [SPACE] Launch/TB | [W/UP] Shift | [N] NOS | [P] Chute
+              KEYS: [SPACE] Launch | [W/UP] Shift | [N] NOS | [P] Chute
             </div>
           </div>
         </div>
 
         <div>
-          <div class="card">
-            <div class="card-title">
-              LIVE PIT-LANE TELEMETRY
+          <div class="panel">
+            <div class="panel-title">
+              LIVE TELEMETRY
               <span class="badge ${specs.engineStress > 18 ? 'badge-purple pulse-purple' : 'badge-emerald'}">
-                STRESS: ENG ${specs.engineStress}% | DRV ${specs.driveStress}%
+                ENG ${specs.engineStress}% | DRV ${specs.driveStress}%
               </span>
             </div>
 
             <div class="shift-light" id="tel-shift-light">READY IN PITS</div>
 
-            <div class="grid-3" style="margin:10px 0;">
-              <div class="hud-chip">GEAR: <strong id="tel-gear" class="text-cyan">1 / ${specs.trans.gears}</strong></div>
-              <div class="hud-chip">SPEED: <strong id="tel-mph" class="text-white">0.0 MPH</strong></div>
-              <div class="hud-chip">STATUS: <strong id="tel-trac" class="text-emerald">${RACE.tractionText}</strong></div>
+            <div class="stat-grid-3" style="margin:10px 0;">
+              <div class="stat-chip"><span class="k">GEAR</span><span class="v text-cyan" id="tel-gear">1 / ${specs.trans.gears}</span></div>
+              <div class="stat-chip"><span class="k">SPEED</span><span class="v text-white" id="tel-mph">0.0 MPH</span></div>
+              <div class="stat-chip"><span class="k">TRACTION</span><span class="v text-emerald" id="tel-trac">${RACE.tractionText}</span></div>
             </div>
 
             <div style="margin-bottom:8px;">
@@ -1941,22 +2251,22 @@
               <div class="bar-wrap"><div class="bar-fill teal" id="bar-boost"></div><div class="bar-label"><span>BOOST</span><span id="txt-boost">0.0 / ${specs.targetPsi} PSI</span></div></div>
             </div>
             <div style="margin-bottom:8px;">
-              <div class="bar-wrap"><div class="bar-fill emerald" id="bar-temp"></div><div class="bar-label"><span>TIRE TEMP (OPT 145-185°F)</span><span id="txt-temp">${Math.round(RACE.tireTemp)}°F</span></div></div>
+              <div class="bar-wrap"><div class="bar-fill emerald" id="bar-temp"></div><div class="bar-label"><span>TIRE TEMP (145–185°F)</span><span id="txt-temp">${Math.round(RACE.tireTemp)}°F</span></div></div>
             </div>
 
             <div class="track-lane">
-              <div class="bar-wrap"><div class="bar-fill cyan" id="bar-dist"></div><div class="bar-label"><span>YOU (${specs.base.name})</span><span id="txt-dist">0 / 1320 FT</span></div></div>
-              <div class="track-markers"><span>START</span><span>60'</span><span>330'</span><span>1/8 MI</span><span>1000'</span><span>1320'</span></div>
+              <div class="bar-wrap"><div class="bar-fill" id="bar-dist"></div><div class="bar-label"><span>YOU</span><span id="txt-dist">0 / 1320 FT</span></div></div>
+              <div class="track-markers"><span>START</span><span>60'</span><span>330'</span><span>1/8</span><span>1000'</span><span>1320'</span></div>
             </div>
             <div class="track-lane" id="opp-lane" style="display:${RACE.rival ? 'block' : 'none'};">
               <div class="bar-wrap"><div class="bar-fill purple" id="bar-opp"></div><div class="bar-label"><span>OPPONENT</span><span id="txt-opp">0 FT</span></div></div>
             </div>
 
-            <div id="strip-controls" class="pill-row" style="margin-top:10px;"></div>
+            <div id="strip-controls" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
-          <div class="card">
-            <div class="card-title">OFFICIAL 1320 TIME SLIP</div>
+          <div class="panel">
+            <div class="panel-title">OFFICIAL 1320 TIME SLIP</div>
             <div class="timeslip" id="strip-slip">${formatTimeSlip(RACE.lastSlip)}</div>
           </div>
         </div>
@@ -1965,7 +2275,7 @@
 
     document.getElementById('strip-mode').onchange = e => { S.ui.raceMode = e.target.value; saveState(); renderStripTab(); };
     const betEl = document.getElementById('strip-bet');
-    if (betEl) betEl.onchange = e => { S.ui.grudgeBet = Math.max(500, parseInt(e.target.value) || 2500); saveState(); };
+    if (betEl) betEl.onchange = e => { S.ui.grudgeBet = Math.max(500, parseInt(e.target.value, 10) || 2500); saveState(); };
     document.getElementById('strip-tree').onchange = e => { S.ui.treeMode = e.target.value; saveState(); };
     document.getElementById('btn-to-lanes').onclick = startBurnoutPhase;
     renderStripControls();
@@ -1976,29 +2286,31 @@
     const box = document.getElementById('strip-controls');
     if (!box) return;
     if (RACE.phase === 'idle' || RACE.phase === 'finished') {
-      box.innerHTML = `<button class="btn btn-cyan btn-lg" id="sc-start">NEW PASS (WATER BOX)</button>`;
+      box.innerHTML = `<button class="btn btn-cyan btn-lg btn-block" id="sc-start">NEW PASS (WATER BOX)</button>`;
       document.getElementById('sc-start').onclick = startBurnoutPhase;
     } else if (RACE.phase === 'burnout') {
       box.innerHTML = `
-        <button class="btn btn-teal btn-lg" id="sc-burn">HOLD BURNOUT</button>
-        <button class="btn btn-emerald btn-lg" id="sc-stage">PULL TO STAGE BEAMS</button>
+        <div class="stat-grid-2">
+          <button class="btn btn-teal btn-lg btn-block" id="sc-burn">HOLD BURNOUT</button>
+          <button class="btn btn-emerald btn-lg btn-block" id="sc-stage">PULL TO STAGE</button>
+        </div>
       `;
       const b = document.getElementById('sc-burn');
       b.onmousedown = b.ontouchstart = e => { e.preventDefault(); RACE.burnoutHeld = true; };
       b.onmouseup = b.onmouseleave = b.ontouchend = () => { RACE.burnoutHeld = false; };
       document.getElementById('sc-stage').onclick = stageCar;
     } else if (RACE.phase === 'staging' || RACE.phase === 'tree') {
-      box.innerHTML = `
-        <button class="btn btn-cyan btn-lg btn-block" id="sc-tb">HOLD TRANSBRAKE / RELEASE TO LAUNCH (SPACE)</button>
-      `;
+      box.innerHTML = `<button class="btn btn-cyan btn-lg btn-block" id="sc-tb">HOLD TRANSBRAKE · RELEASE TO LAUNCH</button>`;
       const tb = document.getElementById('sc-tb');
       tb.onmousedown = tb.ontouchstart = e => { e.preventDefault(); pressTransbrake(); };
       tb.onmouseup = tb.ontouchend = () => { releaseTransbrake(); };
     } else if (RACE.phase === 'running') {
       box.innerHTML = `
-        <button class="btn btn-emerald btn-lg" id="sc-shift">SHIFT UP [W/UP]</button>
-        <button class="btn btn-cyan btn-lg" id="sc-nos">NITROUS [N] (${Math.round(RACE.nosBottle)}%)</button>
-        <button class="btn btn-purple btn-lg" id="sc-chute">CHUTE [P]</button>
+        <button class="btn btn-emerald btn-lg btn-block" id="sc-shift">SHIFT UP [W/UP]</button>
+        <div class="stat-grid-2">
+          <button class="btn btn-cyan btn-lg btn-block" id="sc-nos">NITROUS (${Math.round(RACE.nosBottle)}%)</button>
+          <button class="btn btn-purple btn-lg btn-block" id="sc-chute">DEPLOY CHUTE</button>
+        </div>
       `;
       document.getElementById('sc-shift').onclick = triggerShiftUp;
       document.getElementById('sc-nos').onclick = toggleNitrous;
@@ -2063,20 +2375,20 @@
   function formatTimeSlip(sl) {
     if (!sl) return 'NO PASS RECORDED YET.\nPull into the water box, heat the tires, and drop the hammer.';
     return [
-      `==========================================`,
-      `  DEAD HOOK OFFICIAL NHRA-SPEC TIME SLIP`,
-      `  VEHICLE : ${sl.carName}`,
-      `  RESULT  : ${sl.outcome} ${sl.isPb ? '[PERSONAL BEST]' : ''} ${sl.isRec ? '[CLASS RECORD]' : ''}`,
-      `==========================================`,
-      `  R/T       : ${sl.fouled ? 'FOUL ' : ''}${sl.rt.toFixed(3)}s`,
-      `  60'       : ${sl.t60.toFixed(3)}s`,
-      `  330'      : ${sl.t330.toFixed(3)}s`,
-      `  1/8 ET    : ${sl.t660.toFixed(3)}s   @ ${sl.mph660.toFixed(2)} MPH`,
-      `  1000'     : ${sl.t1000.toFixed(3)}s`,
-      `  1/4 ET    : ${sl.et.toFixed(3)}s   @ ${sl.mph.toFixed(2)} MPH`,
-      sl.opp ? `  OPPONENT  : ${sl.opp.et.toFixed(3)}s (RT ${sl.opp.rt.toFixed(3)}s) | ${sl.marginStr}` : `  MODE      : TEST & TUNE SOLO PASS`,
-      sl.payout ? `  PURSE     : +${fmt$(sl.payout)}` : '',
-      `==========================================`
+      `====================================`,
+      `  DEAD HOOK OFFICIAL TIME SLIP`,
+      `  CAR    : ${sl.carName}`,
+      `  RESULT : ${sl.outcome}${sl.isPb ? ' [PB]' : ''}${sl.isRec ? ' [REC]' : ''}`,
+      `====================================`,
+      `  R/T    : ${sl.fouled ? 'FOUL ' : ''}${sl.rt.toFixed(3)}s`,
+      `  60'    : ${sl.t60.toFixed(3)}s`,
+      `  330'   : ${sl.t330.toFixed(3)}s`,
+      `  1/8    : ${sl.t660.toFixed(3)}s @ ${sl.mph660.toFixed(1)} MPH`,
+      `  1000'  : ${sl.t1000.toFixed(3)}s`,
+      `  1/4    : ${sl.et.toFixed(3)}s @ ${sl.mph.toFixed(1)} MPH`,
+      sl.opp ? `  OPP    : ${sl.opp.et.toFixed(3)}s (RT ${sl.opp.rt.toFixed(3)}s)\n  MARGIN : ${sl.marginStr}` : `  MODE   : TEST & TUNE SOLO`,
+      sl.payout ? `  PURSE  : +${fmt$(sl.payout)}` : '',
+      `====================================`
     ].filter(Boolean).join('\n');
   }
 
@@ -2096,12 +2408,12 @@
     const careerBest = p.bestByTree[p.treeType] !== undefined ? p.bestByTree[p.treeType].toFixed(3) + 's' : '--';
 
     el.innerHTML = `
-      <div class="grid-sidebar">
-        <div class="card">
-          <div class="card-title">PRACTICE TREE CONFIG <span class="badge badge-emerald">TREE SKILL T${S.skills.sk_tree}</span></div>
+      <div class="layout-sidebar">
+        <div class="panel">
+          <div class="panel-title">PRACTICE TREE CONFIG <span class="badge badge-emerald">TREE T${S.skills.sk_tree}</span></div>
           <div style="margin-bottom:8px;">
             <label>Tree Format</label>
-            <select id="pt-type" style="width:100%;margin-top:3px;">
+            <select id="pt-type">
               <option value="sportsman_bot" ${p.treeType==='sportsman_bot'?'selected':''}>.500 Sportsman (Bottom Bulb)</option>
               <option value="sportsman_top" ${p.treeType==='sportsman_top'?'selected':''}>.500 Sportsman (Top Bulb + Delay Box)</option>
               <option value="pro400" ${p.treeType==='pro400'?'selected':''}>.400 Pro Tree</option>
@@ -2111,40 +2423,40 @@
           </div>
           <div style="margin-bottom:8px;">
             <label>Drill Mode</label>
-            <select id="pt-drill" style="width:100%;margin-top:3px;">
+            <select id="pt-drill">
               <option value="free" ${p.drillMode==='free'?'selected':''}>Free Hits</option>
-              <option value="challenge10" ${p.drillMode==='challenge10'?'selected':''}>10-Hit Consistency Challenge (${PT.challengeHits.length}/10)</option>
+              <option value="challenge10" ${p.drillMode==='challenge10'?'selected':''}>10-Hit Consistency (${PT.challengeHits.length}/10)</option>
               <option value="sudden" ${p.drillMode==='sudden'?'selected':''}>Sudden Death (Streak: ${p.streak})</option>
               <option value="dialin" ${p.drillMode==='dialin'?'selected':''}>Dial-In Bracket Sim</option>
             </select>
           </div>
           <div style="margin-bottom:8px;">
             <label>Input Mode</label>
-            <select id="pt-input" style="width:100%;margin-top:3px;">
-              <option value="hold" ${p.inputMode==='hold'?'selected':''}>Hold &amp; Release (Transbrake / Footbrake)</option>
+            <select id="pt-input">
+              <option value="hold" ${p.inputMode==='hold'?'selected':''}>Hold &amp; Release (Transbrake)</option>
               <option value="tap" ${p.inputMode==='tap'?'selected':''}>Tap to Leave</option>
             </select>
           </div>
           <div style="margin-bottom:8px;">
-            <label>Vehicle Rollout: <strong class="text-cyan mono">${Number(p.rollout).toFixed(3)}s</strong></label>
+            <label>Vehicle Rollout: <strong class="text-cyan mono" id="pt-rollout-val">${Number(p.rollout).toFixed(3)}s</strong></label>
             <input type="range" id="pt-rollout" min="0" max="0.400" step="0.005" value="${p.rollout}">
-            ${specs ? `<button class="btn btn-sm btn-teal" id="pt-sync-rollout" style="margin-top:4px;">Sync to ${specs.base.name} (${specs.rollout.toFixed(3)}s)</button>` : ''}
+            ${specs ? `<button class="btn btn-teal btn-block" id="pt-sync-rollout" style="margin-top:6px;">Sync to Active Car (${specs.rollout.toFixed(3)}s)</button>` : ''}
           </div>
           ${p.treeType === 'sportsman_top' ? `
-            <div style="margin-bottom:8px;padding:8px;background:var(--bg-0);border:1px solid var(--border);border-radius:4px;">
-              <label>Delay Box Setting: <strong class="text-emerald mono">${Number(p.delayBox).toFixed(3)}s</strong></label>
+            <div class="t-card" style="margin-bottom:8px;">
+              <label>Delay Box: <strong class="text-emerald mono" id="pt-delay-val">${Number(p.delayBox).toFixed(3)}s</strong></label>
               <input type="range" id="pt-delay" min="0" max="2.000" step="0.005" value="${p.delayBox}">
-              <div class="pill-row" style="margin-top:4px;">
-                <button class="btn btn-sm" id="pt-bump-down">- .005s BUMP DOWN</button>
-                <button class="btn btn-sm" id="pt-bump-up">+ .005s BUMP UP</button>
+              <div class="stat-grid-2">
+                <button class="btn" id="pt-bump-down">- .005s</button>
+                <button class="btn" id="pt-bump-up">+ .005s</button>
               </div>
             </div>` : ''}
-          <div class="stat-kv"><span>Tree XP Progress</span><span>${S.skillXp.sk_tree || 0} / ${60 + S.skills.sk_tree * 45} XP</span></div>
+          <div class="stat-kv"><span>Tree Skill XP</span><span>${S.skillXp.sk_tree || 0} / ${60 + S.skills.sk_tree * 45}</span></div>
         </div>
 
-        <div class="grid-2">
-          <div class="card" style="text-align:center;">
-            <div class="card-title">LED PRACTICE TREE <span class="badge badge-cyan">ZERO COST</span></div>
+        <div class="layout-2">
+          <div class="panel" style="text-align:center;">
+            <div class="panel-title">LED PRACTICE TREE <span class="badge badge-cyan">FREE XP</span></div>
             <div class="tree-housing">
               <div class="tree-row"><div class="bulb sm" id="pt-pre"></div><div class="bulb sm" id="pt-stg"></div></div>
               <div class="tree-row"><div class="bulb" id="pt-c1"></div></div>
@@ -2153,30 +2465,32 @@
               <div class="tree-row"><div class="bulb" id="pt-go"></div></div>
               <div class="tree-row"><div class="bulb" id="pt-foul"></div></div>
             </div>
-            <div class="mono bold" style="font-size:24px;margin:12px 0 4px;" id="pt-rt-big">
+            <div class="mono bold" style="font-size:26px;margin:12px 0 4px;" id="pt-rt-big">
               ${PT.lastRt !== null ? (PT.lastRt < 0 ? '<span class="text-purple">' + PT.lastRt.toFixed(3) + 's FOUL</span>' : '<span class="text-emerald">' + PT.lastRt.toFixed(3) + 's</span>') : '<span class="text-silver">.000s</span>'}
             </div>
             <div class="mono text-muted" style="font-size:12px;margin-bottom:12px;">${PT.lastResult}</div>
             <button class="btn btn-cyan btn-lg btn-block" id="pt-trigger">
-              ${p.inputMode === 'hold' ? 'HOLD TO STAGE — RELEASE TO LAUNCH [SPACE]' : 'TAP TO STAGE / TAP TO LAUNCH [SPACE]'}
+              ${p.inputMode === 'hold' ? 'HOLD TO STAGE · RELEASE TO LAUNCH' : 'TAP TO STAGE / TAP TO LAUNCH'}
             </button>
           </div>
 
-          <div class="card">
-            <div class="card-title">SESSION TELEMETRY <button class="btn btn-sm" id="pt-clear">CLEAR</button></div>
-            <div class="stat-kv"><span>Session Best</span><span class="text-emerald">${best}</span></div>
-            <div class="stat-kv"><span>Session Average</span><span class="text-cyan">${avg !== null ? avg.toFixed(3) + 's' : '--'}</span></div>
-            <div class="stat-kv"><span>Std Dev (Spread)</span><span>${stdDev}</span></div>
-            <div class="stat-kv"><span>Foul Rate</span><span class="text-purple">${foulRate}</span></div>
-            <div class="stat-kv"><span>Career Best (${p.treeType})</span><span class="text-emerald">${careerBest}</span></div>
-            <div class="stat-kv"><span>Total Career Hits</span><span>${p.totalHits}</span></div>
-            <div style="margin-top:10px;font-family:var(--mono);font-size:11px;" class="scroll-box">
-              <div class="text-muted" style="margin-bottom:4px;">LAST 20 HITS:</div>
+          <div class="panel">
+            <div class="panel-title">SESSION TELEMETRY <button class="btn" id="pt-clear">CLEAR</button></div>
+            <div class="stat-grid-2" style="margin-bottom:10px;">
+              <div class="stat-chip"><span class="k">SESSION BEST</span><span class="v text-emerald">${best}</span></div>
+              <div class="stat-chip"><span class="k">SESSION AVG</span><span class="v text-cyan">${avg !== null ? avg.toFixed(3) + 's' : '--'}</span></div>
+              <div class="stat-chip"><span class="k">SPREAD (SD)</span><span class="v">${stdDev}</span></div>
+              <div class="stat-chip"><span class="k">FOUL RATE</span><span class="v text-purple">${foulRate}</span></div>
+              <div class="stat-chip"><span class="k">CAREER BEST</span><span class="v text-emerald">${careerBest}</span></div>
+              <div class="stat-chip"><span class="k">TOTAL HITS</span><span class="v">${p.totalHits}</span></div>
+            </div>
+            <div class="mono text-muted" style="font-size:11px;margin-bottom:4px;">LAST 20 HITS:</div>
+            <div class="scroll-list" style="max-height:220px;">
               ${p.sessionHits.map((h, i) => `
-                <div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid var(--bg-2);">
-                  <span class="text-muted">#${p.sessionHits.length - i} (${h.tree})</span>
+                <div class="stat-kv">
+                  <span>#${p.sessionHits.length - i} (${h.tree})</span>
                   <span class="${h.fouled ? 'text-purple' : (h.rt <= 0.015 ? 'text-emerald' : 'text-white')}">${h.fouled ? 'FOUL ' : ''}${h.rt.toFixed(3)}s</span>
-                </div>`).join('') || '<span class="text-muted">No hits yet.</span>'}
+                </div>`).join('') || '<span class="text-muted mono">No hits yet.</span>'}
             </div>
           </div>
         </div>
@@ -2186,12 +2500,22 @@
     document.getElementById('pt-type').onchange = e => { S.practice.treeType = e.target.value; saveState(); renderPracticeTab(); };
     document.getElementById('pt-drill').onchange = e => { S.practice.drillMode = e.target.value; PT.challengeHits = []; saveState(); renderPracticeTab(); };
     document.getElementById('pt-input').onchange = e => { S.practice.inputMode = e.target.value; saveState(); renderPracticeTab(); };
-    document.getElementById('pt-rollout').oninput = e => { S.practice.rollout = parseFloat(e.target.value); saveState(); renderPracticeTab(); };
+    document.getElementById('pt-rollout').oninput = e => {
+      S.practice.rollout = parseFloat(e.target.value);
+      const v = document.getElementById('pt-rollout-val');
+      if (v) v.textContent = S.practice.rollout.toFixed(3) + 's';
+      saveState();
+    };
     const syncBtn = document.getElementById('pt-sync-rollout');
     if (syncBtn && specs) syncBtn.onclick = () => { S.practice.rollout = specs.rollout; saveState(); renderPracticeTab(); };
     const delEl = document.getElementById('pt-delay');
     if (delEl) {
-      delEl.oninput = e => { S.practice.delayBox = parseFloat(e.target.value); saveState(); renderPracticeTab(); };
+      delEl.oninput = e => {
+        S.practice.delayBox = parseFloat(e.target.value);
+        const v = document.getElementById('pt-delay-val');
+        if (v) v.textContent = S.practice.delayBox.toFixed(3) + 's';
+        saveState();
+      };
       document.getElementById('pt-bump-down').onclick = () => { S.practice.delayBox = Math.max(0, +(S.practice.delayBox - 0.005).toFixed(3)); saveState(); renderPracticeTab(); };
       document.getElementById('pt-bump-up').onclick = () => { S.practice.delayBox = Math.min(2, +(S.practice.delayBox + 0.005).toFixed(3)); saveState(); renderPracticeTab(); };
     }
@@ -2215,7 +2539,7 @@
     setB('pt-foul', PT.bulbStage === -1 ? 'on-purple' : '');
   }
 
-  /* --- TAB 3: GARAGE & BUILD --- */
+  /* --- TAB 3: GARAGE & BUILD (100% MOBILE-FIRST CARDS) --- */
   function renderGarageTab() {
     const el = document.getElementById('tab-garage');
     const car = getActiveCar();
@@ -2239,81 +2563,89 @@
     const discRepair = Math.round(repairCost * Math.max(0.4, 1 - S.skills.sk_wrench * 0.015 - S.crew.fab * 0.04));
 
     el.innerHTML = `
-      <div class="card">
-        <div class="card-title">
-          MY GARAGE (${S.garage.length}/${S.bays} BAYS)
-          <div class="pill-row">
-            <select id="g-sort">
-              <option value="et" ${sortKey==='et'?'selected':''}>Sort: Best 1/4 ET</option>
-              <option value="hp" ${sortKey==='hp'?'selected':''}>Sort: Horsepower</option>
-              <option value="value" ${sortKey==='value'?'selected':''}>Sort: Market Value</option>
-              <option value="cls" ${sortKey==='cls'?'selected':''}>Sort: Origin Class</option>
-              <option value="cond" ${sortKey==='cond'?'selected':''}>Sort: Condition</option>
-              <option value="dt" ${sortKey==='dt'?'selected':''}>Sort: Drivetrain</option>
-              <option value="name" ${sortKey==='name'?'selected':''}>Sort: Name</option>
-            </select>
-            <select id="g-fcls">
-              <option value="ALL">Class: All</option>
-              <option value="JDM" ${S.ui.garageFilterCls==='JDM'?'selected':''}>JDM Classics</option>
-              <option value="Porsche" ${S.ui.garageFilterCls==='Porsche'?'selected':''}>Porsche</option>
-              <option value="Audi" ${S.ui.garageFilterCls==='Audi'?'selected':''}>Audi</option>
-              <option value="Muscle" ${S.ui.garageFilterCls==='Muscle'?'selected':''}>American Muscle</option>
-            </select>
-            <select id="g-fdt">
-              <option value="ALL">Drive: All</option>
-              <option value="RWD" ${S.ui.garageFilterDt==='RWD'?'selected':''}>RWD</option>
-              <option value="AWD" ${S.ui.garageFilterDt==='AWD'?'selected':''}>AWD</option>
-              <option value="FWD" ${S.ui.garageFilterDt==='FWD'?'selected':''}>FWD</option>
-            </select>
-          </div>
+      <div class="panel">
+        <div class="panel-title">MY GARAGE (${S.garage.length}/${S.bays} BAYS)</div>
+        <div class="filter-grid">
+          <select id="g-sort">
+            <option value="et" ${sortKey==='et'?'selected':''}>Sort: Best ET</option>
+            <option value="hp" ${sortKey==='hp'?'selected':''}>Sort: HP</option>
+            <option value="value" ${sortKey==='value'?'selected':''}>Sort: Value</option>
+            <option value="cls" ${sortKey==='cls'?'selected':''}>Sort: Class</option>
+            <option value="cond" ${sortKey==='cond'?'selected':''}>Sort: Cond</option>
+            <option value="dt" ${sortKey==='dt'?'selected':''}>Sort: Drive</option>
+            <option value="name" ${sortKey==='name'?'selected':''}>Sort: Name</option>
+          </select>
+          <select id="g-fcls">
+            <option value="ALL">Class: All</option>
+            <option value="JDM" ${S.ui.garageFilterCls==='JDM'?'selected':''}>JDM</option>
+            <option value="Porsche" ${S.ui.garageFilterCls==='Porsche'?'selected':''}>Porsche</option>
+            <option value="Audi" ${S.ui.garageFilterCls==='Audi'?'selected':''}>Audi</option>
+            <option value="Muscle" ${S.ui.garageFilterCls==='Muscle'?'selected':''}>Muscle</option>
+          </select>
+          <select id="g-fdt">
+            <option value="ALL">Drive: All</option>
+            <option value="RWD" ${S.ui.garageFilterDt==='RWD'?'selected':''}>RWD</option>
+            <option value="AWD" ${S.ui.garageFilterDt==='AWD'?'selected':''}>AWD</option>
+            <option value="FWD" ${S.ui.garageFilterDt==='FWD'?'selected':''}>FWD</option>
+          </select>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Vehicle</th><th>Class</th><th>DT</th><th>Cond</th><th>HP</th><th>Weight</th><th>Best ET</th><th>Appraised</th><th>Action</th></tr></thead>
-            <tbody>
-              ${list.map(({ c, sp }) => `
-                <tr class="${c.uid === S.activeCarUid ? 'selected-row' : ''}">
-                  <td class="text-white bold">${sp.base.name} ${c.bodyKit !== 'stock' ? '<span class="badge badge-cyan">' + sp.kit.id.toUpperCase() + '</span>' : ''}</td>
-                  <td>${sp.base.cls}</td>
-                  <td>${sp.base.dt}</td>
-                  <td><span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition} (${Math.round(c.engineHealth)}%)</span></td>
-                  <td class="text-cyan">${sp.hp.toLocaleString()}</td>
-                  <td>${sp.weight} lb</td>
-                  <td class="text-emerald">${c.bestEt ? c.bestEt.toFixed(3) + 's' : '--'}</td>
-                  <td>${fmt$(sp.appraisedValue)}</td>
-                  <td><button class="btn btn-sm ${c.uid===S.activeCarUid?'btn-cyan':''}" data-sel-car="${c.uid}">${c.uid===S.activeCarUid?'ACTIVE':'SELECT'}</button></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
+
+        <div class="card-grid">
+          ${list.map(({ c, sp }) => {
+            const isActive = c.uid === S.activeCarUid;
+            return `
+              <div class="t-card ${isActive ? 'active-card' : ''}">
+                <div class="t-card-head">
+                  <div>
+                    <div class="t-card-title">${sp.base.name}</div>
+                    <div class="pill-row" style="margin-top:4px;">
+                      <span class="badge">${sp.base.cls}</span>
+                      <span class="badge badge-teal">${sp.base.dt}</span>
+                      <span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition} ${Math.round(c.engineHealth)}%</span>
+                      ${c.bodyKit !== 'stock' ? `<span class="badge badge-cyan">${sp.kit.id.toUpperCase()}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-grid-3">
+                  <div class="stat-chip"><span class="k">POWER</span><span class="v text-cyan">${sp.hp.toLocaleString()} HP</span></div>
+                  <div class="stat-chip"><span class="k">WEIGHT</span><span class="v">${sp.weight} lb</span></div>
+                  <div class="stat-chip"><span class="k">BEST ET</span><span class="v text-emerald">${c.bestEt ? c.bestEt.toFixed(3) + 's' : '--'}</span></div>
+                </div>
+                <div class="t-card-foot">
+                  <div class="mono"><span class="text-muted" style="font-size:10px;">VALUE</span> <strong class="text-emerald">${fmt$(sp.appraisedValue)}</strong></div>
+                  <button class="btn ${isActive ? 'btn-cyan' : ''}" data-sel-car="${c.uid}">${isActive ? 'ACTIVE CAR' : 'SELECT'}</button>
+                </div>
+              </div>`;
+          }).join('') || '<div class="text-muted mono">No vehicles match current filter.</div>'}
         </div>
       </div>
 
       ${car ? `
-      <div class="grid-sidebar">
-        <div class="card">
-          <div class="card-title">ACTIVE CHASSIS TELEMETRY</div>
+      <div class="layout-sidebar">
+        <div class="panel">
+          <div class="panel-title">ACTIVE CHASSIS TELEMETRY</div>
           <div class="stat-kv"><span>Chassis</span><span class="text-cyan">${specs.base.name}</span></div>
           <div class="stat-kv"><span>Engine</span><span>${specs.swap.id==='stock'?specs.base.engine:specs.swap.name}</span></div>
-          <div class="stat-kv"><span>Wheel Horsepower</span><span class="text-emerald">${specs.hp.toLocaleString()} WHP ${specs.nosHp ? '(+' + specs.nosHp + ' NOS)' : ''}</span></div>
+          <div class="stat-kv"><span>Wheel HP</span><span class="text-emerald">${specs.hp.toLocaleString()} WHP ${specs.nosHp ? '(+' + specs.nosHp + ' NOS)' : ''}</span></div>
           <div class="stat-kv"><span>Peak Torque</span><span>${specs.peakTq.toLocaleString()} lb-ft</span></div>
           <div class="stat-kv"><span>Curb Weight</span><span>${specs.weight.toLocaleString()} lbs</span></div>
           <div class="stat-kv"><span>Aero Drag (Cd)</span><span>${specs.cd} ${specs.hasChute ? '[CHUTE]' : ''}</span></div>
           <div class="stat-kv"><span>Redline</span><span>${specs.redline} RPM</span></div>
-          <div class="stat-kv"><span>Condition / Health</span><span class="${car.condition==='Mint'?'text-emerald':'text-purple'}">${car.condition} / ${Math.round(car.engineHealth)}%</span></div>
-          <div class="stat-kv"><span>Appraised Value</span><span class="text-emerald">${fmt$(specs.appraisedValue)}</span></div>
-          <div class="pill-row" style="margin-top:10px;">
+          <div class="stat-kv"><span>Condition</span><span class="${car.condition==='Mint'?'text-emerald':'text-purple'}">${car.condition} (${Math.round(car.engineHealth)}%)</span></div>
+          <div class="stat-kv"><span>Appraised</span><span class="text-emerald">${fmt$(specs.appraisedValue)}</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
             ${discRepair > 0 ? `<button class="btn btn-emerald btn-block" id="btn-restore">RESTORE TO MINT (${fmt$(S.god.freeParts ? 0 : discRepair)})</button>` : ''}
             <button class="btn btn-teal btn-block" id="btn-dyno">RUN CHASSIS DYNO PULL (FREE)</button>
           </div>
-          ${car.dynoHp ? `<div class="manual-callout" style="margin-top:8px;">VERIFIED DYNO: <strong>${car.dynoHp.toLocaleString()} WHP</strong> @ ${Math.round(specs.redline * 0.92)} RPM | Peak TQ @ ${Math.round(specs.redline * 0.74)} RPM</div>` : ''}
+          ${car.dynoHp ? `<div class="callout">VERIFIED DYNO: <strong>${car.dynoHp.toLocaleString()} WHP</strong> @ ${Math.round(specs.redline * 0.92)} RPM</div>` : ''}
         </div>
 
-        <div class="card">
+        <div class="panel">
           <div class="sub-tabs" id="g-subtabs">
             <button class="sub-btn ${S.ui.garageSub==='upgrades'?'active':''}" data-gsub="upgrades">14x25 UPGRADES</button>
-            <button class="sub-btn ${S.ui.garageSub==='swaps'?'active':''}" data-gsub="swaps">SWAPS &amp; DRIVETRAIN</button>
+            <button class="sub-btn ${S.ui.garageSub==='swaps'?'active':''}" data-gsub="swaps">SWAPS &amp; PARTS</button>
             <button class="sub-btn ${S.ui.garageSub==='kits'?'active':''}" data-gsub="kits">BODY KITS</button>
-            <button class="sub-btn ${S.ui.garageSub==='tune'?'active':''}" data-gsub="tune">TUNING SLIDERS</button>
+            <button class="sub-btn ${S.ui.garageSub==='tune'?'active':''}" data-gsub="tune">TUNING</button>
           </div>
           <div id="g-subcontent"></div>
         </div>
@@ -2337,7 +2669,7 @@
         car.engineHealth = 100;
         car.invested += cost;
         updateRegistry(car);
-        toast('Restored ' + specs.base.name + ' to Mint condition!', 'emerald');
+        toast('Restored ' + specs.base.name + ' to Mint!', 'emerald');
         saveState(); updateHud(); renderGarageTab();
       };
       document.getElementById('btn-dyno').onclick = () => {
@@ -2358,19 +2690,20 @@
     const sub = S.ui.garageSub;
 
     if (sub === 'upgrades') {
-      box.innerHTML = `<div class="scroll-box">${MECH_CATEGORIES.map(cat => {
+      box.innerHTML = `<div class="scroll-list">${MECH_CATEGORIES.map(cat => {
         const tier = car.upgrades[cat.id] || 0;
         const cost = getCost(cat.baseCost, cat.growth, tier, true);
         const maxed = tier >= 25;
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
-            <div style="flex:1;">
-              <div class="mono text-white bold">${cat.name} <span class="badge badge-cyan">T${tier}/25</span></div>
-              <div class="mono text-emerald" style="font-size:11px;">Installed: ${getTierName(cat.id, tier)}</div>
-              <div class="text-muted" style="font-size:11px;">${cat.desc}</div>
+          <div class="t-card">
+            <div class="t-card-head">
+              <div class="t-card-title">${cat.name}</div>
+              <span class="badge badge-cyan">T${tier}/25</span>
             </div>
-            <button class="btn btn-sm ${maxed ? '' : 'btn-cyan'}" data-upg="${cat.id}" ${maxed ? 'disabled' : ''}>
-              ${maxed ? 'MAXED' : 'UPGRADE ' + fmt$(cost)}
+            <div class="mono text-emerald" style="font-size:11px;">Installed: ${getTierName(cat.id, tier)}</div>
+            <div class="text-muted" style="font-size:11px;">${cat.desc}</div>
+            <button class="btn btn-block ${maxed ? '' : 'btn-cyan'}" data-upg="${cat.id}" ${maxed ? 'disabled' : ''}>
+              ${maxed ? 'TIER 25 MAXED' : 'UPGRADE TO T' + (tier + 1) + ' — ' + fmt$(cost)}
             </button>
           </div>`;
       }).join('')}</div>`;
@@ -2382,30 +2715,41 @@
         if (!spendCash(cost)) return;
         car.upgrades[cat.id] = tier + 1;
         car.invested += cost;
-        toast(cat.name + ' -> Tier ' + (tier + 1) + ': ' + getTierName(cat.id, tier + 1), 'emerald');
+        toast(cat.name + ' -> T' + (tier + 1) + ': ' + getTierName(cat.id, tier + 1), 'emerald');
         saveState(); updateHud(); renderGarageTab();
       });
     } else if (sub === 'swaps') {
-      const renderSelectList = (title, items, field, curId) => `
-        <div class="card-title" style="margin-top:10px;">${title}</div>
-        <div class="table-wrap"><table><tbody>
+      const renderPartGroup = (title, items, field, curId) => `
+        <div class="panel-title" style="margin-top:8px;">${title}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
           ${items.map(it => {
             const cost = S.god.freeParts ? 0 : Math.round(it.cost * Math.max(0.5, 1 - S.crew.fab * 0.04));
             const owned = curId === it.id;
-            return `<tr>
-              <td class="text-white bold">${it.name}</td>
-              <td class="text-muted">${it.baseHp ? it.baseHp + ' Base HP' : (it.gears ? it.gears + 'G / ' + (it.transbrake ? 'T-Brake' : 'Clutch') : (it.maxTq ? 'Max ' + it.maxTq + ' Tq' : (it.hpBonus ? '+' + Math.round((it.hpBonus - 1) * 100) + '% HP' : '')))}</td>
-              <td><button class="btn btn-sm ${owned ? 'btn-emerald' : 'btn-cyan'}" data-part="${field}:${it.id}:${cost}" ${owned ? 'disabled' : ''}>${owned ? 'INSTALLED' : fmt$(cost)}</button></td>
-            </tr>`;
+            const detail = it.baseHp ? (it.baseHp + ' Base HP · ' + it.redline + ' RPM') :
+              (it.gears ? (it.gears + '-Speed · ' + (it.transbrake ? 'Transbrake' : 'Clutch') + ' · Max ' + it.maxTq + ' Tq') :
+              (it.maxTq ? ('Max ' + it.maxTq + ' lb-ft · ' + it.launchMult + 'x Launch') :
+              (it.hpBonus ? ('+' + Math.round((it.hpBonus - 1) * 100) + '% Power') : 'Factory Spec')));
+            return `
+              <div class="t-card ${owned ? 'done-card' : ''}">
+                <div class="t-card-head">
+                  <div>
+                    <div class="t-card-title">${it.name}</div>
+                    <div class="mono text-muted" style="font-size:11px;margin-top:2px;">${detail}</div>
+                  </div>
+                  <button class="btn ${owned ? 'btn-emerald' : 'btn-cyan'}" data-part="${field}:${it.id}:${cost}" ${owned ? 'disabled' : ''}>
+                    ${owned ? 'INSTALLED' : fmt$(cost)}
+                  </button>
+                </div>
+              </div>`;
           }).join('')}
-        </tbody></table></div>`;
+        </div>`;
 
-      box.innerHTML = `<div class="scroll-box">
-        ${renderSelectList('ENGINE SWAPS', ENGINE_SWAPS, 'swap', car.swap)}
-        ${renderSelectList('TRANSMISSIONS', TRANSMISSIONS, 'trans', car.trans)}
-        ${renderSelectList('ECUs & ELECTRONICS', ECUS, 'ecu', car.ecu)}
-        ${renderSelectList('CLUTCHES & CONVERTERS', CLUTCHES, 'clutch', car.clutch)}
-        ${renderSelectList('EXHAUST SYSTEMS', EXHAUSTS, 'exhaust', car.exhaust)}
+      box.innerHTML = `<div class="scroll-list">
+        ${renderPartGroup('ENGINE SWAPS', ENGINE_SWAPS, 'swap', car.swap)}
+        ${renderPartGroup('TRANSMISSIONS', TRANSMISSIONS, 'trans', car.trans)}
+        ${renderPartGroup('ECUs & ELECTRONICS', ECUS, 'ecu', car.ecu)}
+        ${renderPartGroup('CLUTCHES & CONVERTERS', CLUTCHES, 'clutch', car.clutch)}
+        ${renderPartGroup('EXHAUST SYSTEMS', EXHAUSTS, 'exhaust', car.exhaust)}
       </div>`;
       box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
         const [field, id, costStr] = b.dataset.part.split(':');
@@ -2417,18 +2761,25 @@
         saveState(); updateHud(); renderGarageTab();
       });
     } else if (sub === 'kits') {
-      box.innerHTML = `<div class="scroll-box">${BODY_KITS.map(k => {
+      box.innerHTML = `<div class="scroll-list">${BODY_KITS.map(k => {
         const owned = car.bodyKit === k.id;
         const syn = k.synergy.includes(car.carId);
         const cost = S.god.freeParts ? 0 : k.cost;
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div>
-              <div class="mono text-white bold">${k.name} ${syn ? '<span class="badge badge-emerald">BRAND SYNERGY +42%</span>' : ''}</div>
-              <div class="mono text-cyan" style="font-size:11px;">Weight: ${k.weightDelta >= 0 ? '+' : ''}${k.weightDelta} lb | Cd: ${k.cdDelta >= 0 ? '+' : ''}${k.cdDelta} | Prestige: ${k.prestige}x ${k.chute ? '| PARACHUTES' : ''}</div>
-              <div class="text-muted" style="font-size:11px;">${k.desc}</div>
+          <div class="t-card ${owned ? 'done-card' : ''}">
+            <div class="t-card-head">
+              <div class="t-card-title">${k.name}</div>
+              ${syn ? '<span class="badge badge-emerald">SYNERGY +42%</span>' : ''}
             </div>
-            <button class="btn btn-sm ${owned ? 'btn-emerald' : 'btn-cyan'}" data-kit="${k.id}:${cost}" ${owned ? 'disabled' : ''}>${owned ? 'FITTED' : fmt$(cost)}</button>
+            <div class="stat-grid-3">
+              <div class="stat-chip"><span class="k">WEIGHT</span><span class="v">${k.weightDelta >= 0 ? '+' : ''}${k.weightDelta} lb</span></div>
+              <div class="stat-chip"><span class="k">AERO Cd</span><span class="v">${k.cdDelta >= 0 ? '+' : ''}${k.cdDelta}</span></div>
+              <div class="stat-chip"><span class="k">PRESTIGE</span><span class="v text-cyan">${k.prestige}x</span></div>
+            </div>
+            <div class="text-muted" style="font-size:11px;">${k.desc}</div>
+            <button class="btn btn-block ${owned ? 'btn-emerald' : 'btn-cyan'}" data-kit="${k.id}:${cost}" ${owned ? 'disabled' : ''}>
+              ${owned ? 'FITTED' : 'INSTALL KIT — ' + fmt$(cost)}
+            </button>
           </div>`;
       }).join('')}</div>`;
       box.querySelectorAll('[data-kit]').forEach(b => b.onclick = () => {
@@ -2445,48 +2796,66 @@
     } else if (sub === 'tune') {
       const t = car.tune;
       box.innerHTML = `
-        <div class="grid-2">
-          <div>
-            <div style="margin-bottom:8px;">
-              <label>Final Drive Ratio: <strong class="text-cyan mono">${t.finalDrive.toFixed(2)}</strong></label>
+        <div class="layout-2">
+          <div class="t-card">
+            <div>
+              <label>Final Drive Ratio: <strong class="text-cyan mono" id="lbl-fd">${t.finalDrive.toFixed(2)}</strong></label>
               <input type="range" id="tn-fd" min="2.40" max="5.20" step="0.05" value="${t.finalDrive}">
             </div>
-            <div style="margin-bottom:8px;">
-              <label>2-Step Launch RPM: <strong class="text-cyan mono">${t.launchRpm} RPM</strong></label>
+            <div>
+              <label>2-Step Launch RPM: <strong class="text-cyan mono" id="lbl-lrpm">${t.launchRpm} RPM</strong></label>
               <input type="range" id="tn-lrpm" min="2500" max="${Math.round(specs.redline * 0.85)}" step="100" value="${t.launchRpm}">
             </div>
-            <div style="margin-bottom:8px;">
-              <label>Target Boost PSI: <strong class="text-cyan mono">${t.boostPsi} PSI</strong> (Safe Max: ${specs.maxSafePsi})</label>
+            <div>
+              <label>Target Boost PSI: <strong class="text-cyan mono" id="lbl-psi">${t.boostPsi} PSI</strong> (Safe: ${specs.maxSafePsi})</label>
               <input type="range" id="tn-psi" min="6" max="${specs.maxSafePsi + 10}" step="1" value="${t.boostPsi}">
             </div>
-            <div style="margin-bottom:8px;">
-              <label>Tire Pressure: <strong class="text-cyan mono">${t.tirePsi} PSI</strong> (Lower = More Wrinkle/Grip)</label>
+            <div>
+              <label>Tire Pressure: <strong class="text-cyan mono" id="lbl-tpsi">${t.tirePsi} PSI</strong></label>
               <input type="range" id="tn-tpsi" min="8" max="36" step="1" value="${t.tirePsi}">
             </div>
-            <div style="margin-bottom:8px;">
-              <label>Nitrous Activation Gear: <strong class="text-cyan mono">Gear ${t.nosStartGear}</strong></label>
+            <div>
+              <label>Nitrous Start Gear: <strong class="text-cyan mono" id="lbl-nosg">Gear ${t.nosStartGear}</strong></label>
               <input type="range" id="tn-nosg" min="1" max="${specs.trans.gears}" step="1" value="${t.nosStartGear}">
             </div>
           </div>
-          <div>
+          <div class="t-card">
             ${Array.from({ length: specs.trans.gears }, (_, i) => `
-              <div style="margin-bottom:6px;">
-                <label>Gear ${i + 1} Ratio: <strong class="text-emerald mono">${(t.gears[i] || 1).toFixed(2)}</strong></label>
+              <div>
+                <label>Gear ${i + 1} Ratio: <strong class="text-emerald mono" id="lbl-g${i}">${(t.gears[i] || 1).toFixed(2)}</strong></label>
                 <input type="range" data-gidx="${i}" min="0.65" max="4.20" step="0.05" value="${t.gears[i] || 1}">
               </div>`).join('')}
-            <button class="btn btn-teal btn-sm" id="tn-auto" style="margin-top:6px;">AUTO-TUNE BASELINE (CHASSIS TUNER)</button>
+            <button class="btn btn-teal btn-block" id="tn-auto">AUTO-TUNE BASELINE</button>
           </div>
         </div>
       `;
-      const bind = (id, fn) => { const x = document.getElementById(id); if (x) x.oninput = e => { fn(parseFloat(e.target.value)); saveState(); renderGarageTab(); }; };
-      bind('tn-fd', v => t.finalDrive = v);
-      bind('tn-lrpm', v => t.launchRpm = v);
-      bind('tn-psi', v => t.boostPsi = v);
-      bind('tn-tpsi', v => t.tirePsi = v);
-      bind('tn-nosg', v => t.nosStartGear = v);
-      box.querySelectorAll('[data-gidx]').forEach(inp => inp.oninput = e => {
-        t.gears[parseInt(inp.dataset.gidx, 10)] = parseFloat(e.target.value);
-        saveState(); renderGarageTab();
+      const bind = (id, lblId, fmtFn, fn) => {
+        const x = document.getElementById(id);
+        if (x) {
+          x.oninput = e => {
+            const v = parseFloat(e.target.value);
+            fn(v);
+            const l = document.getElementById(lblId);
+            if (l) l.textContent = fmtFn(v);
+            updateHud();
+          };
+          x.onchange = () => { saveState(); };
+        }
+      };
+      bind('tn-fd', 'lbl-fd', v => v.toFixed(2), v => t.finalDrive = v);
+      bind('tn-lrpm', 'lbl-lrpm', v => v + ' RPM', v => t.launchRpm = v);
+      bind('tn-psi', 'lbl-psi', v => v + ' PSI', v => t.boostPsi = v);
+      bind('tn-tpsi', 'lbl-tpsi', v => v + ' PSI', v => t.tirePsi = v);
+      bind('tn-nosg', 'lbl-nosg', v => 'Gear ' + v, v => t.nosStartGear = v);
+      box.querySelectorAll('[data-gidx]').forEach(inp => {
+        inp.oninput = e => {
+          const i = parseInt(inp.dataset.gidx, 10);
+          const v = parseFloat(e.target.value);
+          t.gears[i] = v;
+          const l = document.getElementById('lbl-g' + i);
+          if (l) l.textContent = v.toFixed(2);
+        };
+        inp.onchange = () => { saveState(); };
       });
       document.getElementById('tn-auto').onclick = () => {
         t.finalDrive = specs.trans.gears <= 3 ? 3.55 : 3.90;
@@ -2502,64 +2871,70 @@
   /* --- TAB 4: SKILLS & SHOP --- */
   function renderSkillsTab() {
     const el = document.getElementById('tab-skills');
-    const bayCost = S.god.freeParts ? 0 : Math.round(15000 * Math.pow(1.28, S.bays - 2));
+    const bayCost = S.god.freeParts ? 0 : Math.round(15000 * Math.pow(1.26, Math.max(0, S.bays - 4)));
 
     el.innerHTML = `
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">DRIVER, TUNER &amp; HUSTLER SKILL TREES (6 x 25 TIERS)</div>
-          ${SKILL_CATEGORIES.map(sk => {
-            const lvl = S.skills[sk.id] || 0;
-            const cost = getCost(sk.baseCost, sk.growth, lvl, false);
-            const maxed = lvl >= 25;
-            return `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-                <div>
-                  <div class="mono text-white bold">${sk.name} <span class="badge badge-emerald">T${lvl}/25</span></div>
-                  <div class="text-muted" style="font-size:11px;">${sk.desc}</div>
-                </div>
-                <button class="btn btn-sm ${maxed ? '' : 'btn-cyan'}" data-sk="${sk.id}" ${maxed ? 'disabled' : ''}>
-                  ${maxed ? 'MAX' : 'TRAIN ' + fmt$(cost)}
-                </button>
-              </div>`;
-          }).join('')}
-        </div>
-
-        <div>
-          <div class="card">
-            <div class="card-title">SHOP COMPOUND EXPANSION (${S.bays}/30 BAYS)</div>
-            <p class="text-silver" style="margin:0 0 10px;">Expand from a 2-Bay Home Garage up to a 30-Bay Pro-Mod Compound to hoard auction steals and build a 30-chassis collection.</p>
-            <div class="bar-wrap" style="margin-bottom:10px;">
-              <div class="bar-fill emerald" style="width:${(S.bays/30)*100}%"></div>
-              <div class="bar-label"><span>COMPOUND CAPACITY</span><span>${S.bays} / 30 BAYS</span></div>
-            </div>
-            <button class="btn btn-emerald btn-block" id="btn-buy-bay" ${S.bays>=30?'disabled':''}>
-              ${S.bays>=30 ? '30-BAY PRO-MOD COMPOUND MAXED' : 'ADD GARAGE BAY (+1) — ' + fmt$(bayCost)}
-            </button>
-          </div>
-
-          <div class="card">
-            <div class="card-title">SPECIALIST CREW</div>
-            ${CREW_DB.map(cr => {
-              const lvl = S.crew[cr.id] || 0;
-              const cost = S.god.freeParts ? 0 : Math.round(cr.baseCost * Math.pow(1.65, lvl));
-              const maxed = lvl >= cr.maxLvl;
+      <div class="layout-2">
+        <div class="panel">
+          <div class="panel-title">SKILL TREES (6 x 25 TIERS)</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${SKILL_CATEGORIES.map(sk => {
+              const lvl = S.skills[sk.id] || 0;
+              const cost = getCost(sk.baseCost, sk.growth, lvl, false);
+              const maxed = lvl >= 25;
               return `
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
-                  <div>
-                    <div class="mono text-white bold">${cr.name} <span class="badge badge-cyan">LVL ${lvl}/${cr.maxLvl}</span></div>
-                    <div class="text-muted" style="font-size:11px;">${cr.role}</div>
+                <div class="t-card">
+                  <div class="t-card-head">
+                    <div class="t-card-title">${sk.name}</div>
+                    <span class="badge badge-emerald">T${lvl}/25</span>
                   </div>
-                  <button class="btn btn-sm ${maxed ? '' : 'btn-teal'}" data-crew="${cr.id}" ${maxed ? 'disabled' : ''}>
-                    ${maxed ? 'MAX' : fmt$(cost)}
+                  <div class="text-muted" style="font-size:11px;">${sk.desc}</div>
+                  <button class="btn btn-block ${maxed ? '' : 'btn-cyan'}" data-sk="${sk.id}" ${maxed ? 'disabled' : ''}>
+                    ${maxed ? 'MAXED' : 'TRAIN T' + (lvl + 1) + ' — ' + fmt$(cost)}
                   </button>
                 </div>`;
             }).join('')}
           </div>
+        </div>
 
-          <div class="card">
-            <div class="card-title">DYNASTY PRESTIGE <span class="badge badge-purple">TIER ${S.prestige + 1}</span></div>
-            <p class="text-muted" style="font-size:12px;margin:0 0 8px;">Conquer all 50 Ladder Rivals to Prestige: resets Ladder &amp; Cash for a permanent <strong>+35% Cash &amp; Flip Multiplier</strong> while keeping your Registry, Records, and Achievements.</p>
+        <div>
+          <div class="panel">
+            <div class="panel-title">SHOP COMPOUND (${S.bays}/30 BAYS)</div>
+            <p class="text-silver" style="margin:0 0 10px;font-size:12px;">Expand from your 4-Bay Starter Shop up to a 30-Bay Pro-Mod Compound to hoard impound steals and collect all 30 chassis.</p>
+            <div class="bar-wrap" style="margin-bottom:10px;">
+              <div class="bar-fill emerald" style="width:${(S.bays/30)*100}%"></div>
+              <div class="bar-label"><span>CAPACITY</span><span>${S.bays} / 30 BAYS</span></div>
+            </div>
+            <button class="btn btn-emerald btn-block" id="btn-buy-bay" ${S.bays>=30?'disabled':''}>
+              ${S.bays>=30 ? '30-BAY COMPOUND MAXED' : 'ADD GARAGE BAY (+1) — ' + fmt$(bayCost)}
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">SPECIALIST CREW</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${CREW_DB.map(cr => {
+                const lvl = S.crew[cr.id] || 0;
+                const cost = S.god.freeParts ? 0 : Math.round(cr.baseCost * Math.pow(1.65, lvl));
+                const maxed = lvl >= cr.maxLvl;
+                return `
+                  <div class="t-card">
+                    <div class="t-card-head">
+                      <div class="t-card-title">${cr.name}</div>
+                      <span class="badge badge-cyan">LVL ${lvl}/${cr.maxLvl}</span>
+                    </div>
+                    <div class="text-muted" style="font-size:11px;">${cr.role}</div>
+                    <button class="btn btn-block ${maxed ? '' : 'btn-teal'}" data-crew="${cr.id}" ${maxed ? 'disabled' : ''}>
+                      ${maxed ? 'MAX LEVEL' : 'UPGRADE — ' + fmt$(cost)}
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">DYNASTY PRESTIGE <span class="badge badge-purple">TIER ${S.prestige + 1}</span></div>
+            <p class="text-muted" style="font-size:12px;margin:0 0 10px;">Conquer all 50 Ladder Rivals to Prestige: resets Ladder &amp; Cash for a permanent <strong>+35% Cash &amp; Flip Multiplier</strong> while keeping Registry, Records, and Achievements.</p>
             <button class="btn btn-purple btn-block" id="btn-prestige" ${S.ladderRank <= 50 ? 'disabled' : ''}>
               ${S.ladderRank <= 50 ? 'CONQUER ALL 50 RIVALS TO UNLOCK' : 'ASCEND TO DYNASTY TIER ' + (S.prestige + 2)}
             </button>
@@ -2601,115 +2976,141 @@
     };
   }
 
-  /* --- TAB 5: POLICE IMPOUND (BUYING ONLY) --- */
+  /* --- TAB 5: POLICE IMPOUND (STRAIGHT BUYOUT CARDS, ~30s LIVE TIMERS) --- */
   function renderImpoundTab() {
     if (!S.impoundLots.length) refreshImpoundLots(false);
+    S.impoundLots.forEach(lot => {
+      if (lot.price === undefined) lot.price = Math.max(150, Math.round(lot.cleanValue * (1 - (lot.discountPct || 35) / 100)));
+      if (lot.timeLeft > 35 || lot.timeLeft <= 0) lot.timeLeft = 25 + Math.floor(Math.random() * 11);
+    });
+
     const el = document.getElementById('tab-impound');
     const appraiseLvl = S.skills.sk_appraise;
 
     el.innerHTML = `
-      <div class="card">
-        <div class="card-title">
-          POLICE IMPOUND AUCTION (BUYING ONLY — TIMED BARGAIN SNIPER)
+      <div class="panel">
+        <div class="panel-title">
+          POLICE IMPOUND (33%–99% OFF)
           <div class="pill-row">
-            <button class="btn btn-sm btn-teal" id="imp-week">ADVANCE WEEK (+1 WK)</button>
-            <button class="btn btn-sm btn-cyan" id="imp-refresh">REFRESH LOTS ($1,500)</button>
+            <button class="btn btn-teal" id="imp-week">+1 WEEK</button>
+            <button class="btn btn-cyan" id="imp-refresh">REFRESH ($1,500)</button>
           </div>
         </div>
         <p class="text-muted" style="margin:0 0 10px;font-size:12px;">
-          Live seized-vehicle lots with <strong>33% to 99% off</strong> clean market value. Watch for ultra-rare <em>Evidence Locker Liquidations</em>. Train <strong>Impound Appraiser Eye (Tier ${appraiseLvl})</strong> to reveal hidden parts and exact damage.
+          Straight fixed buyout prices — no bidding. Lots rotate every <strong>25–35s</strong>. Watch for pulsing Royal Purple <em>Evidence Locker</em> drops (up to 99% off). Appraiser Eye: <strong>T${appraiseLvl}</strong>.
         </p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Lot / Vehicle</th><th>Class/DT</th><th>Discount</th><th>Condition &amp; Intel</th><th>Current Bid</th><th>High Bidder</th><th>Timer</th><th>Action</th></tr></thead>
-            <tbody>
-              ${S.impoundLots.map(lot => {
-                const isRare = lot.discountPct >= 90;
-                const intel = appraiseLvl >= 3
-                  ? `${lot.condition}` + (lot.hiddenKit !== 'stock' ? ` + [${lot.hiddenKit.toUpperCase()} KIT]` : '') + (lot.hiddenTier ? ` + [T${lot.hiddenTier} PARTS]` : '')
-                  : (appraiseLvl >= 1 ? lot.condition : 'UNKNOWN (Need Appraiser T1)');
-                return `
-                  <tr class="${isRare ? 'selected-row' : ''}">
-                    <td>
-                      <div class="text-white bold">${lot.name}</div>
+
+        <div class="card-grid">
+          ${S.impoundLots.map(lot => {
+            const isRare = lot.discountPct >= 90;
+            const intel = appraiseLvl >= 3
+              ? `${lot.condition}` + (lot.hiddenKit && lot.hiddenKit !== 'stock' ? ` + ${lot.hiddenKit.toUpperCase()}` : '') + (lot.hiddenTier ? ` + T${lot.hiddenTier}` : '')
+              : (appraiseLvl >= 1 ? lot.condition : 'HIDDEN (Need Appraiser T1)');
+            const canAfford = S.god.infiniteCash || S.cash >= lot.price;
+            const hasBay = S.garage.length < S.bays;
+            return `
+              <div class="t-card ${isRare ? 'rare-card' : ''}">
+                <div class="t-card-head">
+                  <div>
+                    <div class="t-card-title">${lot.name}</div>
+                    <div class="pill-row" style="margin-top:4px;">
                       <span class="badge ${isRare ? 'badge-purple pulse-purple' : 'badge-teal'}">${lot.tag}</span>
-                    </td>
-                    <td>${lot.cls} / ${lot.dt}</td>
-                    <td class="${isRare ? 'text-purple bold' : 'text-emerald bold'}">${lot.discountPct}% OFF<div class="text-muted" style="font-size:10px;">Clean: ${fmt$(lot.cleanValue)}</div></td>
-                    <td>${intel}</td>
-                    <td class="text-cyan bold">${fmt$(lot.currentBid)}</td>
-                    <td class="${lot.isPlayerHigh ? 'text-emerald bold' : 'text-muted'}">${lot.highBidder}</td>
-                    <td class="${lot.timeLeft <= 10 ? 'text-purple bold' : 'text-white'}">${lot.timeLeft}s</td>
-                    <td>
-                      <button class="btn btn-sm ${lot.isPlayerHigh ? 'btn-emerald' : 'btn-cyan'}" data-bid="${lot.id}" ${lot.isPlayerHigh ? 'disabled' : ''}>
-                        ${lot.isPlayerHigh ? 'LEADING' : 'SNIPE BID'}
-                      </button>
-                    </td>
-                  </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
+                      <span class="badge">${lot.cls} · ${lot.dt}</span>
+                    </div>
+                  </div>
+                  <span class="badge ${lot.timeLeft <= 8 ? 'badge-purple pulse-purple' : 'badge-cyan'}" data-lot-timer="${lot.id}">${lot.timeLeft}s</span>
+                </div>
+
+                <div class="stat-grid-2">
+                  <div class="stat-chip"><span class="k">DISCOUNT</span><span class="v ${isRare ? 'text-purple' : 'text-emerald'}">${lot.discountPct}% OFF</span></div>
+                  <div class="stat-chip"><span class="k">CLEAN VALUE</span><span class="v">${fmt$(lot.cleanValue)}</span></div>
+                </div>
+                <div class="stat-kv"><span>Intel / Cond</span><span>${intel}</span></div>
+
+                <div class="t-card-foot">
+                  <div>
+                    <div class="text-muted mono" style="font-size:10px;">STRAIGHT BUYOUT</div>
+                    <div class="mono text-cyan bold" style="font-size:17px;">${fmt$(lot.price)}</div>
+                  </div>
+                  <button class="btn ${isRare ? 'btn-purple' : 'btn-emerald'}" data-buy-lot="${lot.id}" ${(!canAfford || !hasBay) ? 'disabled' : ''}>
+                    ${!hasBay ? 'GARAGE FULL' : (!canAfford ? 'NEED CASH' : 'BUY AUCTION')}
+                  </button>
+                </div>
+              </div>`;
+          }).join('')}
         </div>
       </div>
     `;
+
     document.getElementById('imp-refresh').onclick = () => refreshImpoundLots(true);
     document.getElementById('imp-week').onclick = () => advanceWeek(false);
-    el.querySelectorAll('[data-bid]').forEach(b => b.onclick = () => bidImpoundLot(b.dataset.bid));
+    el.querySelectorAll('[data-buy-lot]').forEach(b => b.onclick = () => buyImpoundLot(b.dataset.buyLot));
   }
 
-  /* --- TAB 6: UNDERGROUND MARKET (SELLING / FLIPPING ONLY) --- */
+  /* --- TAB 6: UNDERGROUND MARKET (SELLING / FLIPPING ONLY — CARDS) --- */
   function renderMarketTab() {
     const el = document.getElementById('tab-market');
     const trend = getTrend();
     const m = S.marketListing;
 
     el.innerHTML = `
-      <div class="card">
-        <div class="card-title">
-          UNDERGROUND MARKET — PLAYER CONSIGNMENT FLOOR (SELLING &amp; FLIPPING ONLY)
-          <span class="badge badge-emerald">TREND: ${trend.name}</span>
+      <div class="panel">
+        <div class="panel-title">
+          UNDERGROUND MARKET (SELL &amp; FLIP)
+          <span class="badge badge-emerald">${trend.name}</span>
         </div>
         <p class="text-muted" style="margin:0 0 10px;font-size:12px;">
-          ${trend.desc} Restore cars to Mint, fit Brand-Synergy Body Kits (RWB on Porsche, Rocket Bunny on Stagea/S15, Spoon on EG6), and attach a <strong>Verified 1/4-Mile Time Slip</strong> to trigger massive whale bidding wars.
+          ${trend.desc} Restore cars to Mint, fit Brand-Synergy Body Kits, and attach a <strong>Verified 1/4-Mile Time Slip</strong> to trigger whale bidding wars.
         </p>
 
         ${m ? `
-          <div class="card" style="background:var(--bg-0);border-color:var(--cyan);">
-            <div class="card-title">LIVE AUCTION FLOOR: ${m.carName} <span class="badge badge-purple">${m.timeLeft}s LEFT</span></div>
-            <div class="grid-3" style="margin-bottom:10px;">
-              <div class="hud-chip">CURRENT BID: <strong class="text-emerald">${fmt$(m.currentBid)}</strong></div>
-              <div class="hud-chip">HIGH BIDDER: <strong class="text-cyan">${m.highBidder}</strong></div>
-              <div class="hud-chip">BUYOUT: <strong>${fmt$(m.buyout)}</strong></div>
+          <div class="t-card active-card">
+            <div class="t-card-head">
+              <div class="t-card-title">LIVE FLOOR: ${m.carName}</div>
+              <span class="badge badge-purple" id="mkt-timer">${m.timeLeft}s LEFT</span>
             </div>
-            <div class="mono" style="font-size:12px;margin-bottom:10px;">
-              ${m.log.map(l => `<div style="padding:2px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('')}
+            <div class="stat-grid-3">
+              <div class="stat-chip"><span class="k">CURRENT BID</span><span class="v text-emerald" id="mkt-bid">${fmt$(m.currentBid)}</span></div>
+              <div class="stat-chip"><span class="k">BUYER</span><span class="v text-cyan" id="mkt-high">${m.highBidder}</span></div>
+              <div class="stat-chip"><span class="k">BUYOUT</span><span class="v">${fmt$(m.buyout)}</span></div>
             </div>
-            <div class="pill-row">
-              <button class="btn btn-emerald" id="mkt-hammer">ACCEPT CURRENT BID NOW</button>
-              ${S.god.hype100x ? `<button class="btn btn-purple" id="mkt-godsell">⚡ INSTANT WHALE SELL</button>` : ''}
+            <div class="mono" id="mkt-log" style="font-size:11px;">
+              ${m.log.map(l => `<div style="padding:3px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('')}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-emerald btn-block" id="mkt-hammer">ACCEPT CURRENT BID NOW</button>
+              ${S.god.hype100x ? `<button class="btn btn-purple btn-block" id="mkt-godsell">⚡ INSTANT WHALE SELL</button>` : ''}
             </div>
           </div>
         ` : `
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Garage Car</th><th>Condition</th><th>Kit / Synergy</th><th>Verified Slip</th><th>Appraised Value</th><th>Start Bid (85%)</th><th>Action</th></tr></thead>
-              <tbody>
-                ${S.garage.map(c => {
-                  const sp = calcCarSpecs(c);
-                  const defStart = Math.round(sp.appraisedValue * 0.85);
-                  return `
-                    <tr>
-                      <td class="text-white bold">${sp.base.name}</td>
-                      <td>${c.condition}</td>
-                      <td>${sp.kit.id.toUpperCase()} ${sp.hasSynergy ? '<span class="badge badge-emerald">SYNERGY</span>' : ''}</td>
-                      <td class="text-cyan">${c.verifiedSlip ? c.verifiedSlip.et.toFixed(3) + 's @ ' + c.verifiedSlip.mph + ' MPH' : 'NONE'}</td>
-                      <td class="text-emerald bold">${fmt$(sp.appraisedValue)}</td>
-                      <td><input type="number" id="sb-${c.uid}" value="${defStart}" style="width:110px;"></td>
-                      <td><button class="btn btn-sm btn-cyan" data-list="${c.uid}" ${S.garage.length <= 1 ? 'disabled' : ''}>LIST FOR FLIP</button></td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
+          <div class="card-grid">
+            ${S.garage.map(c => {
+              const sp = calcCarSpecs(c);
+              const defStart = Math.round(sp.appraisedValue * 0.85);
+              return `
+                <div class="t-card">
+                  <div class="t-card-head">
+                    <div class="t-card-title">${sp.base.name}</div>
+                    <span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition}</span>
+                  </div>
+                  <div class="pill-row">
+                    <span class="badge">${sp.kit.id.toUpperCase()}</span>
+                    ${sp.hasSynergy ? '<span class="badge badge-emerald">SYNERGY +42%</span>' : ''}
+                    ${c.verifiedSlip ? `<span class="badge badge-cyan">SLIP ${c.verifiedSlip.et.toFixed(3)}s</span>` : '<span class="badge">NO SLIP</span>'}
+                  </div>
+                  <div class="stat-grid-2">
+                    <div class="stat-chip"><span class="k">APPRAISED</span><span class="v text-emerald">${fmt$(sp.appraisedValue)}</span></div>
+                    <div class="stat-chip"><span class="k">POWER</span><span class="v text-cyan">${sp.hp.toLocaleString()} HP</span></div>
+                  </div>
+                  <div>
+                    <label>Starting Bid (Default 85%)</label>
+                    <input type="number" id="sb-${c.uid}" value="${defStart}">
+                  </div>
+                  <button class="btn btn-cyan btn-block" data-list="${c.uid}" ${S.garage.length <= 1 ? 'disabled' : ''}>
+                    ${S.garage.length <= 1 ? 'KEEP AT LEAST 1 CAR' : 'LIST ON UNDERGROUND FLOOR'}
+                  </button>
+                </div>`;
+            }).join('')}
           </div>
         `}
       </div>
@@ -2728,88 +3129,111 @@
     }
   }
 
-  /* --- TAB 7: LADDER, REGISTRY, RECORDS & ACHIEVEMENTS --- */
+  /* --- TAB 7: LADDER, RECORDS, ACHIEVEMENTS & 30-CHASSIS REGISTRY (ALL CARDS) --- */
   function renderLadderTab() {
     const el = document.getElementById('tab-ladder');
+    const sub = S.ui.ladderSub || 'rivals';
     const rec = S.records;
 
     el.innerHTML = `
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">50-RIVAL UNDERGROUND LADDER <span class="badge badge-cyan">RANK ${Math.min(50, S.ladderRank)}/50</span></div>
-          <div class="scroll-box">
-            <table>
-              <thead><tr><th>#</th><th>League</th><th>Rival</th><th>Est ET</th><th>Purse</th><th>Status</th></tr></thead>
-              <tbody>
-                ${RIVALS.map(r => {
-                  const beaten = S.ladderRank > r.rank;
-                  const current = S.ladderRank === r.rank;
-                  return `
-                    <tr class="${current ? 'selected-row' : ''}">
-                      <td class="bold">${r.rank}</td>
-                      <td>${r.leagueName}</td>
-                      <td class="${r.isBoss ? 'text-purple bold' : 'text-white'}">${r.name}</td>
-                      <td class="text-cyan">${r.targetEt.toFixed(3)}s</td>
-                      <td class="text-emerald">${fmt$(r.purse)}</td>
-                      <td>${beaten ? '<span class="badge badge-emerald">DEFEATED</span>' : (current ? '<button class="btn btn-sm btn-cyan" data-go-ladder="1">RACE</button>' : '<span class="text-muted">LOCKED</span>')}</td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
+      <div class="panel">
+        <div class="panel-title">PROGRESSION &amp; RECORDS <span class="badge badge-cyan">RANK ${Math.min(50, S.ladderRank)}/50</span></div>
+        <div class="sub-tabs">
+          <button class="sub-btn ${sub==='rivals'?'active':''}" data-lsub="rivals">50-RIVAL LADDER</button>
+          <button class="sub-btn ${sub==='records'?'active':''}" data-lsub="records">CLASS RECORDS</button>
+          <button class="sub-btn ${sub==='registry'?'active':''}" data-lsub="registry">30-CHASSIS REGISTRY (${Object.keys(S.registry).length}/30)</button>
+          <button class="sub-btn ${sub==='ach'?'active':''}" data-lsub="ach">ACHIEVEMENTS (${S.achievements.length}/${ACHIEVEMENTS_DB.length})</button>
         </div>
 
-        <div>
-          <div class="card">
-            <div class="card-title">CLASS RECORD BOOK</div>
-            <div class="stat-kv"><span>Fastest Overall</span><span class="text-emerald">${rec.overall.et < 999 ? rec.overall.et.toFixed(3) + 's @ ' + rec.overall.mph + ' (' + rec.overall.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest RWD</span><span>${rec.rwd.et < 999 ? rec.rwd.et.toFixed(3) + 's (' + rec.rwd.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest AWD</span><span>${rec.awd.et < 999 ? rec.awd.et.toFixed(3) + 's (' + rec.awd.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest FWD</span><span>${rec.fwd.et < 999 ? rec.fwd.et.toFixed(3) + 's (' + rec.fwd.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest Wagon</span><span>${rec.wagon.et < 999 ? rec.wagon.et.toFixed(3) + 's (' + rec.wagon.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest 4-Cyl</span><span>${rec.c4.et < 999 ? rec.c4.et.toFixed(3) + 's (' + rec.c4.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest Rotor</span><span>${rec.rotor.et < 999 ? rec.rotor.et.toFixed(3) + 's (' + rec.rotor.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Fastest V8</span><span>${rec.v8.et < 999 ? rec.v8.et.toFixed(3) + 's (' + rec.v8.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Highest Trap Speed</span><span class="text-cyan">${rec.trap.mph > 0 ? rec.trap.mph + ' MPH (' + rec.trap.car + ')' : '--'}</span></div>
-            <div class="stat-kv"><span>Best 60-Foot</span><span class="text-cyan">${rec.sixty.t < 999 ? rec.sixty.t.toFixed(3) + 's (' + rec.sixty.car + ')' : '--'}</span></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">CAREER ACHIEVEMENTS (${S.achievements.length}/${ACHIEVEMENTS_DB.length})</div>
-            <div class="scroll-box" style="max-height:220px;">
-              ${ACHIEVEMENTS_DB.map(a => {
-                const got = S.achievements.includes(a.id);
-                return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bg-2);">
-                  <div><strong class="${got?'text-emerald':'text-muted'}">${a.name}</strong> — <span class="text-muted" style="font-size:11px;">${a.desc}</span></div>
-                  <span class="badge ${got?'badge-emerald':''}">${a.bonus}</span>
+        ${sub === 'rivals' ? `
+          <div class="scroll-list">
+            ${RIVALS.map(r => {
+              const beaten = S.ladderRank > r.rank;
+              const current = S.ladderRank === r.rank;
+              return `
+                <div class="t-card ${current ? 'active-card' : (beaten ? 'done-card' : '')}">
+                  <div class="t-card-head">
+                    <div>
+                      <div class="t-card-title ${r.isBoss ? 'text-purple' : ''}">#${r.rank} · ${r.name}</div>
+                      <div class="mono text-muted" style="font-size:11px;">${r.carName}</div>
+                    </div>
+                    <span class="badge ${r.isBoss ? 'badge-purple' : 'badge-teal'}">${r.leagueName}</span>
+                  </div>
+                  <div class="stat-grid-3">
+                    <div class="stat-chip"><span class="k">EST ET</span><span class="v text-cyan">${r.targetEt.toFixed(3)}s</span></div>
+                    <div class="stat-chip"><span class="k">TRAP</span><span class="v">${r.trapMph} MPH</span></div>
+                    <div class="stat-chip"><span class="k">PURSE</span><span class="v text-emerald">${fmt$(r.purse)}</span></div>
+                  </div>
+                  ${current ? `<button class="btn btn-cyan btn-block" data-go-ladder="1">RACE RIVAL #${r.rank}</button>` :
+                    `<div class="mono" style="font-size:11px;text-align:right;">${beaten ? '<span class="badge badge-emerald">DEFEATED</span>' : '<span class="badge">LOCKED</span>'}</div>`}
                 </div>`;
-              }).join('')}
-            </div>
+            }).join('')}
           </div>
-        </div>
-      </div>
+        ` : ''}
 
-      <div class="card">
-        <div class="card-title">30-CHASSIS MASTER REGISTRY (${Object.keys(S.registry).length}/30 OWNED)</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Chassis</th><th>Class</th><th>Owned</th><th>Restored</th><th>Kitted</th><th>9s</th><th>8s</th><th>7s</th><th>6s</th><th>5s</th></tr></thead>
-            <tbody>
-              ${CARS_DB.map(c => {
-                const r = S.registry[c.id] || {};
-                const mk = v => v ? '<span class="text-emerald bold">YES</span>' : '<span class="text-muted">·</span>';
-                return `<tr>
-                  <td class="text-white">${c.name}</td><td>${c.cls}</td>
-                  <td>${mk(r.owned)}</td><td>${mk(r.restored)}</td><td>${mk(r.kitted)}</td>
-                  <td>${mk(r.c9)}</td><td>${mk(r.c8)}</td><td>${mk(r.c7)}</td><td>${mk(r.c6)}</td><td>${mk(r.c5)}</td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
+        ${sub === 'records' ? `
+          <div class="card-grid">
+            <div class="t-card"><div class="stat-kv"><span>Fastest Overall</span><span class="text-emerald">${rec.overall.et < 999 ? rec.overall.et.toFixed(3) + 's @ ' + rec.overall.mph : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.overall.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Highest Trap Speed</span><span class="text-cyan">${rec.trap.mph > 0 ? rec.trap.mph + ' MPH' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.trap.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Best 60-Foot</span><span class="text-cyan">${rec.sixty.t < 999 ? rec.sixty.t.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.sixty.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest RWD</span><span>${rec.rwd.et < 999 ? rec.rwd.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.rwd.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest AWD</span><span>${rec.awd.et < 999 ? rec.awd.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.awd.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest FWD</span><span>${rec.fwd.et < 999 ? rec.fwd.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.fwd.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest Wagon</span><span>${rec.wagon.et < 999 ? rec.wagon.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.wagon.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest 4-Cyl</span><span>${rec.c4.et < 999 ? rec.c4.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.c4.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest Rotor</span><span>${rec.rotor.et < 999 ? rec.rotor.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.rotor.car}</div></div>
+            <div class="t-card"><div class="stat-kv"><span>Fastest V8</span><span>${rec.v8.et < 999 ? rec.v8.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.v8.car}</div></div>
+          </div>
+        ` : ''}
+
+        ${sub === 'registry' ? `
+          <div class="card-grid">
+            ${CARS_DB.map(c => {
+              const r = S.registry[c.id] || {};
+              const chip = (lbl, ok) => `<span class="badge ${ok ? 'badge-emerald' : ''}">${lbl}</span>`;
+              return `
+                <div class="t-card ${r.owned ? 'done-card' : ''}">
+                  <div class="t-card-head">
+                    <div class="t-card-title">${c.name}</div>
+                    <span class="badge badge-teal">${c.cls} · ${c.dt}</span>
+                  </div>
+                  <div class="pill-row">
+                    ${chip('OWNED', r.owned)}
+                    ${chip('MINT', r.restored)}
+                    ${chip('KITTED', r.kitted)}
+                    ${chip('9s', r.c9)}
+                    ${chip('8s', r.c8)}
+                    ${chip('7s', r.c7)}
+                    ${chip('6s', r.c6)}
+                    ${chip('5s', r.c5)}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${sub === 'ach' ? `
+          <div class="card-grid">
+            ${ACHIEVEMENTS_DB.map(a => {
+              const got = S.achievements.includes(a.id);
+              return `
+                <div class="t-card ${got ? 'done-card' : ''}">
+                  <div class="t-card-head">
+                    <div class="t-card-title ${got ? 'text-emerald' : ''}">${a.name}</div>
+                    <span class="badge ${got ? 'badge-emerald' : ''}">${a.bonus}</span>
+                  </div>
+                  <div class="text-muted" style="font-size:12px;">${a.desc}</div>
+                </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
       </div>
     `;
 
+    el.querySelectorAll('[data-lsub]').forEach(b => b.onclick = () => {
+      S.ui.ladderSub = b.dataset.lsub;
+      renderLadderTab();
+    });
     el.querySelectorAll('[data-go-ladder]').forEach(b => b.onclick = () => {
       S.ui.raceMode = 'ladder';
       switchTab('strip');
@@ -2824,83 +3248,75 @@
       <p>Drag racing is 1,320 feet of controlled violence. Two beams govern the starting line: <strong>Pre-Stage</strong> (7 inches before the line) and <strong>Stage</strong> (you're on the starting line and live).</p>
       <h3>.400 Pro Tree vs .500 Sportsman Tree</h3>
       <ul>
-        <li><strong>.400 Pro Tree:</strong> All three cyan countdown bulbs flash simultaneously. Green hits 0.400s later. Built for heads-up Outlaws and Pro-Mods.</li>
+        <li><strong>.400 Pro Tree:</strong> All three cyan countdown bulbs flash simultaneously. Green hits 0.400s later.</li>
         <li><strong>.500 Sportsman Tree:</strong> Each cyan bulb drops sequentially 0.500s apart, then Green 0.500s after the bottom bulb.</li>
       </ul>
-      <div class="manual-callout">RULE #1: Reaction Time (R/T) NEVER changes your Elapsed Time (ET). Your ET clock doesn't start until your front tire breaks the stage beam. However, in a heads-up race, the first car to the stripe wins—so a .010 light can beat a faster car sleeping at .120.</div>`
+      <div class="callout">RULE #1: Reaction Time (R/T) NEVER changes your Elapsed Time (ET). Your ET clock doesn't start until your front tire breaks the stage beam.</div>`
     },
     {
-      title: '2. Practice Tree, Rollout & Delay Boxes',
+      title: '2. Practice Tree & Delay Boxes',
       body: `<h3>Zero-Cost Starting Line Mastery</h3>
-      <p>Every hit you take in the <strong>PRACTICE TREE</strong> tab feeds live XP directly into your <strong>Tree Reaction &amp; Staging</strong> skill tree. No fuel burned, no broken axles.</p>
-      <h3>Understanding Rollout</h3>
-      <p>Rollout (0.055s–0.400s) is the time between releasing the transbrake/clutch and your front tire physically clearing the stage beam. Tall front runners and soft suspension give longer rollout; sync your Practice Tree rollout to your active car to train muscle memory.</p>
-      <h3>Delay Boxes (Top Bulb Racing)</h3>
-      <p>On a .500 Sportsman Top-Bulb tree, you release off the <em>first</em> cyan bulb. The Delay Box holds the transbrake for your dialed time (e.g., 1.050s) before releasing the car. Use the <strong>+/- .005s Bump</strong> buttons to dial dead-on .000 lights.</p>`
+      <p>Every hit in the <strong>PRACTICE TREE</strong> tab feeds live XP directly into your <strong>Tree Reaction &amp; Staging</strong> skill tree.</p>
+      <h3>Rollout &amp; Delay Boxes</h3>
+      <p>Rollout (0.055s–0.400s) is the time between releasing the transbrake and your front tire clearing the stage beam. On a .500 Sportsman Top-Bulb tree, leave off the first cyan bulb and use the Delay Box +/- .005s bumps to dial .000 lights.</p>`
     },
     {
       title: '3. Physics & Traction',
       body: `<h3>The 60-Foot Dictates Everything</h3>
-      <p>Every 0.10s you shave off your 60-foot time is worth 0.15s to 0.20s at the 1/4-mile stripe. Power means nothing if you blow the tires off at the hit.</p>
+      <p>Every 0.10s shaved off your 60-foot time is worth 0.15s–0.20s at the 1/4-mile stripe.</p>
       <ul>
-        <li><strong>Burnout Box:</strong> Heat your tires into the <strong>145°F–185°F</strong> emerald window. Too cold = skate city. Over 190°F = greasy and spinning.</li>
-        <li><strong>Tire Pressure:</strong> Drop PSI on big slicks and drag radials (10–14 PSI) to widen the contact patch.</li>
-        <li><strong>Drivetrain Physics:</strong> AWD launches hardest out of the hole; RWD relies on weight transfer and 4-link suspension; FWD unloads the front tires on launch, making low 60' times a tuning art form.</li>
+        <li><strong>Burnout Box:</strong> Heat tires into the <strong>145°F–185°F</strong> emerald window.</li>
+        <li><strong>Tire Pressure:</strong> Drop PSI on big slicks and drag radials (10–14 PSI) for maximum hook.</li>
+        <li><strong>Drivetrain:</strong> AWD launches hardest; RWD relies on weight transfer and 4-link suspension; FWD unloads the front tires on launch.</li>
       </ul>`
     },
     {
       title: '4. Engine, Boost & Fuel',
       body: `<h3>Don't Window the Block</h3>
-      <p>Cranking Target Boost PSI or spraying a huge Nitrous fogger on a stock bottom end or pump gas will spike your <strong>Engine Stress</strong> meter. Above 18% stress, you risk grenading the motor mid-pass and dumping oil on the track.</p>
-      <p><strong>Golden Rule:</strong> Keep <em>Engine Block</em>, <em>Intercooling</em>, and <em>Fuel System</em> within 2–3 tiers of your <em>Forced Induction</em> and <em>Nitrous</em> tiers. Upgrading Fuel unlocks E85, C16, Methanol, and eventually 100% Nitromethane.</p>`
+      <p>Cranking Target Boost PSI or spraying huge Nitrous on a stock bottom end or pump gas spikes your <strong>Engine Stress</strong> meter. Above 18% stress, you risk grenading the motor mid-pass.</p>
+      <p>Keep <em>Engine Block</em>, <em>Intercooling</em>, and <em>Fuel System</em> within 2–3 tiers of your <em>Forced Induction</em> and <em>Nitrous</em> tiers.</p>`
     },
     {
       title: '5. Transmission & Gear Tuning',
       body: `<h3>Dialing the Traps</h3>
-      <p>You want to cross the 1,320-foot finish line just below redline in your top gear. If you bounce off the rev limiter (pulsing Royal Purple shift light) at the 1000' mark, lower your <strong>Final Drive</strong> numerically (e.g., 4.10 -> 3.55).</p>
-      <p>Once you cross 1,500+ HP, ditch the 6-speed street box for a <strong>Built TH400 (3-Speed)</strong> or <strong>Race Powerglide (2-Speed w/ Transbrake)</strong>. Fewer shifts = less boost drop and zero broken synchronizers.</p>`
+      <p>Cross the 1,320-foot finish line just below redline in top gear. If you bounce off the rev limiter (pulsing Royal Purple shift light) early, lower your <strong>Final Drive</strong> numerically (e.g., 4.10 to 3.55).</p>
+      <p>Above 1,500 HP, swap to a <strong>Built TH400</strong> or <strong>Race Powerglide</strong> for fewer shifts and transbrake launches.</p>`
     },
     {
       title: '6. Body Kits & Aero',
       body: `<h3>Fighting the Air Wall Above 140 MPH</h3>
-      <p>Aerodynamic drag scales with the <em>square</em> of velocity. A boxy 0.44 Cd muscle car hits a brick wall above 160 MPH unless you cut drag with <strong>Top Secret</strong> or <strong>Pro-Mod Carbon</strong> bodywork.</p>
-      <p><strong>200+ MPH Parachute Rule:</strong> Any pass trapping 200+ MPH without a Parachute Pack (Pro-Mod Kit or Aero Tier 15+) sends you into the sand trap with a $4,500 recovery bill.</p>`
+      <p>Aerodynamic drag scales with velocity squared. Cut drag with <strong>Top Secret</strong> or <strong>Pro-Mod Carbon</strong> bodywork.</p>
+      <p><strong>200+ MPH Parachute Rule:</strong> Any pass trapping 200+ MPH without a Parachute Pack (Pro-Mod Kit or Aero Tier 15+) sends you into the sand trap (-$4,500 recovery).</p>`
     },
     {
-      title: '7. The 20x25 Upgrade & Skill Matrix',
+      title: '7. The 20x25 Upgrade Matrix',
       body: `<h3>Smart Build Order</h3>
       <ol>
         <li><strong>Tires &amp; Suspension first:</strong> Hook the power you already have.</li>
         <li><strong>Block + Fuel + ECU:</strong> Build a safe foundation before turning up boost.</li>
-        <li><strong>Transmission &amp; Clutch:</strong> Watch the Drivetrain Stress gauge—torque snaps stock axles and organic clutches.</li>
+        <li><strong>Transmission &amp; Clutch:</strong> Watch Drivetrain Stress so torque doesn't snap axles.</li>
         <li><strong>Weight Reduction &amp; Aero:</strong> Free speed that doesn't stress the motor.</li>
-      </ol>
-      <p>Don't ignore the <strong>6 Skill Trees</strong>: <em>Impound Appraiser Eye</em> pays for itself on your first 99% off snipe, and <em>Wrenching &amp; Fabrication</em> slashes every build cost permanently.</p>`
+      </ol>`
     },
     {
-      title: '8. Auction Sniping & Underground Flipping',
+      title: '8. Police Impound & Flipping',
       body: `<h3>Buy Low at Impound, Flip High Underground</h3>
-      <p>The <strong>POLICE IMPOUND</strong> is strictly for buying. Every lot is 33% to 99% off clean market value. Watch for pulsing Royal Purple <em>Evidence Locker Liquidations</em>—sniping a 993 GT2 or R34 for pennies will fund your entire empire.</p>
-      <p>Restore the car to Mint, slap on a <strong>Brand-Synergy Body Kit</strong> (e.g., RWB on air-cooled Porsches, Rocket Bunny on Stagea/S15, Spoon on EG6), make one clean pass to attach a <strong>Verified Time Slip</strong>, and list it on the <strong>UNDERGROUND MARKET</strong> during a matching Weekly Market Boom.</p>`
+      <p><strong>POLICE IMPOUND</strong> offers straight fixed buyouts at 33% to 99% off on a fast 25–35 second rotation. Grab pulsing Royal Purple <em>Evidence Locker</em> drops whenever they appear.</p>
+      <p>Restore to Mint, fit a <strong>Brand-Synergy Body Kit</strong> (RWB on Porsche, Rocket Bunny on Stagea/S15, Spoon on EG6), run one pass for a <strong>Verified Time Slip</strong>, and flip it on the <strong>UNDERGROUND MARKET</strong> during a matching Weekly Trend.</p>`
     },
     {
-      title: '9. The 50-Rival Ladder, Shop Empire & Registry',
-      body: `<h3>200+ Hours of Progression</h3>
+      title: '9. Ladder, Shop Empire & Registry',
+      body: `<h3>Long-Term Progression</h3>
       <ul>
-        <li><strong>5 Leagues / 50 Rivals:</strong> Climb from 13-second Street Legal to 4-second Pro-Mod Unlimited. Every 10th rank is a Pink-Slip League Boss who awards massive cash plus their car.</li>
-        <li><strong>30-Bay Compound &amp; Crew:</strong> Expand bays to store cars for market booms. Level your Impound Scout, Master Fabricator, Chassis Tuner, and Underground Broker.</li>
-        <li><strong>Master Registry &amp; Dynasty Prestige:</strong> Track all 30 chassis through the 9s, 8s, 7s, 6s, and 5s clubs, then Prestige for permanent +35% income scaling.</li>
+        <li><strong>50 Rivals / 5 Leagues:</strong> Climb from 13s Street Legal to 4s Pro-Mod Unlimited. Every 10th rank is a Pink-Slip League Boss.</li>
+        <li><strong>4 to 30 Bays &amp; Crew:</strong> Expand bays and level your Impound Scout, Master Fabricator, Chassis Tuner, and Underground Broker.</li>
+        <li><strong>Registry &amp; Dynasty Prestige:</strong> Track all 30 chassis through the 9s–5s clubs, then Prestige for +35% permanent income.</li>
       </ul>`
     },
     {
-      title: '10. God Mode & Sandbox Reference',
+      title: '10. God Mode Reference',
       body: `<h3>Unchained Sandbox Telemetry</h3>
-      <p>Want to test a 50,000 HP 100-lb Honda Civic breaking the sound barrier in 1.0 second? Open the <strong>⚡ GOD MODE</strong> tab.</p>
-      <ul>
-        <li><strong>Economy:</strong> Instant cash injections, Infinite Cash, Unlock All 30 Cars (Mint), Max 30 Bays &amp; Crew, Free Parts, Max Active Car to Tier 25.</li>
-        <li><strong>Market Chaos:</strong> Force-spawn 99% off Impound lots, Freeze Timers, Force any Market Trend, 100x Buyer Hype.</li>
-        <li><strong>Physics Breakers:</strong> 1x–100x Power Slider, Glue Track (1000% grip), Zero Aero, Zero Weight, Infinite Nitrous, Indestructible Motor, Auto-God Driver Bot, and the 1-Second Quarter-Mile Preset.</li>
-      </ul>`
+      <p>Open <strong>⚡ GOD MODE</strong> for instant cash, Infinite Cash, Unlock All 30 Cars, Max 30 Bays &amp; Crew, Max All 20 Categories to T25, Force-Spawn 99% Off Impound Lots, 100x Buyer Hype, 1x–100x Power Multiplier, Glue Track, Zero Aero, Zero Weight, Auto-God Driver Bot, and the 1-Second Quarter-Mile Preset.</p>`
     }
   ];
 
@@ -2909,39 +3325,42 @@
     const idx = S.ui.manualChap || 0;
     const ch = MANUAL_CHAPTERS[idx];
     el.innerHTML = `
-      <div class="card">
-        <div class="card-title">DEAD HOOK DRIVER &amp; TUNER MANUAL (10 CHAPTERS)</div>
-        <div class="sub-tabs">
-          ${MANUAL_CHAPTERS.map((c, i) => `<button class="sub-btn ${i===idx?'active':''}" data-mch="${i}">${c.title}</button>`).join('')}
+      <div class="panel">
+        <div class="panel-title">DEAD HOOK MANUAL (10 CHAPTERS)</div>
+        <div style="margin-bottom:10px;">
+          <label>Select Chapter</label>
+          <select id="man-sel">
+            ${MANUAL_CHAPTERS.map((c, i) => `<option value="${i}" ${i===idx?'selected':''}>${c.title}</option>`).join('')}
+          </select>
         </div>
         <div class="manual-body">${ch.body}</div>
       </div>
     `;
-    el.querySelectorAll('[data-mch]').forEach(b => b.onclick = () => {
-      S.ui.manualChap = parseInt(b.dataset.mch, 10);
+    document.getElementById('man-sel').onchange = e => {
+      S.ui.manualChap = parseInt(e.target.value, 10);
       renderManualTab();
-    });
+    };
   }
 
   /* --- TAB 9: SAVE & SYSTEM --- */
   function renderSystemTab() {
     const el = document.getElementById('tab-system');
     el.innerHTML = `
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">AUTO-SAVE MANAGER</div>
-          <p class="text-muted" style="font-size:12px;">Your career auto-saves to localStorage after every pass, practice hit, purchase, tune, and auction transaction.</p>
-          <div class="pill-row" style="margin-bottom:10px;">
-            <button class="btn btn-emerald" id="sys-save">FORCE SAVE NOW</button>
-            <button class="btn btn-cyan" id="sys-export">EXPORT SAVE JSON</button>
-            <button class="btn btn-purple" id="sys-reset">HARD RESET CAREER</button>
+      <div class="layout-2">
+        <div class="panel">
+          <div class="panel-title">AUTO-SAVE MANAGER</div>
+          <p class="text-muted" style="font-size:12px;margin:0 0 10px;">Auto-saves to localStorage (<code>dead_hook_save_v1</code>) after every pass, practice hit, purchase, tune, and flip.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+            <button class="btn btn-emerald btn-block" id="sys-save">FORCE SAVE NOW</button>
+            <button class="btn btn-cyan btn-block" id="sys-export">EXPORT SAVE JSON</button>
+            <button class="btn btn-purple btn-block ${resetConfirmArmed ? 'pulse-purple' : ''}" id="sys-reset">${resetConfirmArmed ? 'TAP AGAIN TO CONFIRM WIPE' : 'HARD RESET CAREER'}</button>
           </div>
-          <textarea id="sys-json" rows="7" style="width:100%;" placeholder="Exported JSON appears here, or paste a save JSON and click Import..."></textarea>
+          <textarea id="sys-json" rows="6" placeholder="Exported JSON appears here, or paste JSON and tap Import..."></textarea>
           <button class="btn btn-teal btn-block" id="sys-import" style="margin-top:8px;">IMPORT SAVE FROM TEXT BOX</button>
         </div>
 
-        <div class="card">
-          <div class="card-title">CAREER TELEMETRY SUMMARY</div>
+        <div class="panel">
+          <div class="panel-title">CAREER TELEMETRY</div>
           <div class="stat-kv"><span>Total 1/4-Mile Passes</span><span>${S.stats.passes}</span></div>
           <div class="stat-kv"><span>Race Record (W / L)</span><span>${S.stats.wins} / ${S.stats.losses}</span></div>
           <div class="stat-kv"><span>Total Jump-Start Fouls</span><span class="text-purple">${S.stats.fouls}</span></div>
@@ -2952,29 +3371,42 @@
         </div>
       </div>
     `;
-    document.getElementById('sys-save').onclick = () => { saveState(); toast('Career saved to localStorage!', 'emerald'); };
+    document.getElementById('sys-save').onclick = () => { saveState(); toast('Career saved!', 'emerald'); };
     document.getElementById('sys-export').onclick = () => {
       document.getElementById('sys-json').value = JSON.stringify(S);
-      toast('Save JSON exported to text box.', 'emerald');
+      toast('Save JSON exported.', 'emerald');
     };
     document.getElementById('sys-import').onclick = () => {
       try {
         const obj = JSON.parse(document.getElementById('sys-json').value);
-        if (!obj || !Array.isArray(obj.garage)) throw new Error('Invalid save');
-        S = { ...defaultState(), ...obj };
+        if (!obj || !Array.isArray(obj.garage)) throw new Error('Invalid');
+        S = { ...defaultState(), ...obj, bays: Math.max(4, obj.bays || 4) };
         saveState(); updateHud();
-        toast('Save imported successfully!', 'emerald');
+        toast('Save imported!', 'emerald');
         renderSystemTab();
       } catch (e) {
         toast('Invalid Save JSON!', 'purple');
       }
     };
     document.getElementById('sys-reset').onclick = () => {
-      if (!confirm('HARD RESET: Wipe all cars, cash, records, and skills?')) return;
-      localStorage.removeItem(SAVE_KEY);
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetConfirmArmed = false;
+          if (currentTab === 'system') renderSystemTab();
+        }, 4500);
+        toast('Tap HARD RESET again within 4s to wipe career.', 'purple');
+        renderSystemTab();
+        return;
+      }
+      resetConfirmArmed = false;
+      if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
       S = defaultState();
+      refreshImpoundLots(false);
       saveState(); updateHud();
-      toast('Career wiped. Back to the 2-Bay Garage!', 'purple');
+      toast('Career wiped. Back to your 4-Bay Garage!', 'purple');
       switchTab('strip');
     };
   }
@@ -2983,69 +3415,69 @@
   function renderGodTab() {
     const el = document.getElementById('tab-god');
     const g = S.god;
-    const tog = (id, label, active) => `<button class="btn btn-sm ${active ? 'btn-purple' : ''}" data-gtog="${id}">${label}: ${active ? 'ON' : 'OFF'}</button>`;
+    const tog = (id, label, active) => `<button class="btn ${active ? 'btn-purple' : ''}" data-gtog="${id}">${label}: ${active ? 'ON' : 'OFF'}</button>`;
 
     el.innerHTML = `
-      <div class="grid-2">
-        <div class="card" style="border-color:var(--purple);">
-          <div class="card-title"><span class="text-purple">⚡ ECONOMY &amp; INVENTORY CHEATS</span></div>
-          <div class="pill-row" style="margin-bottom:10px;">
-            <button class="btn btn-emerald btn-sm" id="gm-100k">+$100K</button>
-            <button class="btn btn-emerald btn-sm" id="gm-10m">+$10M</button>
-            <button class="btn btn-emerald btn-sm" id="gm-1b">+$1B</button>
+      <div class="layout-2">
+        <div class="panel" style="border-color:var(--purple);">
+          <div class="panel-title"><span class="text-purple">⚡ ECONOMY &amp; INVENTORY</span></div>
+          <div class="stat-grid-3" style="margin-bottom:8px;">
+            <button class="btn btn-emerald" id="gm-100k">+$100K</button>
+            <button class="btn btn-emerald" id="gm-10m">+$10M</button>
+            <button class="btn btn-emerald" id="gm-1b">+$1B</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
             ${tog('infiniteCash', 'Infinite Cash', g.infiniteCash)}
             ${tog('freeParts', 'All Kits/Swaps/Parts Free', g.freeParts)}
-          </div>
-          <div class="pill-row">
-            <button class="btn btn-cyan btn-sm" id="gm-all30">UNLOCK ALL 30 CARS (MINT)</button>
-            <button class="btn btn-cyan btn-sm" id="gm-maxshop">MAX 30 BAYS &amp; MAX CREW</button>
-            <button class="btn btn-purple btn-sm" id="gm-max20">MAX ACTIVE CAR + ALL 20 CATS TO T25</button>
+            <button class="btn btn-cyan btn-block" id="gm-all30">UNLOCK ALL 30 CARS (MINT)</button>
+            <button class="btn btn-cyan btn-block" id="gm-maxshop">MAX 30 BAYS &amp; MAX CREW</button>
+            <button class="btn btn-purple btn-block" id="gm-max20">MAX ACTIVE CAR + ALL 20 CATS T25</button>
           </div>
         </div>
 
-        <div class="card" style="border-color:var(--purple);">
-          <div class="card-title"><span class="text-purple">⚡ AUCTION &amp; MARKET CHAOS</span></div>
-          <div class="pill-row" style="margin-bottom:10px;">
-            <button class="btn btn-purple btn-sm" id="gm-spawn99">FORCE-SPAWN 99% OFF IMPOUND LOT</button>
-            ${tog('freezeAuctions', 'Freeze Auction Timers', g.freezeAuctions)}
+        <div class="panel" style="border-color:var(--purple);">
+          <div class="panel-title"><span class="text-purple">⚡ AUCTION &amp; MARKET CHAOS</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-purple btn-block" id="gm-spawn99">FORCE-SPAWN 99% OFF IMPOUND LOT</button>
+            ${tog('freezeAuctions', 'Freeze Timers', g.freezeAuctions)}
             ${tog('hype100x', '100x Buyer Hype', g.hype100x)}
-          </div>
-          <div class="pill-row">
             <select id="gm-trend-sel">
               ${MARKET_TRENDS.map(t => `<option value="${t.id}" ${S.trendId===t.id?'selected':''}>${t.name}</option>`).join('')}
             </select>
-            <button class="btn btn-teal btn-sm" id="gm-set-trend">FORCE TREND</button>
-            <button class="btn btn-sm" id="gm-nextwk">ADVANCE WEEK</button>
+            <div class="stat-grid-2">
+              <button class="btn btn-teal" id="gm-set-trend">FORCE TREND</button>
+              <button class="btn" id="gm-nextwk">ADVANCE WEEK</button>
+            </div>
           </div>
         </div>
 
-        <div class="card" style="border-color:var(--purple);">
-          <div class="card-title"><span class="text-purple">⚡ PHYSICS BREAKERS &amp; TRACK CHEATS</span></div>
+        <div class="panel" style="border-color:var(--purple);">
+          <div class="panel-title"><span class="text-purple">⚡ PHYSICS BREAKERS</span></div>
           <div style="margin-bottom:10px;">
-            <label>Power Multiplier: <strong class="text-purple mono">${g.powerMult}x</strong></label>
+            <label>Power Multiplier: <strong class="text-purple mono" id="gm-pmult-val">${g.powerMult}x</strong></label>
             <input type="range" id="gm-pmult" min="1" max="100" step="1" value="${g.powerMult}">
           </div>
-          <div class="pill-row" style="margin-bottom:10px;">
-            ${tog('glueTrack', 'Glue Track (1000% Grip)', g.glueTrack)}
-            ${tog('zeroAero', 'Zero Aero (Cd 0.001)', g.zeroAero)}
-            ${tog('zeroWeight', 'Zero Weight (100 lb)', g.zeroWeight)}
-            ${tog('infiniteNos', 'Infinite Nitrous', g.infiniteNos)}
-            ${tog('indestructible', 'Engine Indestructible', g.indestructible)}
-            ${tog('godBot', 'Auto-God Driver (.000 RT)', g.godBot)}
+          <div class="stat-grid-2" style="margin-bottom:10px;">
+            ${tog('glueTrack', 'Glue Track', g.glueTrack)}
+            ${tog('zeroAero', 'Zero Aero', g.zeroAero)}
+            ${tog('zeroWeight', '100lb Weight', g.zeroWeight)}
+            ${tog('infiniteNos', 'Infinite NOS', g.infiniteNos)}
+            ${tog('indestructible', 'Indestructible', g.indestructible)}
+            ${tog('godBot', 'Auto-God Bot', g.godBot)}
           </div>
-          <button class="btn btn-purple btn-block" id="gm-mach">⚡ "BREAK THE SOUND BARRIER" 1-SECOND 1/4-MILE PRESET</button>
+          <button class="btn btn-purple btn-block" id="gm-mach">⚡ 1-SECOND QUARTER-MILE PRESET</button>
         </div>
 
-        <div class="card" style="border-color:var(--purple);">
-          <div class="card-title"><span class="text-purple">⚡ PROGRESSION &amp; TELEMETRY TOOLS</span></div>
-          <div class="pill-row" style="margin-bottom:10px;">
-            <button class="btn btn-cyan btn-sm" id="gm-opttemp">INSTANT OPTIMAL TIRE TEMP</button>
-            <button class="btn btn-cyan btn-sm" id="gm-unlock50">UNLOCK ALL 50 LADDER RIVALS</button>
-          </div>
-          <div class="pill-row">
-            <input type="number" id="gm-forge-et" value="5.000" step="0.1" style="width:90px;">
-            <input type="number" id="gm-forge-mph" value="275" step="5" style="width:90px;">
-            <button class="btn btn-emerald btn-sm" id="gm-forge">FORGE VERIFIED TIME SLIP ON ACTIVE CAR</button>
+        <div class="panel" style="border-color:var(--purple);">
+          <div class="panel-title"><span class="text-purple">⚡ PROGRESSION &amp; SLIP FORGER</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-cyan btn-block" id="gm-opttemp">INSTANT OPTIMAL TIRE TEMP</button>
+            <button class="btn btn-cyan btn-block" id="gm-unlock50">UNLOCK ALL 50 LADDER RIVALS</button>
+            <div class="stat-grid-2">
+              <div><label>Forge ET (s)</label><input type="number" id="gm-forge-et" value="5.000" step="0.1"></div>
+              <div><label>Forge MPH</label><input type="number" id="gm-forge-mph" value="275" step="5"></div>
+            </div>
+            <button class="btn btn-emerald btn-block" id="gm-forge">FORGE VERIFIED TIME SLIP</button>
           </div>
         </div>
       </div>
@@ -3090,7 +3522,7 @@
     };
     document.getElementById('gm-spawn99').onclick = () => {
       S.impoundLots.unshift(generateImpoundLot(true));
-      if (S.impoundLots.length > 7) S.impoundLots.pop();
+      if (S.impoundLots.length > 6) S.impoundLots.pop();
       saveState(); toast('Spawned a 99% OFF Ultra-Rare Impound Lot!', 'purple');
     };
     document.getElementById('gm-set-trend').onclick = () => {
@@ -3099,12 +3531,18 @@
       saveState(); updateHud(); toast('Forced Market Trend: ' + getTrend().name, 'emerald');
     };
     document.getElementById('gm-nextwk').onclick = () => advanceWeek(false);
-    document.getElementById('gm-pmult').oninput = e => { S.god.powerMult = parseInt(e.target.value, 10); saveState(); updateHud(); renderGodTab(); };
+    document.getElementById('gm-pmult').oninput = e => {
+      S.god.powerMult = parseInt(e.target.value, 10);
+      const v = document.getElementById('gm-pmult-val');
+      if (v) v.textContent = S.god.powerMult + 'x';
+      updateHud();
+    };
+    document.getElementById('gm-pmult').onchange = () => { saveState(); };
     document.getElementById('gm-mach').onclick = () => {
       S.god.powerMult = 100; S.god.glueTrack = true; S.god.zeroAero = true;
       S.god.zeroWeight = true; S.god.infiniteNos = true; S.god.indestructible = true; S.god.godBot = true;
       saveState(); updateHud(); renderGodTab();
-      toast('MACH-1 PRESET ENGAGED! Go run a 1-second 1/4 mile!', 'purple');
+      toast('MACH-1 PRESET ENGAGED!', 'purple');
     };
     document.getElementById('gm-opttemp').onclick = () => { RACE.tireTemp = 165; toast('Tire Temp set to 165°F!', 'emerald'); };
     document.getElementById('gm-unlock50').onclick = () => { S.ladderRank = 51; checkAchievements(); saveState(); toast('All 50 Ladder Rivals unlocked!', 'emerald'); };
@@ -3116,7 +3554,7 @@
       car.bestEt = et; car.bestMph = mph;
       car.verifiedSlip = { et, mph, t60: +(et * 0.16).toFixed(3), t330: +(et * 0.43).toFixed(3), t660: +(et * 0.65).toFixed(3), mph660: +(mph * 0.81).toFixed(1), t1000: +(et * 0.84).toFixed(3), rt: 0.000, dateWk: S.week };
       updateRegistry(car, et, mph);
-      saveState(); updateHud(); toast('Forged ' + et.toFixed(3) + 's @ ' + mph + ' MPH slip on active car!', 'purple');
+      saveState(); updateHud(); toast('Forged ' + et.toFixed(3) + 's @ ' + mph + ' MPH slip!', 'purple');
     };
   }
 
@@ -3163,9 +3601,13 @@
   });
 
   /* BOOT */
-  if (!S.impoundLots.length) refreshImpoundLots(false);
-  updateHud();
-  switchTab('strip');
+  try {
+    if (!S.impoundLots.length) refreshImpoundLots(false);
+    updateHud();
+    switchTab('strip');
+  } catch (err) {
+    toast('Init error: ' + err.message, 'purple');
+  }
 })();
 </script>
 </body>
