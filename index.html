@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DEAD HOOK</title>
+<style>
+  :root {
+    --bg-0: #08090c;
+    --bg-1: #12151c;
+    --bg-2: #1f2430;
+    --bg-3: #2a3140;
+    --border: #2d3545;
+    --silver: #cbd5e1;
+    --muted: #8b98ad;
+    --white: #f8fafc;
+    --cyan: #00e5ff;
+    --teal: #0d9488;
+    --emerald: #10b981;
+    --purple: #a855f7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-0);
+    color: var(--silver);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .text-white { color: var(--white); }
+  .text-cyan { color: var(--cyan); }
+  .text-teal { color: var(--teal); }
+  .text-emerald { color: var(--emerald); }
+  .text-purple { color: var(--purple); }
+  .text-muted { color: var(--muted); }
+  .text-silver { color: var(--silver); }
+  .bold { font-weight: 700; }
+
+  @keyframes pulsePurple {
+    0%, 100% { box-shadow: 0 0 6px var(--purple); border-color: var(--purple); color: var(--purple); }
+    50% { box-shadow: 0 0 22px var(--purple), inset 0 0 12px rgba(168, 85, 247, 0.35); border-color: var(--white); color: var(--white); }
+  }
+  @keyframes flashWhite {
+    0%, 100% { background: var(--bg-2); color: var(--white); }
+    50% { background: var(--white); color: var(--bg-0); }
+  }
+  .pulse-purple { animation: pulsePurple 0.6s infinite; }
+  .flash-warn { animation: flashWhite 0.45s infinite; }
+
+  /* TOP HUD */
+  #hud {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8, 9, 12, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    padding: 8px 12px;
+  }
+  .hud-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 14px; max-width: 1440px; margin: 0 auto;
+  }
+  .brand {
+    font-family: var(--mono); font-weight: 900; letter-spacing: 1px;
+    color: var(--white); font-size: 15px; display: flex; align-items: center; gap: 8px;
+  }
+  .brand span { color: var(--cyan); }
+  .hud-stats {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .hud-chip {
+    background: var(--bg-1); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 4px; white-space: nowrap;
+  }
+  .hud-chip strong { color: var(--white); }
+  .hud-chip.cash strong { color: var(--emerald); }
+  .hud-chip.trend { border-color: var(--teal); color: var(--cyan); }
+
+  /* NAV */
+  #nav {
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-inner {
+    display: flex; gap: 4px; padding: 6px 10px;
+    max-width: 1440px; margin: 0 auto; min-width: max-content;
+  }
+  .nav-btn {
+    background: var(--bg-2); color: var(--silver);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 7px 11px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .nav-btn:hover { border-color: var(--cyan); color: var(--white); }
+  .nav-btn.active {
+    background: var(--cyan); color: var(--bg-0); border-color: var(--cyan);
+  }
+  .nav-btn.god-tab { border-color: var(--purple); color: var(--purple); }
+  .nav-btn.god-tab.active { background: var(--purple); color: var(--white); border-color: var(--purple); }
+
+  /* MAIN LAYOUT */
+  #app {
+    max-width: 1440px; margin: 0 auto; padding: 12px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-sidebar { display: grid; grid-template-columns: 340px 1fr; gap: 12px; }
+  @media (max-width: 960px) {
+    .grid-2, .grid-3, .grid-sidebar { grid-template-columns: 1fr; }
+  }
+
+  /* CARDS & PANELS */
+  .card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-family: var(--mono); font-size: 13px; font-weight: 800;
+    color: var(--white); text-transform: uppercase; letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 0 0 10px 0;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .sub-tabs {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px;
+  }
+  .sub-btn {
+    background: var(--bg-2); color: var(--silver); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 4px; font-family: var(--mono); font-size: 11px;
+    font-weight: 700; cursor: pointer; touch-action: manipulation;
+  }
+  .sub-btn.active { background: var(--teal); color: var(--white); border-color: var(--cyan); }
+
+  /* BUTTONS */
+  .btn {
+    background: var(--bg-2); color: var(--white);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 7px 12px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; display: inline-flex;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-cyan { background: var(--cyan); color: var(--bg-0); border-color: var(--cyan); }
+  .btn-cyan:hover:not(:disabled) { background: var(--white); color: var(--bg-0); border-color: var(--white); }
+  .btn-emerald { background: var(--emerald); color: var(--bg-0); border-color: var(--emerald); }
+  .btn-emerald:hover:not(:disabled) { background: var(--white); color: var(--bg-0); }
+  .btn-teal { background: var(--teal); color: var(--white); border-color: var(--teal); }
+  .btn-purple { background: var(--purple); color: var(--white); border-color: var(--purple); }
+  .btn-purple:hover:not(:disabled) { background: var(--white); color: var(--bg-0); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-lg { padding: 13px 18px; font-size: 14px; }
+  .btn-block { width: 100%; }
+
+  /* INPUTS */
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg-0); color: var(--white);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 6px 8px; font-family: var(--mono); font-size: 12px;
+  }
+  input[type="range"] {
+    width: 100%; accent-color: var(--cyan); cursor: pointer;
+  }
+  label { font-size: 12px; color: var(--silver); }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; padding: 2px 6px; border-radius: 3px;
+    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    background: var(--bg-2); color: var(--silver); border: 1px solid var(--border);
+  }
+  .badge-cyan { border-color: var(--cyan); color: var(--cyan); }
+  .badge-emerald { border-color: var(--emerald); color: var(--emerald); }
+  .badge-purple { border-color: var(--purple); color: var(--purple); }
+  .badge-teal { border-color: var(--teal); color: var(--white); background: rgba(13,148,136,0.25); }
+
+  /* PROGRESS BARS */
+  .bar-wrap {
+    background: var(--bg-0); border: 1px solid var(--border);
+    border-radius: 4px; height: 16px; overflow: hidden; position: relative;
+  }
+  .bar-fill {
+    height: 100%; width: 0%; transition: width 0.05s linear;
+    background: var(--cyan);
+  }
+  .bar-fill.emerald { background: var(--emerald); }
+  .bar-fill.teal { background: var(--teal); }
+  .bar-fill.purple { background: var(--purple); }
+  .bar-fill.silver { background: var(--silver); }
+  .bar-label {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6px; font-family: var(--mono); font-size: 10px; font-weight: 800;
+    color: var(--white); text-shadow: 0 1px 2px #000;
+  }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table {
+    width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px;
+  }
+  th, td {
+    text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    background: var(--bg-2); color: var(--cyan); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  tr:hover td { background: rgba(0, 229, 255, 0.04); }
+  tr.selected-row td { background: rgba(0, 229, 255, 0.12); }
+
+  /* CHRISTMAS TREE LEDS */
+  .tree-housing {
+    background: var(--bg-0); border: 2px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: 150px; margin: 0 auto;
+  }
+  .tree-row { display: flex; gap: 14px; align-items: center; justify-content: center; }
+  .bulb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #1a1f2b; border: 2px solid #2d3545;
+    transition: background 0.03s, box-shadow 0.03s;
+  }
+  .bulb.sm { width: 14px; height: 14px; }
+  .bulb.on-silver { background: var(--white); border-color: var(--silver); box-shadow: 0 0 12px var(--white); }
+  .bulb.on-cyan { background: var(--cyan); border-color: var(--white); box-shadow: 0 0 16px var(--cyan); }
+  .bulb.on-emerald { background: var(--emerald); border-color: var(--white); box-shadow: 0 0 20px var(--emerald); }
+  .bulb.on-purple { background: var(--purple); border-color: var(--white); box-shadow: 0 0 22px var(--purple); animation: pulsePurple 0.4s infinite; }
+
+  /* SHIFT LIGHT */
+  .shift-light {
+    padding: 8px 12px; border-radius: 4px; text-align: center;
+    font-family: var(--mono); font-weight: 900; font-size: 13px; letter-spacing: 1px;
+    background: var(--bg-0); border: 2px solid var(--border); color: var(--muted);
+  }
+  .shift-light.cyan { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(0,229,255,0.3); }
+  .shift-light.emerald { border-color: var(--emerald); color: var(--bg-0); background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
+  .shift-light.purple { border-color: var(--purple); color: var(--white); background: var(--purple); animation: pulsePurple 0.3s infinite; }
+
+  /* TIME SLIP */
+  .timeslip {
+    background: var(--bg-0); border: 1px dashed var(--silver);
+    padding: 12px; font-family: var(--mono); font-size: 12px; color: var(--white);
+    white-space: pre-wrap; line-height: 1.5; border-radius: 4px;
+  }
+
+  /* TOAST */
+  #toast-box {
+    position: fixed; bottom: 14px; right: 14px; z-index: 999;
+    display: flex; flex-direction: column; gap: 6px; max-width: 340px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-1); border: 1px solid var(--cyan); color: var(--white);
+    padding: 8px 12px; border-radius: 4px; font-family: var(--mono); font-size: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  }
+  .toast.purple { border-color: var(--purple); }
+  .toast.emerald { border-color: var(--emerald); }
+
+  /* TRACK VISUALIZER */
+  .track-lane {
+    background: var(--bg-0); border: 1px solid var(--border); border-radius: 4px;
+    padding: 6px 8px; margin-bottom: 6px;
+  }
+  .track-markers {
+    display: flex; justify-content: space-between; font-family: var(--mono);
+    font-size: 10px; color: var(--muted); margin-top: 3px;
+  }
+
+  /* MANUAL */
+  .manual-body h3 { color: var(--cyan); font-family: var(--mono); margin: 14px 0 6px; font-size: 14px; }
+  .manual-body p { margin: 0 0 10px; color: var(--silver); }
+  .manual-body ul { margin: 0 0 10px; padding-left: 18px; }
+  .manual-body li { margin-bottom: 4px; }
+  .manual-callout {
+    background: var(--bg-0); border-left: 3px solid var(--purple);
+    padding: 8px 12px; margin: 10px 0; font-family: var(--mono); font-size: 12px; color: var(--white);
+  }
+
+  .stat-kv {
+    display: flex; justify-content: space-between; padding: 3px 0;
+    border-bottom: 1px solid rgba(45,53,69,0.5); font-family: var(--mono); font-size: 12px;
+  }
+  .stat-kv span:first-child { color: var(--muted); }
+  .stat-kv span:last-child { color: var(--white); font-weight: 700; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .scroll-box { max-height: 460px; overflow-y: auto; padding-right: 4px; }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="hud-row">
+    <div class="brand">DEAD <span>HOOK</span> <span class="badge badge-teal" id="hud-prestige">TIER 1</span></div>
+    <div class="hud-stats">
+      <div class="hud-chip cash">CASH: <strong id="hud-cash">$0</strong></div>
+      <div class="hud-chip">WK <strong id="hud-week">1</strong> | <strong id="hud-season">SPRING</strong></div>
+      <div class="hud-chip trend" id="hud-trend">MARKET: STABLE</div>
+      <div class="hud-chip">BAYS: <strong id="hud-bays">1/2</strong></div>
+      <div class="hud-chip">CAR: <strong id="hud-car">NONE</strong> (<span class="text-cyan" id="hud-hp">0 HP</span> | <span class="text-emerald" id="hud-et">--</span>)</div>
+      <div class="hud-chip text-muted" id="hud-save">SAVED</div>
+    </div>
+  </div>
+</div>
+
+<div id="nav">
+  <div class="nav-inner" id="nav-buttons">
+    <button class="nav-btn active" data-tab="strip">DRAG STRIP</button>
+    <button class="nav-btn" data-tab="practice">PRACTICE TREE</button>
+    <button class="nav-btn" data-tab="garage">GARAGE &amp; BUILD</button>
+    <button class="nav-btn" data-tab="skills">SKILLS &amp; SHOP</button>
+    <button class="nav-btn" data-tab="impound">POLICE IMPOUND</button>
+    <button class="nav-btn" data-tab="market">UNDERGROUND MARKET</button>
+    <button class="nav-btn" data-tab="ladder">LADDER &amp; RECORDS</button>
+    <button class="nav-btn" data-tab="manual">MANUAL</button>
+    <button class="nav-btn" data-tab="system">SAVE &amp; SYSTEM</button>
+    <button class="nav-btn god-tab" data-tab="god">⚡ GOD MODE</button>
+  </div>
+</div>
+
+<div id="app">
+  <section id="tab-strip" class="tab-panel active"></section>
+  <section id="tab-practice" class="tab-panel"></section>
+  <section id="tab-garage" class="tab-panel"></section>
+  <section id="tab-skills" class="tab-panel"></section>
+  <section id="tab-impound" class="tab-panel"></section>
+  <section id="tab-market" class="tab-panel"></section>
+  <section id="tab-ladder" class="tab-panel"></section>
+  <section id="tab-manual" class="tab-panel"></section>
+  <section id="tab-system" class="tab-panel"></section>
+  <section id="tab-god" class="tab-panel"></section>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. MASTER GAME DATA: 30 CARS, SWAPS, PARTS, BODY KITS, 20x25 TIERS, 50 RIVALS
+     ========================================================================= */
+
+  const CARS_DB = [
+    // JDM CLASSICS (10)
+    { id: 'stagea_260rs', name: 'Nissan Stagea 260RS (WC34)', cls: 'JDM', body: 'Wagon', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 280, weight: 3790, cd: 0.36, value: 48000 },
+    { id: 'skyline_r32', name: 'Nissan Skyline GT-R (R32)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 280, weight: 3153, cd: 0.40, value: 62000 },
+    { id: 'skyline_r34', name: 'Nissan Skyline GT-R (R34)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 320, weight: 3439, cd: 0.34, value: 185000 },
+    { id: 'supra_mk4', name: 'Toyota Supra RZ (MK4)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: '2JZ-GTE 3.0L I6 TT', cyl: 'I6', hp: 320, weight: 3415, cd: 0.32, value: 135000 },
+    { id: 'rx7_fd3s', name: 'Mazda RX-7 FD3S', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: '13B-REW 1.3L Twin-Rotor', cyl: 'Rotor', hp: 276, weight: 2820, cd: 0.31, value: 58000 },
+    { id: 'civic_eg6', name: 'Honda Civic EG6 SiR', cls: 'JDM', body: 'Hatch', dt: 'FWD', engine: 'B16A 1.6L I4 VTEC', cyl: '4-Cyl', hp: 168, weight: 2315, cd: 0.33, value: 24000 },
+    { id: 'nsx_r_na1', name: 'Honda NSX-R (NA1)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'C30A 3.0L V6 VTEC', cyl: 'V6', hp: 276, weight: 2712, cd: 0.30, value: 260000 },
+    { id: 'evo_vi', name: 'Mitsubishi Lancer Evo VI', cls: 'JDM', body: 'Sedan', dt: 'AWD', engine: '4G63T 2.0L I4 Turbo', cyl: '4-Cyl', hp: 276, weight: 2998, cd: 0.34, value: 52000 },
+    { id: 'impreza_22b', name: 'Subaru Impreza 22B STi', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'EJ22G 2.2L Flat-4 Turbo', cyl: '4-Cyl', hp: 280, weight: 2800, cd: 0.35, value: 240000 },
+    { id: 'silvia_s15', name: 'Nissan Silvia S15 Spec-R', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'SR20DET 2.0L I4 Turbo', cyl: '4-Cyl', hp: 247, weight: 2734, cd: 0.31, value: 44000 },
+    // PORSCHE (6)
+    { id: 'porsche_930', name: '1978 Porsche 930 Turbo', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: '3.3L Air-Cooled Flat-6 T', cyl: 'F6', hp: 296, weight: 2866, cd: 0.38, value: 195000 },
+    { id: 'porsche_964rs', name: '1991 Porsche 964 Carrera RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'M64/03 3.6L Flat-6 NA', cyl: 'F6', hp: 260, weight: 2690, cd: 0.32, value: 275000 },
+    { id: 'porsche_993gt2', name: '1996 Porsche 993 GT2', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'M64/60R 3.6L Flat-6 TT', cyl: 'F6', hp: 430, weight: 2855, cd: 0.34, value: 950000 },
+    { id: 'porsche_996t', name: '2004 Porsche 996 Turbo', cls: 'Porsche', body: 'Coupe', dt: 'AWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 415, weight: 3395, cd: 0.31, value: 82000 },
+    { id: 'porsche_997gt2rs', name: '2011 Porsche 997 GT2 RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 620, weight: 3020, cd: 0.34, value: 420000 },
+    { id: 'porsche_991gt3rs', name: '2019 Porsche 991.2 GT3 RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: '4.0L Flat-6 NA', cyl: 'F6', hp: 520, weight: 3153, cd: 0.35, value: 265000 },
+    // AUDI (6)
+    { id: 'audi_urquattro', name: '1984 Audi Sport Quattro (Ur-Quattro)', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: '2.1L 20V I5 Turbo', cyl: 'I5', hp: 302, weight: 2866, cd: 0.42, value: 380000 },
+    { id: 'audi_rs2', name: '1994 Audi RS2 Avant', cls: 'Audi', body: 'Wagon', dt: 'AWD', engine: 'ADU 2.2L I5 Turbo', cyl: 'I5', hp: 311, weight: 3516, cd: 0.34, value: 88000 },
+    { id: 'audi_rs4b5', name: '2001 Audi RS4 Avant (B5)', cls: 'Audi', body: 'Wagon', dt: 'AWD', engine: 'ASJ 2.7L V6 Bi-Turbo', cyl: 'V6', hp: 375, weight: 3571, cd: 0.33, value: 74000 },
+    { id: 'audi_ttrs', name: '2013 Audi TTRS (5-Cyl)', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: 'CEPA 2.5L I5 Turbo', cyl: 'I5', hp: 360, weight: 3306, cd: 0.32, value: 46000 },
+    { id: 'audi_rs3', name: '2018 Audi RS3 Sedan', cls: 'Audi', body: 'Sedan', dt: 'AWD', engine: 'DAZA 2.5L I5 Turbo', cyl: 'I5', hp: 400, weight: 3593, cd: 0.31, value: 54000 },
+    { id: 'audi_r8v10', name: '2020 Audi R8 V10 Performance', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: '5.2L V10 FSI', cyl: 'V10', hp: 602, weight: 3627, cd: 0.34, value: 185000 },
+    // AMERICAN MUSCLE (8)
+    { id: 'chevelle_ss454', name: '1969 Chevrolet Chevelle SS 454', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS6 454ci Big Block V8', cyl: 'V8', hp: 450, weight: 3850, cd: 0.44, value: 115000 },
+    { id: 'hemi_cuda', name: '1970 Plymouth Hemi \'Cuda', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '426ci Hemi V8', cyl: 'V8', hp: 425, weight: 3780, cd: 0.43, value: 340000 },
+    { id: 'buick_gnx', name: '1987 Buick Grand National GNX', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '3.8L V6 Garrett Turbo', cyl: 'V6', hp: 300, weight: 3545, cd: 0.38, value: 195000 },
+    { id: 'foxbody_cobra', name: '1993 Ford Mustang SVT Cobra (Foxbody)', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '5.0L Windsor V8', cyl: 'V8', hp: 235, weight: 3255, cd: 0.36, value: 38000 },
+    { id: 'terminator_cobra', name: '2003 Ford Mustang SVT Cobra (Terminator)', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '4.6L DOHC SC V8', cyl: 'V8', hp: 390, weight: 3665, cd: 0.35, value: 49000 },
+    { id: 'challenger_demon', name: '2018 Dodge Challenger SRT Demon', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '6.2L Supercharged Hemi V8', cyl: 'V8', hp: 840, weight: 4254, cd: 0.37, value: 135000 },
+    { id: 'camaro_z28', name: '1998 Chevrolet Camaro Z28 (F-Body)', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS1 5.7L V8', cyl: 'V8', hp: 305, weight: 3439, cd: 0.33, value: 22000 },
+    { id: 'corvette_z06', name: '2023 Chevrolet Corvette Z06', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LT6 5.5L Flat-Plane V8', cyl: 'V8', hp: 670, weight: 3434, cd: 0.32, value: 145000 }
+  ];
+
+  const ENGINE_SWAPS = [
+    { id: 'stock', name: 'Stock Factory Motor', cyl: null, baseHp: 0, hpMult: 1.0, weightDelta: 0, redline: 7400, cost: 0, prestige: 1.0 },
+    { id: 'k24t', name: 'K24A2 Billet Turbo I4', cyl: '4-Cyl', baseHp: 460, hpMult: 1.18, weightDelta: -110, redline: 9200, cost: 18500, prestige: 1.10 },
+    { id: 'rb26', name: 'RB26DETT N1 Twin-Turbo I6', cyl: 'I6', baseHp: 480, hpMult: 1.22, weightDelta: 45, redline: 8800, cost: 26000, prestige: 1.18 },
+    { id: 'rb3026', name: 'RB30/26 Stroker Billet I6', cyl: 'I6', baseHp: 640, hpMult: 1.32, weightDelta: 75, redline: 9000, cost: 48000, prestige: 1.26 },
+    { id: '2jzgte', name: '2JZ-GTE Dry-Sump 3.4L Stroker', cyl: 'I6', baseHp: 620, hpMult: 1.34, weightDelta: 65, redline: 8800, cost: 44000, prestige: 1.28 },
+    { id: '20b', name: '20B 3-Rotor Peripheral Port Turbo', cyl: 'Rotor', baseHp: 680, hpMult: 1.36, weightDelta: -140, redline: 10200, cost: 65000, prestige: 1.34 },
+    { id: '26b', name: '26B 4-Rotor Billet Quad-Turbo', cyl: 'Rotor', baseHp: 940, hpMult: 1.48, weightDelta: -85, redline: 10800, cost: 145000, prestige: 1.52 },
+    { id: 'daza', name: 'Audi 2.5L DAZA Billet 5-Cyl Turbo', cyl: 'I5', baseHp: 600, hpMult: 1.30, weightDelta: -40, redline: 8600, cost: 52000, prestige: 1.24 },
+    { id: 'mezger', name: 'Mezger 4.0L Twin-Turbo Flat-6', cyl: 'F6', baseHp: 780, hpMult: 1.42, weightDelta: 30, redline: 8500, cost: 110000, prestige: 1.42 },
+    { id: 'lsx427', name: 'Twin-Turbo LSX 427 Billet V8', cyl: 'V8', baseHp: 980, hpMult: 1.52, weightDelta: 90, redline: 8200, cost: 95000, prestige: 1.35 },
+    { id: 'bbc572', name: 'Big Block 572ci Tall-Deck Twin-Turbo', cyl: 'V8', baseHp: 1220, hpMult: 1.62, weightDelta: 185, redline: 7800, cost: 135000, prestige: 1.40 },
+    { id: 'redeye', name: 'Hellcat Redeye 426 Hemi', cyl: 'V8', baseHp: 1080, hpMult: 1.56, weightDelta: 160, redline: 7600, cost: 118000, prestige: 1.38 },
+    { id: 'promod_hemi', name: 'Billet 521ci Pro-Mod Screw-Blown Hemi', cyl: 'V8', baseHp: 2100, hpMult: 2.15, weightDelta: 120, redline: 9500, cost: 320000, prestige: 1.75 }
+  ];
+
+  const TRANSMISSIONS = [
+    { id: 'stock', name: 'Stock Factory Gearbox', gears: 6, shiftTime: 0.24, eff: 0.85, transbrake: false, maxTq: 700, cost: 0 },
+    { id: 'street6', name: 'Street-Strip Reinforced 6-Speed', gears: 6, shiftTime: 0.18, eff: 0.88, transbrake: false, maxTq: 1300, cost: 8500 },
+    { id: 'dogbox', name: 'Straight-Cut Dogbox 5-Speed', gears: 5, shiftTime: 0.11, eff: 0.91, transbrake: false, maxTq: 2100, cost: 24000 },
+    { id: 'seq6', name: '6-Speed Air-Shifted Sequential', gears: 6, shiftTime: 0.055, eff: 0.93, transbrake: false, maxTq: 3200, cost: 52000 },
+    { id: 'th400', name: 'Built Billet TH400 (3-Speed Auto)', gears: 3, shiftTime: 0.07, eff: 0.89, transbrake: true, maxTq: 4500, cost: 34000 },
+    { id: 'powerglide', name: 'Race Powerglide (2-Speed w/ Transbrake)', gears: 2, shiftTime: 0.045, eff: 0.92, transbrake: true, maxTq: 7500, cost: 68000 },
+    { id: 'dct', name: 'Built Billet 7-Speed DCT', gears: 6, shiftTime: 0.035, eff: 0.94, transbrake: true, maxTq: 3800, cost: 74000 }
+  ];
+
+  const ECUS = [
+    { id: 'stock', name: 'Factory ECU', hpBonus: 1.00, twoStep: false, antiLag: false, boostByGear: false, tractionCtrl: false, flatFoot: false, cost: 0 },
+    { id: 'piggy', name: 'Piggyback Fuel/Spark Controller', hpBonus: 1.05, twoStep: false, antiLag: false, boostByGear: false, tractionCtrl: false, flatFoot: false, cost: 2200 },
+    { id: 'standalone', name: 'Standalone Pro ECU', hpBonus: 1.11, twoStep: true, antiLag: false, boostByGear: false, tractionCtrl: false, flatFoot: false, cost: 7800 },
+    { id: 'twostep', name: 'Standalone + 2-Step Launch Control', hpBonus: 1.14, twoStep: true, antiLag: false, boostByGear: true, tractionCtrl: false, flatFoot: false, cost: 14500 },
+    { id: 'antilag', name: 'Race ECU + Rolling Anti-Lag', hpBonus: 1.18, twoStep: true, antiLag: true, boostByGear: true, tractionCtrl: false, flatFoot: false, cost: 26000 },
+    { id: 'bbg', name: 'Motec Boost-by-Gear & Flat-Foot Shift', hpBonus: 1.22, twoStep: true, antiLag: true, boostByGear: true, tractionCtrl: false, flatFoot: true, cost: 42000 },
+    { id: 'tc', name: 'Pro-Mod Traction Control + Wheel Speed', hpBonus: 1.26, twoStep: true, antiLag: true, boostByGear: true, tractionCtrl: true, flatFoot: true, cost: 68000 },
+    { id: 'logger', name: 'FuelTech FT600 + Full Telemetry Logger', hpBonus: 1.32, twoStep: true, antiLag: true, boostByGear: true, tractionCtrl: true, flatFoot: true, cost: 115000 }
+  ];
+
+  const CLUTCHES = [
+    { id: 'organic', name: 'Organic Street Clutch / Stock Converter', launchMult: 1.0, maxTq: 650, cost: 0 },
+    { id: 'stage3', name: 'Stage 3 6-Puck Ceramic', launchMult: 1.06, maxTq: 1150, cost: 3200 },
+    { id: 'twin', name: 'Twin-Disc Ceramic Billet', launchMult: 1.12, maxTq: 1900, cost: 9500 },
+    { id: 'triple', name: 'Triple-Disc Carbon-Carbon', launchMult: 1.18, maxTq: 3200, cost: 24000 },
+    { id: 'slipper', name: 'Adjustable Centrifugal Slipper Clutch', launchMult: 1.26, maxTq: 5200, cost: 48000 },
+    { id: 'billet_conv', name: 'High-Stall Billet Bolt-Together Converter', launchMult: 1.32, maxTq: 8500, cost: 62000 }
+  ];
+
+  const EXHAUSTS = [
+    { id: 'stock', name: 'Factory Catalytic Exhaust', hpBonus: 1.00, weightDelta: 0, cost: 0 },
+    { id: 'catback', name: '3.5" Stainless Cat-Back', hpBonus: 1.04, weightDelta: -18, cost: 2400 },
+    { id: 'titanium', name: 'Titanium Pie-Cut Straight Pipe', hpBonus: 1.08, weightDelta: -42, cost: 9200 },
+    { id: 'headers', name: 'Inconel Equal-Length Headers + Dump', hpBonus: 1.13, weightDelta: -55, cost: 22000 },
+    { id: 'fender', name: 'Billet Fender-Exit Bullhorn Dump', hpBonus: 1.18, weightDelta: -70, cost: 34000 },
+    { id: 'hood', name: 'Hood-Exit Twin Screamer Pipes', hpBonus: 1.24, weightDelta: -85, cost: 52000 }
+  ];
+
+  const BODY_KITS = [
+    { id: 'stock', name: 'Factory OEM Bodywork', weightDelta: 0, cdDelta: 0, stability: 1.0, prestige: 1.0, chute: false, cost: 0, synergy: [], desc: 'Clean factory panels.' },
+    { id: 'rwb', name: 'RWB (RAUH-Welt Begriff)', weightDelta: 25, cdDelta: 0.02, stability: 1.15, prestige: 1.48, chute: false, cost: 42000, synergy: ['porsche_930','porsche_964rs','porsche_993gt2'], desc: 'Hand-cut Nakai-San widebody. Massive air-cooled Porsche collector synergy (+45%).' },
+    { id: 'rocketbunny', name: 'Rocket Bunny / Pandem Widebody', weightDelta: 15, cdDelta: 0.01, stability: 1.12, prestige: 1.36, chute: false, cost: 26000, synergy: ['stagea_260rs','silvia_s15','rx7_fd3s','skyline_r32'], desc: 'Riveted widebody aero. Huge JDM & Stagea wagon hype (+40%).' },
+    { id: 'spoon', name: 'Spoon Sports Carbon Aero', weightDelta: -95, cdDelta: -0.025, stability: 1.14, prestige: 1.38, chute: false, cost: 28000, synergy: ['civic_eg6','nsx_r_na1'], desc: 'Featherweight functional aero. Huge Honda purist value (+45%).' },
+    { id: 'topsecret', name: 'Top Secret (Smokey Nagata Spec)', weightDelta: -65, cdDelta: -0.055, stability: 1.24, prestige: 1.44, chute: false, cost: 48000, synergy: ['supra_mk4','skyline_r34','skyline_r32'], desc: 'Wangan 200+ MPH wind-tunnel nose. Ultra-low drag for trap speed.' },
+    { id: 'veilside', name: 'VeilSide Fortune / Combat', weightDelta: 10, cdDelta: -0.015, stability: 1.10, prestige: 1.42, chute: false, cost: 38000, synergy: ['rx7_fd3s','supra_mk4','nsx_r_na1'], desc: 'Iconic underground show-stopper silhouette.' },
+    { id: 'lbwk', name: 'Liberty Walk (LBWK) Silhouette', weightDelta: 20, cdDelta: 0.015, stability: 1.14, prestige: 1.46, chute: false, cost: 56000, synergy: ['audi_r8v10','corvette_z06','porsche_997gt2rs','porsche_991gt3rs'], desc: 'Supercar/Euro widebody flex with huge cash-whale appeal.' },
+    { id: 'nismo', name: 'Mugen / Nismo 400R / Z-Tune Heritage', weightDelta: -55, cdDelta: -0.03, stability: 1.18, prestige: 1.50, chute: false, cost: 54000, synergy: ['skyline_r34','skyline_r32','stagea_260rs','civic_eg6','evo_vi','impreza_22b'], desc: 'Factory-tuner dry carbon heritage package.' },
+    { id: 'promod', name: 'Pro-Mod Carbon 1-Piece Clip + Dual Chutes', weightDelta: -360, cdDelta: -0.095, stability: 1.50, prestige: 1.35, chute: true, cost: 115000, synergy: ['foxbody_cobra','camaro_z28','chevelle_ss454','hemi_cuda','buick_gnx','challenger_demon'], desc: 'Maximum weight loss, lowest Cd, and dual Simpson parachutes for safe 200+ MPH passes.' }
+  ];
+
+  /* 20 CATEGORIES x 25 NAMED TIERS (14 Mechanical + 6 Skills = 500 Progression Steps) */
+  const TIER_PREFIXES_25 = [
+    'Stock OEM', 'Street Mild', 'Street Sport', 'Stage 1 Club', 'Stage 2 Track',
+    'Stage 3 Street-Strip', 'Forged Entry', 'Forged Heavy-Duty', 'Billet Street', 'Billet Strip',
+    'Pro-Street Spec', 'Outlaw 10.5 Entry', 'Outlaw 10.5 Billet', 'Super-Street Carbon', 'X275 Spec',
+    'Radial 275 Billet', 'Radial vs World Entry', 'RVW Titanium Spec', 'Pro-Mod Entry', 'Pro-Mod Billet',
+    'Pro-Mod Titanium', 'NHRA Top-Sportsman', 'NHRA Pro-Mod Spec', 'Unobtanium Billet', 'Dead Hook God-Spec'
+  ];
+
+  const MECH_CATEGORIES = [
+    { id: 'block', name: 'Engine Block & Rotating Assembly', baseCost: 1400, growth: 1.42, unit: 'HP & Strength', desc: 'Pistons, rods, billet cranks, filled blocks. Raises base HP and cylinder pressure tolerance.' },
+    { id: 'head', name: 'Cylinder Head, Cams & Valvetrain', baseCost: 1200, growth: 1.41, unit: 'RPM & Flow', desc: 'CNC porting, oversized valves, solid roller cams. Boosts top-end HP and redline.' },
+    { id: 'fi', name: 'Forced Induction (Turbo / Blower)', baseCost: 1800, growth: 1.44, unit: 'Max PSI', desc: 'Ball-bearing turbos, twin-scroll, ProChargers, screw blowers. Massive power multiplier.' },
+    { id: 'ic', name: 'Intercooling, Meth & Charge Piping', baseCost: 900, growth: 1.39, unit: 'IAT Cool', desc: 'Air-to-water ice tanks and dual-nozzle meth. Keeps boost dense and cuts detonation risk.' },
+    { id: 'fuel', name: 'Fuel System (Pump -> E85 -> C16 -> Nitro)', baseCost: 1000, growth: 1.40, unit: 'Fuel Ceiling', desc: 'Injectors, mechanical belt pumps, E85 -> C16 -> Methanol -> Nitromethane. Required for high boost.' },
+    { id: 'ecu_tune', name: 'ECU & Ignition Tuning', baseCost: 950, growth: 1.39, unit: 'Timing', desc: 'High-output coils, CDI magnetos, individual cylinder trim. Sharpens torque curve.' },
+    { id: 'trans_str', name: 'Transmission & Gearset Strength', baseCost: 1300, growth: 1.41, unit: 'Tq Rating', desc: 'Cryo-treated shafts, billet cases, planetary sets. Prevents grenading the box on launch.' },
+    { id: 'driveline', name: 'Clutch / Converter & Driveline', baseCost: 1100, growth: 1.40, unit: 'Launch Eff', desc: 'Carbon driveshafts, 9-inch rear ends, 40-spline axles. Transfers raw torque to the hubs.' },
+    { id: 'exhaust_flow', name: 'Exhaust & Backpressure Flow', baseCost: 850, growth: 1.38, unit: 'Spool & HP', desc: 'Stepped headers, titanium up-pipes, zero-backpressure dumps. Cuts turbo lag.' },
+    { id: 'suspension', name: 'Suspension, Coilovers, 4-Link & ARB', baseCost: 1050, growth: 1.40, unit: 'Weight Xfer', desc: 'Double-adjustable shocks, 4-link bars, anti-roll bars. Plants the rear tires on the hit.' },
+    { id: 'tires', name: 'Tires, Beadlocks & Compound', baseCost: 900, growth: 1.40, unit: 'Grip Mu', desc: 'Street radials -> Mickey Thompson ET Street -> 315 Radials -> 36x17 Big-Tire Slicks.' },
+    { id: 'weight', name: 'Weight Reduction & Tubular Chassis Fab', baseCost: 1250, growth: 1.41, unit: '-Lbs', desc: 'Strip interior, Lexan glass, chromoly tube chassis. Every 100 lbs shaved = ~0.10s ET.' },
+    { id: 'aero', name: 'Aerodynamics, Undertray & Chutes', baseCost: 1000, growth: 1.39, unit: '-Cd & Stab', desc: 'Flat floors, wheelie bars, spill plates, chutes. Keeps the nose down at 220+ MPH.' },
+    { id: 'nitrous', name: 'Nitrous Oxide (Dry -> Wet -> Fogger)', baseCost: 1150, growth: 1.41, unit: '+Shot HP', desc: 'Dry plate -> Wet -> Direct Port -> 4-Stage Pro-Mod Fogger. Instant torque on button press.' }
+  ];
+
+  const SKILL_CATEGORIES = [
+    { id: 'sk_tree', name: 'Tree Reaction & Staging', baseCost: 1000, growth: 1.36, desc: 'Tightens reaction window, cuts jump-start risk, gains bonus XP from Practice Tree.' },
+    { id: 'sk_shift', name: 'Shift Precision & Clutch Control', baseCost: 1000, growth: 1.36, desc: 'Cuts shift duration and minimizes boost drop between gears.' },
+    { id: 'sk_dyno', name: 'Dyno & Gear Tuning Mastery', baseCost: 1100, growth: 1.36, desc: 'Unlocks finer tuning precision and reveals exact peak torque/HP RPMs.' },
+    { id: 'sk_appraise', name: 'Impound Appraiser Eye', baseCost: 1200, growth: 1.37, desc: 'Reveals hidden damage, rare pre-installed parts, and true resale value at Police Impound.' },
+    { id: 'sk_wrench', name: 'Wrenching & Fabrication', baseCost: 1150, growth: 1.37, desc: 'Cuts repair/restoration/swap costs and boosts build-quality resale multiplier.' },
+    { id: 'sk_hype', name: 'Underground Hype & Negotiation', baseCost: 1300, growth: 1.38, desc: 'Attracts whale buyers and escalates bidding wars on the Underground Market.' }
+  ];
+
+  const FUEL_NAMES = [
+    '91 Octane Pump', '93 Octane Pump', '93 + Octane Booster', 'E30 Blend', 'E50 Flex Fuel',
+    'E85 Pump Corn', 'E85 Race Spec', 'MS109 Unleaded', 'C12 Leaded Race', 'Q16 Oxygenated',
+    'C16 High-Boost', 'M1 Pure Methanol', 'M5 Catalyzed Meth', 'Methanol + 5% Nitro', 'Methanol + 15% Nitro',
+    'Methanol + 25% Nitro', 'Methanol + 40% Nitro', '50% Nitromethane', '65% Nitromethane', '75% Nitromethane',
+    '85% Top-Fuel Nitro', '90% Pro-Mod Nitro', '95% Uncut Nitro', '98% Cryo-Chilled Nitro', '100% Hydrazine-Doped Nitro'
+  ];
+
+  const TIRE_NAMES = [
+    'All-Season Hard Compound', '200TW Street Summer', '100TW Track Compound', 'Nitto NT555R Street Radial', 'Toyo R888R Semi-Slick',
+    'MT ET Street S/S', 'MT ET Street R 275', 'Hoosier DR2 Drag Radial', 'Hoosier Quick Time Pro', '28x10.5 Bias-Ply Slick',
+    '275 Pro Radial + Single Beadlock', '29.5x10.5W Outlaw Slick', '315/60R15 Pro Radial', '315 Radial + Double Beadlock', '33x16 Big-Tire Slick',
+    '33x17W Carbon Beadlock', '34.5x17 Pro-Stock Slick', '36x17 Pro-Mod Big Tire', '36x17.5 Billet Beadlock', 'M/T Pro Bracket Radial 315',
+    'RVW Spec 315 Soft Compound', 'Pro-Mod Cryo-Treated Slick', 'NHRA Spec Wrinkle-Wall', 'Custom Vulcanized Track Glue', 'Dead Hook Spec Slick'
+  ];
+
+  function getTierName(catId, tier) {
+    if (tier <= 0) return 'Stock';
+    const idx = Math.min(24, tier - 1);
+    if (catId === 'fuel') return FUEL_NAMES[idx];
+    if (catId === 'tires') return TIRE_NAMES[idx];
+    return TIER_PREFIXES_25[idx];
+  }
+
+  /* 50-RIVAL UNDERGROUND LADDER (5 LEAGUES) */
+  const LEAGUES = [
+    { id: 1, name: 'Street Legal', range: '13.5s – 11.0s', minEt: 13.4, maxEt: 11.0, basePurse: 3500 },
+    { id: 2, name: 'Midnight Grudge', range: '10.8s – 9.0s', minEt: 10.8, maxEt: 9.0, basePurse: 16000 },
+    { id: 3, name: '10.5 Outlaw', range: '8.8s – 7.1s', minEt: 8.8, maxEt: 7.1, basePurse: 65000 },
+    { id: 4, name: 'Radial vs. The World', range: '6.9s – 6.0s', minEt: 6.9, maxEt: 6.0, basePurse: 240000 },
+    { id: 5, name: 'Pro-Mod Unlimited', range: '5.8s – 4.3s', minEt: 5.8, maxEt: 4.3, basePurse: 950000 }
+  ];
+
+  const RIVAL_DATA = [
+    // League 1: Street Legal (1-10)
+    ['Dante "Clutch-Kick" Vega','civic_eg6','B16 screams louder than your excuses.'],
+    ['Mikey "F-Body" Kowalski','camaro_z28','Stock LS1 still gaps imports on the highway.'],
+    ['Tasha "Boost-Leak" Lin','silvia_s15','My wastegate is louder than your exhaust.'],
+    ['Carlos "5-Oh" Mendez','foxbody_cobra','Foxbody + cheap slicks = your lunch money.'],
+    ['Devon "Vagon" Brooks','stagea_260rs','Getting gapped by a grocery getter hurts, right?'],
+    ['Kenji "Wangan" Sato','rx7_fd3s','Two rotors, zero mercy.'],
+    ['Bret "Quattro" Hoffman','audi_ttrs','Five cylinders singing straight to the traps.'],
+    ['Rico "Cobra" Alvarez','terminator_cobra','Hear that Eaton whine? That is your L.'],
+    ['Elena "B5" Novak','audi_rs4b5','Twin turbos in a wagon. Bring tissues.'],
+    ['BOSS: "BIG BLOCK" EARL','chevelle_ss454','Pink slips on the dash. Let us see what you built.'],
+    // League 2: Midnight Grudge (11-20)
+    ['Jules "Evo" Takahashi','evo_vi','AWD dump at 7,500 RPM. Catch me if you can.'],
+    ['Marcus "Mezger" Vance','porsche_996t','German precision beats backyard wrenching.'],
+    ['Sasha "DAZA" Volkov','audi_rs3','Nine-second daily driver, kid.'],
+    ['Ray "Grand Nat" Hollis','buick_gnx','All black, single turbo, bad intentions.'],
+    ['Toby "Supra" Chen','supra_mk4','Dynos are cute. Run me for cash.'],
+    ['Kira "R32" Watanabe','skyline_r32','Godzilla eats street cars for breakfast.'],
+    ['Vince "Hemi" DeLuca','hemi_cuda','426 cubic inches of pure violence.'],
+    ['Nadia "22B" Okafor','impreza_22b','Built EJ, dogbox, no lift to shift.'],
+    ['Otis "Demon" McCoy','challenger_demon','Factory transbrake, factory wheelies.'],
+    ['BOSS: SMOKEY "MIDNIGHT" KATO','skyline_r34','You want the Midnight crown? Put your title up.'],
+    // League 3: 10.5 Outlaw (21-30)
+    ['Hector "K-Series" Ruiz','civic_eg6','FWD 8-second Civic. Hope you like taillights.'],
+    ['Gunnar "Ur-Q" Lindqvist','audi_urquattro','Group B rally blood on a 10.5 slick.'],
+    ['Lamar "LSX" Jenkins','camaro_z28','Twin 76s on a 427. Better bring a chute.'],
+    ['Mei "3-Rotor" Zhou','rx7_fd3s','20B screaming at 10,000 RPM down the 1320.'],
+    ['Dieter "930" Kruger','porsche_930','Widowmaker on drag radials. Stay in your lane.'],
+    ['Bo "Fox" Calhoun','foxbody_cobra','2,400 pounds and a 2-speed Glide. Good luck.'],
+    ['Zara "V10" Al-Mansoor','audi_r8v10','Twin-turbo V10 hooked on all four corners.'],
+    ['Trey "Z06" Holloway','corvette_z06','Mid-engine hook hits different at 170 MPH.'],
+    ['Viktor "RS2" Petrov','audi_rs2','Porsche-built wagon running low 7s.'],
+    ['BOSS: "SMALL-TIRE" SALVATORE','porsche_997gt2rs','10.5 Outlaw belongs to me. Keys on the tree.'],
+    // League 4: Radial vs The World (31-40)
+    ['Caleb "315" Boone','buick_gnx','6-second V6 on radial tires. Do the math.'],
+    ['Hana "Z-Tune" Morita','skyline_r34','Billet RB30 pushing 65 PSI.'],
+    ['Dex "Terminator" Shaw','terminator_cobra','3,200 HP on a 315 radial. Hold on tight.'],
+    ['Lukas "964" Brenner','porsche_964rs','Air-cooled shell, billet twin-turbo heart.'],
+    ['Slick "2JZ" Morales','supra_mk4','Six-second Supra. No nitrous needed.'],
+    ['Anya "GT3" Sokolov','porsche_991gt3rs','Full carbon, Motec traction, zero spin.'],
+    ['Biggie "572" Thorne','chevelle_ss454','Twin 98mm snails under a cowl hood.'],
+    ['Ren "4-Rotor" Fujimoto','rx7_fd3s','26B quad-turbo. Sounds like an F1 car in hell.'],
+    ['Knox "Demon" Sterling','challenger_demon','Screw-blown Hemi pulling the front wheels at the 330.'],
+    ['BOSS: "RADIAL QUEEN" VALERIE','porsche_993gt2','My 993 GT2 runs 6.0s on radials. Race for pinks.'],
+    // League 5: Pro-Mod Unlimited (41-50)
+    ['"NITRO" NATE CRAWFORD','hemi_cuda','521 billet Hemi on 90% nitro. Wear earplugs.'],
+    ['"WAGON KING" TAKUYA','stagea_260rs','5-second Stagea. 250 MPH with room for groceries.'],
+    ['"GHOST" MALIK REID','foxbody_cobra','Tube-chassis Foxbody. Blink and I am in the sand.'],
+    ['"ICEBERG" SVEN OLSON','audi_r8v10','Billet twin-turbo V10 Pro-Mod AWD monster.'],
+    ['"CARBON" CHLOE VANCE','nsx_r_na1','Mid-engine carbon NSX running 5.1s.'],
+    ['"SCREW-BLOWN" BUCK HARLAN','camaro_z28','3,800 HP on a 36-inch slick.'],
+    ['"STUTTGART" HANS VOGEL','porsche_993gt2','One-piece carbon 993 running 265 MPH.'],
+    ['"OUTLAW" DANTE CRUZ','supra_mk4','Billet 2JZ pushing 90 PSI of pure violence.'],
+    ['"THE REAPER" SILAS VANE','corvette_z06','4.6 seconds. 280 MPH. Don\'t lift.'],
+    ['CHAMPION: "6-SEC" CHASSIS GOD','promod_final','You built an empire to get here. Put your fastest iron on the line.']
+  ];
+
+  const RIVALS = RIVAL_DATA.map((r, i) => {
+    const rank = i + 1;
+    const leagueIdx = Math.floor(i / 10);
+    const league = LEAGUES[leagueIdx];
+    const posInLeague = (i % 10) / 9;
+    const targetEt = +(league.minEt - posInLeague * (league.minEt - league.maxEt)).toFixed(3);
+    const trapMph = Math.round(1350 / Math.pow(targetEt, 0.96) + (leagueIdx * 12));
+    const purse = Math.round(league.basePurse * (1 + posInLeague * 1.6) * (rank % 10 === 0 ? 2.2 : 1));
+    const carId = r[1] === 'promod_final' ? 'porsche_993gt2' : r[1];
+    return {
+      rank,
+      name: r[0],
+      carId,
+      carName: r[1] === 'promod_final' ? 'Pro-Mod Billet 993 GT2 Unlimited' : (CARS_DB.find(c => c.id === carId)?.name || 'Custom Pro-Mod'),
+      taunt: r[2],
+      leagueId: league.id,
+      leagueName: league.name,
+      targetEt,
+      trapMph,
+      rt: +(0.085 - leagueIdx * 0.014 - posInLeague * 0.01).toFixed(3),
+      purse,
+      isBoss: rank % 10 === 0
+    };
+  });
+
+  /* WEEKLY MARKET TRENDS */
+  const MARKET_TRENDS = [
+    { id: 'stable', name: 'Balanced Street Market', desc: 'Normal demand across all classes.', mult: () => 1.0, buyMult: () => 1.0 },
+    { id: 'jdm_wagon', name: 'JDM Wagon Craze', desc: '+45% resale on Stagea & Avants!', mult: c => (c.body === 'Wagon' ? 1.45 : c.cls === 'JDM' ? 1.12 : 1.0), buyMult: () => 1.0 },
+    { id: 'aircooled', name: 'Air-Cooled Porsche Bubble', desc: '+40% resale on 930, 964 & 993!', mult: c => (['porsche_930','porsche_964rs','porsche_993gt2'].includes(c.id) ? 1.40 : c.cls === 'Porsche' ? 1.15 : 1.0), buyMult: () => 1.05 },
+    { id: 'muscle_dip', name: 'Muscle Recession', desc: '-22% buy prices on American Muscle!', mult: c => (c.cls === 'Muscle' ? 0.88 : 1.0), buyMult: c => (c.cls === 'Muscle' ? 0.78 : 1.0) },
+    { id: 'jdm_boom', name: 'Tokyo Midnight Spec Boom', desc: '+35% resale on all JDM Classics!', mult: c => (c.cls === 'JDM' ? 1.35 : 1.0), buyMult: () => 1.05 },
+    { id: 'euro_whale', name: 'Euro Collector Auction Surge', desc: '+35% resale on Audi & Porsche!', mult: c => ((c.cls === 'Audi' || c.cls === 'Porsche') ? 1.35 : 1.0), buyMult: () => 1.0 },
+    { id: 'v8_frenzy', name: 'No-Prep V8 Cash Days', desc: '+38% resale on American Muscle!', mult: c => (c.cls === 'Muscle' ? 1.38 : 1.0), buyMult: () => 1.0 },
+    { id: 'impound_flood', name: 'Police Taskforce Sweep', desc: '-20% Impound starting prices across all lots!', mult: () => 0.95, buyMult: () => 0.80 }
+  ];
+
+  const CREW_DB = [
+    { id: 'scout', name: 'Impound Scout', role: 'Improves auction refresh quality & boosts rare 99% off odds.', maxLvl: 10, baseCost: 12000 },
+    { id: 'fab', name: 'Master Fabricator', role: 'Slashes restoration, repair, and swap costs by 4% per level.', maxLvl: 10, baseCost: 15000 },
+    { id: 'tuner', name: 'Chassis Tuner', role: 'Auto-calculates optimal gear ratios & boosts traction efficiency.', maxLvl: 10, baseCost: 18000 },
+    { id: 'broker', name: 'Underground Broker', role: 'Boosts Underground Market buyer offers & reserve bids by 5% per level.', maxLvl: 10, baseCost: 20000 }
+  ];
+
+  const ACHIEVEMENTS_DB = [
+    { id: 'first_pass', name: 'Strip Debut', desc: 'Complete your first 1/4-mile pass.', bonus: '+2% Cash', check: s => s.stats.passes >= 1 },
+    { id: 'triple_zero', name: 'Triple-Zero Tree', desc: 'Cut a .000 to .005 reaction time on the strip or Practice Tree.', bonus: '+3% Tree XP', check: s => s.stats.bestRt <= 0.005 },
+    { id: 'bandit_99', name: '99% Off Bandit', desc: 'Snipe an Impound lot at 90%+ off clean market value.', bonus: '+5% Flip Value', check: s => s.stats.sniped90 },
+    { id: 'rwb_purist', name: 'RWB Purist', desc: 'Install an RWB kit on an air-cooled Porsche.', bonus: '+5% Porsche Value', check: s => s.garage.some(c => c.bodyKit === 'rwb' && ['porsche_930','porsche_964rs','porsche_993gt2'].includes(c.carId)) },
+    { id: 'wagon_200', name: '200 MPH Wagon', desc: 'Trap 200+ MPH in a Stagea, RS2 Avant, or RS4 Avant.', bonus: '+5% Wagon Value', check: s => s.stats.wagon200 },
+    { id: 'club_9', name: '9-Second Street Car', desc: 'Run under 10.000s in the 1/4 mile.', bonus: '+3% Race Purse', check: s => s.records.overall.et < 10 },
+    { id: 'club_7', name: '7-Second Outlaw', desc: 'Run under 8.000s in the 1/4 mile.', bonus: '+5% Race Purse', check: s => s.records.overall.et < 8 },
+    { id: 'club_5', name: '5-Second Pro-Mod', desc: 'Run under 6.000s in the 1/4 mile.', bonus: '+10% Race Purse', check: s => s.records.overall.et < 6 },
+    { id: 'flipper_1m', name: 'Million-Dollar Flipper', desc: 'Earn $1,000,000+ in total Underground Market sales.', bonus: '+4% Flip Value', check: s => s.stats.flipRevenue >= 1e6 },
+    { id: 'flipper_100m', name: '$100M Flipper', desc: 'Earn $100,000,000+ in total Underground Market sales.', bonus: '+12% Flip Value', check: s => s.stats.flipRevenue >= 1e8 },
+    { id: 'collector_15', name: 'Chassis Hoarder', desc: 'Register 15 unique chassis in the Master Registry.', bonus: '+5% All Income', check: s => Object.keys(s.registry).length >= 15 },
+    { id: 'collector_30', name: '30-Chassis Master', desc: 'Own all 30 unique chassis in the Master Registry.', bonus: '+15% All Income', check: s => Object.keys(s.registry).length >= 30 },
+    { id: 'league_5', name: 'Strip Emperor', desc: 'Defeat all 50 Ladder Rivals.', bonus: 'Unlocks Dynasty Prestige', check: s => s.ladderRank > 50 },
+    { id: 'practice_50', name: 'Tree Junkie', desc: 'Take 50 Practice Tree hits.', bonus: '+5% Tree Precision', check: s => s.practice.totalHits >= 50 }
+  ];
+
+  const CONDITIONS = [
+    { id: 'Mint', label: 'Mint Seizure', mult: 1.0, hpPen: 1.0, repairPct: 0.0 },
+    { id: 'Headgasket', label: 'Blown Headgasket', mult: 0.62, hpPen: 0.72, repairPct: 0.16 },
+    { id: 'Roller', label: 'Stripped Roller', mult: 0.48, hpPen: 0.55, repairPct: 0.24 },
+    { id: 'Salvage', label: 'Salvage Title', mult: 0.42, hpPen: 0.68, repairPct: 0.28 }
+  ];
+
+  const BUYER_ARCHETYPES = [
+    { name: 'Kenji (JDM Purist)', prefCls: 'JDM', mult: 1.18 },
+    { name: 'Klaus (Euro Collector)', prefCls: 'Porsche', mult: 1.22 },
+    { name: 'Hans (Quattro Fanatic)', prefCls: 'Audi', mult: 1.18 },
+    { name: 'Big Tex (Street Outlaw)', prefCls: 'Muscle', mult: 1.16 },
+    { name: 'Sheikh Tariq (Cash Whale)', prefCls: 'ANY', mult: 1.32 },
+    { name: 'Vegas Vic (Syndicate Buyer)', prefCls: 'ANY', mult: 1.25 }
+  ];
+
+  /* =========================================================================
+     2. STATE MANAGEMENT & AUTO-SAVE
+     ========================================================================= */
+
+  const SAVE_KEY = 'dead_hook_save_v1';
+
+  function makeCarInstance(carId, opts = {}) {
+    const base = CARS_DB.find(c => c.id === carId) || CARS_DB[0];
+    const upgrades = {};
+    MECH_CATEGORIES.forEach(c => upgrades[c.id] = opts.tier || 0);
+    return {
+      uid: 'car_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+      carId: base.id,
+      nickname: base.name,
+      condition: opts.condition || 'Mint',
+      engineHealth: opts.condition === 'Mint' ? 100 : (opts.condition === 'Headgasket' ? 45 : 35),
+      swap: opts.swap || 'stock',
+      trans: opts.trans || 'stock',
+      ecu: opts.ecu || 'stock',
+      clutch: opts.clutch || 'organic',
+      exhaust: opts.exhaust || 'stock',
+      bodyKit: opts.bodyKit || 'stock',
+      upgrades,
+      tune: {
+        gears: [3.20, 2.15, 1.55, 1.22, 1.00, 0.82],
+        finalDrive: 3.73,
+        launchRpm: 4200,
+        boostPsi: 14,
+        tirePsi: 24,
+        nosStartGear: 2
+      },
+      bestEt: null,
+      bestMph: null,
+      best60: null,
+      dynoHp: null,
+      verifiedSlip: null,
+      purchasePrice: opts.purchasePrice ?? base.value,
+      invested: 0
+    };
+  }
+
+  function defaultState() {
+    const starter = makeCarInstance('civic_eg6', { condition: 'Mint', purchasePrice: 18000 });
+    const skills = {};
+    SKILL_CATEGORIES.forEach(s => skills[s.id] = 0);
+    return {
+      cash: 25000,
+      week: 1,
+      trendId: 'stable',
+      trendWeeksLeft: 3,
+      bays: 2,
+      prestige: 0,
+      garage: [starter],
+      activeCarUid: starter.uid,
+      skills,
+      skillXp: { sk_tree: 0 },
+      crew: { scout: 0, fab: 0, tuner: 0, broker: 0 },
+      ladderRank: 1,
+      impoundLots: [],
+      marketListing: null,
+      registry: { [starter.carId]: { owned: true, restored: true, kitted: false, c9: false, c8: false, c7: false, c6: false, c5: false } },
+      records: {
+        overall: { et: 999, mph: 0, car: '--' },
+        rwd: { et: 999, mph: 0, car: '--' },
+        awd: { et: 999, mph: 0, car: '--' },
+        fwd: { et: 999, mph: 0, car: '--' },
+        wagon: { et: 999, mph: 0, car: '--' },
+        c4: { et: 999, mph: 0, car: '--' },
+        rotor: { et: 999, mph: 0, car: '--' },
+        v8: { et: 999, mph: 0, car: '--' },
+        trap: { mph: 0, et: 999, car: '--' },
+        sixty: { t: 999, car: '--' }
+      },
+      achievements: [],
+      stats: {
+        passes: 0, wins: 0, losses: 0, fouls: 0,
+        bestRt: 9.999, flipCount: 0, flipRevenue: 0,
+        sniped90: false, wagon200: false
+      },
+      practice: {
+        treeType: 'sportsman_bot',
+        delayBox: 1.050,
+        rollout: 0.140,
+        inputMode: 'hold',
+        drillMode: 'free',
+        dialIn: 9.500,
+        totalHits: 0,
+        sessionHits: [],
+        streak: 0,
+        bestByTree: {}
+      },
+      god: {
+        infiniteCash: false,
+        freeParts: false,
+        freezeAuctions: false,
+        hype100x: false,
+        powerMult: 1,
+        glueTrack: false,
+        zeroAero: false,
+        zeroWeight: false,
+        infiniteNos: false,
+        indestructible: false,
+        godBot: false
+      },
+      ui: {
+        garageSort: 'et',
+        garageFilterCls: 'ALL',
+        garageFilterDt: 'ALL',
+        garageSub: 'upgrades',
+        manualChap: 0,
+        raceMode: 'test',
+        treeMode: 'pro400',
+        grudgeBet: 2500
+      }
+    };
+  }
+
+  let S = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const def = defaultState();
+      return {
+        ...def,
+        ...parsed,
+        skills: { ...def.skills, ...(parsed.skills || {}) },
+        crew: { ...def.crew, ...(parsed.crew || {}) },
+        records: { ...def.records, ...(parsed.records || {}) },
+        stats: { ...def.stats, ...(parsed.stats || {}) },
+        practice: { ...def.practice, ...(parsed.practice || {}) },
+        god: { ...def.god, ...(parsed.god || {}) },
+        ui: { ...def.ui, ...(parsed.ui || {}) }
+      };
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+      const el = document.getElementById('hud-save');
+      if (el) {
+        el.textContent = 'SAVED ' + new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     3. UTILITY & CAR PHYSICS SPEC CALCULATORS
+     ========================================================================= */
+
+  const fmt$ = n => {
+    if (!isFinite(n)) return '$INF';
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (abs >= 1e9) return sign + '$' + (abs / 1e9).toFixed(2) + 'B';
+    if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
+    return sign + '$' + Math.round(abs).toLocaleString();
+  };
+
+  function toast(msg, type = '') {
+    const box = document.getElementById('toast-box');
+    const d = document.createElement('div');
+    d.className = 'toast ' + type;
+    d.textContent = msg;
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 3400);
+  }
+
+  function getActiveCar() {
+    let c = S.garage.find(x => x.uid === S.activeCarUid);
+    if (!c && S.garage.length) {
+      c = S.garage[0];
+      S.activeCarUid = c.uid;
+    }
+    return c || null;
+  }
+
+  function getBaseCar(carId) {
+    return CARS_DB.find(c => c.id === carId) || CARS_DB[0];
+  }
+
+  function getTrend() {
+    return MARKET_TRENDS.find(t => t.id === S.trendId) || MARKET_TRENDS[0];
+  }
+
+  function getPrestigeMult() {
+    return 1 + S.prestige * 0.35;
+  }
+
+  function getCost(baseCost, growth, tier, isMechanic = true) {
+    if (S.god.freeParts) return 0;
+    let c = baseCost * Math.pow(growth, tier);
+    if (isMechanic) {
+      const wrenchDisc = Math.max(0.45, 1 - S.skills.sk_wrench * 0.015 - S.crew.fab * 0.03);
+      c *= wrenchDisc;
+    }
+    return Math.round(c);
+  }
+
+  function spendCash(amount) {
+    if (S.god.infiniteCash || amount <= 0) return true;
+    if (S.cash < amount) {
+      toast('Insufficient funds! Need ' + fmt$(amount), 'purple');
+      return false;
+    }
+    S.cash -= amount;
+    return true;
+  }
+
+  function addCash(amount) {
+    S.cash += Math.round(amount * getPrestigeMult());
+  }
+
+  function calcCarSpecs(car) {
+    const base = getBaseCar(car.carId);
+    const swap = ENGINE_SWAPS.find(x => x.id === car.swap) || ENGINE_SWAPS[0];
+    const trans = TRANSMISSIONS.find(x => x.id === car.trans) || TRANSMISSIONS[0];
+    const ecu = ECUS.find(x => x.id === car.ecu) || ECUS[0];
+    const clutch = CLUTCHES.find(x => x.id === car.clutch) || CLUTCHES[0];
+    const exhaust = EXHAUSTS.find(x => x.id === car.exhaust) || EXHAUSTS[0];
+    const kit = BODY_KITS.find(x => x.id === car.bodyKit) || BODY_KITS[0];
+    const cond = CONDITIONS.find(x => x.id === car.condition) || CONDITIONS[0];
+    const u = car.upgrades;
+
+    let hp = swap.id === 'stock' ? base.hp : Math.max(base.hp, swap.baseHp);
+    hp *= swap.hpMult;
+
+    const blockMult = 1 + u.block * 0.11 + Math.pow(u.block, 1.45) * 0.014;
+    const headMult = 1 + u.head * 0.08 + Math.pow(u.head, 1.35) * 0.008;
+    const maxSafePsi = 10 + u.fi * 3.8;
+    const targetPsi = Math.min(maxSafePsi + 10, car.tune.boostPsi || 14);
+    const boostMult = 1 + (targetPsi * (0.036 + u.fi * 0.0022)) * (1 + u.ic * 0.014);
+    const fuelMult = 1 + u.fuel * 0.045;
+    const tuneMult = 1 + u.ecu_tune * 0.03 + S.skills.sk_dyno * 0.008;
+    const exhMult = exhaust.hpBonus * (1 + u.exhaust_flow * 0.025);
+
+    hp = hp * blockMult * headMult * boostMult * fuelMult * tuneMult * exhMult * ecu.hpBonus;
+    hp *= cond.hpPen * (0.55 + 0.45 * (car.engineHealth / 100));
+
+    const nosHp = u.nitrous > 0 ? Math.round(45 + u.nitrous * 38 + Math.pow(u.nitrous, 1.5) * 5) : 0;
+
+    hp *= S.god.powerMult;
+    const totalNosHp = nosHp * S.god.powerMult;
+
+    let weight = base.weight + swap.weightDelta + exhaust.weightDelta + kit.weightDelta - (u.weight * 48);
+    weight = Math.max(1550, weight);
+    if (S.god.zeroWeight) weight = 100;
+
+    let cd = Math.max(0.18, base.cd + kit.cdDelta - u.aero * 0.005);
+    if (S.god.zeroAero) cd = 0.001;
+
+    const redline = Math.round((swap.id === 'stock' ? 7400 : swap.redline) + u.head * 115);
+    const peakTq = Math.round((hp * 5252) / (redline * 0.76));
+    const tireMu = 0.92 + u.tires * 0.095 + u.suspension * 0.035 + S.crew.tuner * 0.02;
+    const rollout = Math.max(0.055, +(0.24 - u.tires * 0.0055 - u.suspension * 0.002).toFixed(3));
+
+    const blockLimitPsi = 14 + u.block * 3.6 + u.ic * 0.9;
+    const fuelLimitPsi = 12 + u.fuel * 3.9;
+    const engineStress = Math.max(0, (targetPsi - Math.min(blockLimitPsi, fuelLimitPsi)) * 4.5 + (u.nitrous > u.block + 4 ? (u.nitrous - u.block - 4) * 6 : 0));
+    const transTqLimit = trans.maxTq * (1 + u.trans_str * 0.14);
+    const clutchTqLimit = clutch.maxTq * (1 + u.driveline * 0.14);
+    const driveStress = Math.max(0, ((peakTq - Math.min(transTqLimit, clutchTqLimit)) / Math.max(400, transTqLimit)) * 100);
+
+    const hasChute = kit.chute || u.aero >= 15;
+
+    const trend = getTrend();
+    const hasSynergy = kit.synergy.includes(base.id);
+    const synergyMult = hasSynergy ? 1.42 : 1.0;
+    const qualityMult = 1 + S.skills.sk_wrench * 0.015;
+    const etBonus = car.verifiedSlip ? Math.max(1.0, 1 + Math.max(0, (12.5 - car.verifiedSlip.et) * 0.12)) : 1.0;
+    const partValue = car.invested * 0.62;
+    const appraisedValue = Math.round(
+      (base.value * cond.mult + partValue) * kit.prestige * swap.prestige * synergyMult * qualityMult * trend.mult(base) * etBonus
+    );
+
+    return {
+      base, swap, trans, ecu, clutch, exhaust, kit, cond,
+      hp: Math.round(hp),
+      nosHp: Math.round(totalNosHp),
+      peakTq,
+      weight: Math.round(weight),
+      cd: +cd.toFixed(3),
+      redline,
+      maxSafePsi: Math.round(maxSafePsi),
+      targetPsi: Math.round(targetPsi),
+      tireMu: +tireMu.toFixed(2),
+      rollout,
+      engineStress: Math.round(engineStress),
+      driveStress: Math.round(driveStress),
+      hasChute,
+      hasSynergy,
+      appraisedValue,
+      cyl: swap.cyl || base.cyl
+    };
+  }
+
+  function updateRegistry(car, et = null, mph = null) {
+    const id = car.carId;
+    if (!S.registry[id]) {
+      S.registry[id] = { owned: true, restored: false, kitted: false, c9: false, c8: false, c7: false, c6: false, c5: false };
+    }
+    const r = S.registry[id];
+    r.owned = true;
+    if (car.condition === 'Mint' && car.engineHealth >= 95) r.restored = true;
+    if (car.bodyKit !== 'stock') r.kitted = true;
+    if (et !== null) {
+      if (et < 10) r.c9 = true;
+      if (et < 9) r.c8 = true;
+      if (et < 8) r.c7 = true;
+      if (et < 7) r.c6 = true;
+      if (et < 6) r.c5 = true;
+    }
+    const base = getBaseCar(id);
+    if (mph && mph >= 200 && base.body === 'Wagon') S.stats.wagon200 = true;
+  }
+
+  function updateRecords(car, specs, slip) {
+    const rec = S.records;
+    const label = specs.base.name;
+    const checkRec = (key) => {
+      if (slip.et < rec[key].et) {
+        rec[key] = { et: slip.et, mph: slip.mph, car: label };
+        return true;
+      }
+      return false;
+    };
+    let isNewRec = checkRec('overall');
+    if (specs.base.dt === 'RWD') isNewRec = checkRec('rwd') || isNewRec;
+    if (specs.base.dt === 'AWD') isNewRec = checkRec('awd') || isNewRec;
+    if (specs.base.dt === 'FWD') isNewRec = checkRec('fwd') || isNewRec;
+    if (specs.base.body === 'Wagon') isNewRec = checkRec('wagon') || isNewRec;
+    if (specs.cyl === '4-Cyl') isNewRec = checkRec('c4') || isNewRec;
+    if (specs.cyl === 'Rotor') isNewRec = checkRec('rotor') || isNewRec;
+    if (specs.cyl === 'V8') isNewRec = checkRec('v8') || isNewRec;
+    if (slip.mph > rec.trap.mph) {
+      rec.trap = { mph: slip.mph, et: slip.et, car: label };
+      isNewRec = true;
+    }
+    if (slip.t60 < rec.sixty.t) {
+      rec.sixty = { t: slip.t60, car: label };
+      isNewRec = true;
+    }
+    return isNewRec;
+  }
+
+  function checkAchievements() {
+    let unlocked = 0;
+    ACHIEVEMENTS_DB.forEach(a => {
+      if (!S.achievements.includes(a.id) && a.check(S)) {
+        S.achievements.push(a.id);
+        unlocked++;
+        toast('ACHIEVEMENT: ' + a.name + ' (' + a.bonus + ')', 'emerald');
+      }
+    });
+    return unlocked;
+  }
+
+  function advanceWeek(silent = false) {
+    S.week++;
+    S.trendWeeksLeft--;
+    if (S.trendWeeksLeft <= 0) {
+      const next = MARKET_TRENDS[Math.floor(Math.random() * MARKET_TRENDS.length)];
+      S.trendId = next.id;
+      S.trendWeeksLeft = 2 + Math.floor(Math.random() * 3);
+      if (!silent) toast('MARKET SHIFT: ' + next.name + ' — ' + next.desc, 'emerald');
+    }
+    refreshImpoundLots(false);
+    saveState();
+    updateHud();
+  }
+
+  /* =========================================================================
+     4. 60HZ DRAG STRIP PHYSICS ENGINE
+     ========================================================================= */
+
+  const RACE = {
+    phase: 'idle',
+    mode: 'test',
+    rival: null,
+    bet: 0,
+    tireTemp: 75,
+    tireWear: 0,
+    burnoutHeld: false,
+    tbHeld: false,
+    treeTimer: 0,
+    treeStartTime: 0,
+    greenTime: 0,
+    bulbStage: 0,
+    fouled: false,
+    rt: 0,
+    t: 0,
+    distM: 0,
+    velMps: 0,
+    rpm: 1100,
+    boost: 0,
+    gear: 1,
+    shifting: 0,
+    nosActive: false,
+    nosBottle: 100,
+    chuteDeployed: false,
+    tractionText: 'STAGED',
+    engineBlown: false,
+    transBroken: false,
+    splits: { t60: 0, t330: 0, t660: 0, mph660: 0, t1000: 0, t1320: 0, mph1320: 0 },
+    oppDistM: 0,
+    oppEt: 12.0,
+    oppMph: 115,
+    oppRt: 0.08,
+    lastSlip: null,
+    rafId: null,
+    lastTs: 0
+  };
+
+  function getOpponentSetup(mode) {
+    if (mode === 'ladder') {
+      const r = RIVALS[Math.min(RIVALS.length - 1, S.ladderRank - 1)];
+      return { name: r.name + ' (' + r.carName + ')', et: r.targetEt, mph: r.trapMph, rt: r.rt, purse: r.purse, isBoss: r.isBoss, rivalObj: r };
+    }
+    const car = getActiveCar();
+    const specs = calcCarSpecs(car);
+    const estEt = car.bestEt || Math.max(5.5, 14.5 - Math.log10(Math.max(150, specs.hp)) * 2.5);
+    if (mode === 'grudge') {
+      const et = +(estEt * (0.96 + Math.random() * 0.09)).toFixed(3);
+      return { name: 'Midnight Street Grudge', et, mph: Math.round(1350 / Math.pow(et, 0.96)), rt: +(0.04 + Math.random() * 0.08).toFixed(3), purse: S.ui.grudgeBet, isBoss: false };
+    }
+    if (mode === 'bracket') {
+      const et = +(estEt * (0.98 + Math.random() * 0.05)).toFixed(3);
+      return { name: 'Heads-Up Shootout Finalist', et, mph: Math.round(1350 / Math.pow(et, 0.96)), rt: +(0.025 + Math.random() * 0.05).toFixed(3), purse: Math.max(10000, Math.round(specs.appraisedValue * 0.15)), isBoss: false };
+    }
+    return null;
+  }
+
+  function resetRaceState() {
+    if (RACE.rafId) cancelAnimationFrame(RACE.rafId);
+    RACE.phase = 'idle';
+    RACE.tireTemp = S.god.glueTrack ? 165 : 78;
+    RACE.tireWear = 0;
+    RACE.burnoutHeld = false;
+    RACE.tbHeld = false;
+    RACE.bulbStage = 0;
+    RACE.fouled = false;
+    RACE.rt = 0;
+    RACE.t = 0;
+    RACE.distM = 0;
+    RACE.velMps = 0;
+    RACE.rpm = 1100;
+    RACE.boost = 0;
+    RACE.gear = 1;
+    RACE.shifting = 0;
+    RACE.nosActive = false;
+    RACE.nosBottle = 100;
+    RACE.chuteDeployed = false;
+    RACE.tractionText = 'IN THE PITS';
+    RACE.engineBlown = false;
+    RACE.transBroken = false;
+    RACE.splits = { t60: 0, t330: 0, t660: 0, mph660: 0, t1000: 0, t1320: 0, mph1320: 0 };
+    RACE.oppDistM = 0;
+  }
+
+  function startBurnoutPhase() {
+    const car = getActiveCar();
+    if (!car) return toast('No active car in garage!', 'purple');
+    if (car.engineHealth <= 5 && !S.god.indestructible) return toast('Motor is blown! Repair it in the Garage first.', 'purple');
+    if (S.ui.raceMode === 'grudge' && !S.god.infiniteCash && S.cash < S.ui.grudgeBet) {
+      return toast('Not enough cash to cover the grudge bet!', 'purple');
+    }
+    resetRaceState();
+    RACE.mode = S.ui.raceMode;
+    RACE.rival = getOpponentSetup(RACE.mode);
+    RACE.phase = 'burnout';
+    RACE.tractionText = 'WATER BOX — HEAT TIRES (145–185°F)';
+    RACE.lastTs = performance.now();
+    RACE.rafId = requestAnimationFrame(raceLoop);
+    renderStripControls();
+  }
+
+  function stageCar() {
+    if (RACE.phase !== 'burnout' && RACE.phase !== 'idle') return;
+    if (RACE.phase === 'idle') {
+      startBurnoutPhase();
+    }
+    RACE.burnoutHeld = false;
+    RACE.phase = 'staging';
+    RACE.bulbStage = 1;
+    RACE.tractionText = 'STAGED — HOLD TRANSBRAKE / LAUNCH (SPACE)';
+    renderStripControls();
+  }
+
+  function pressTransbrake() {
+    if (RACE.phase !== 'staging') return;
+    const car = getActiveCar();
+    const specs = calcCarSpecs(car);
+    RACE.tbHeld = true;
+    RACE.phase = 'tree';
+    RACE.treeTimer = 0;
+    RACE.bulbStage = 1;
+    RACE.rpm = car.tune.launchRpm;
+    RACE.boost = specs.ecu.twoStep ? specs.targetPsi * 0.65 : specs.targetPsi * 0.2;
+    RACE.tractionText = '2-STEP ENGAGED — WATCH THE TREE';
+    const preWait = 0.7 + Math.random() * 0.7;
+    RACE.treeStartTime = preWait;
+    RACE.greenTime = preWait + (S.ui.treeMode === 'pro400' ? 0.400 : 1.500);
+    renderStripControls();
+  }
+
+  function releaseTransbrake() {
+    if (RACE.phase !== 'tree' || !RACE.tbHeld) return;
+    RACE.tbHeld = false;
+    const car = getActiveCar();
+    const specs = calcCarSpecs(car);
+    const rawRt = (RACE.treeTimer - RACE.greenTime) + specs.rollout * (1 - S.skills.sk_tree * 0.012);
+    if (rawRt < 0 && !S.god.godBot) {
+      RACE.fouled = true;
+      RACE.bulbStage = -1;
+      RACE.rt = +rawRt.toFixed(3);
+      RACE.tractionText = 'FOUL / PURPLE LIGHT (' + RACE.rt.toFixed(3) + 's)';
+      S.stats.fouls++;
+    } else {
+      RACE.rt = Math.max(0.000, +rawRt.toFixed(3));
+      if (RACE.rt < S.stats.bestRt) S.stats.bestRt = RACE.rt;
+      RACE.bulbStage = 5;
+      RACE.tractionText = 'LAUNCHED! RT ' + RACE.rt.toFixed(3) + 's';
+    }
+    RACE.phase = 'running';
+    RACE.t = 0;
+    renderStripControls();
+  }
+
+  function triggerShiftUp() {
+    if (RACE.phase !== 'running') return;
+    const car = getActiveCar();
+    const specs = calcCarSpecs(car);
+    if (RACE.gear >= specs.trans.gears || RACE.shifting > 0) return;
+    const skillCut = Math.max(0.55, 1 - S.skills.sk_shift * 0.016);
+    RACE.shifting = specs.trans.shiftTime * skillCut;
+    RACE.gear++;
+    if (!specs.ecu.flatFoot) {
+      RACE.boost *= (0.72 + S.skills.sk_shift * 0.008);
+    }
+  }
+
+  function toggleNitrous() {
+    if (RACE.phase !== 'running') return;
+    const car = getActiveCar();
+    if (car.upgrades.nitrous <= 0 && !S.god.infiniteNos) return toast('No Nitrous kit installed!', 'purple');
+    RACE.nosActive = !RACE.nosActive;
+  }
+
+  function deployChute() {
+    if (RACE.phase !== 'running') return;
+    const specs = calcCarSpecs(getActiveCar());
+    if (!specs.hasChute && !S.god.indestructible) return toast('No Parachute Pack installed!', 'purple');
+    RACE.chuteDeployed = true;
+    toast('CHUTES OUT!', 'emerald');
+  }
+
+  function raceLoop(ts) {
+    const dt = Math.min(0.05, (ts - RACE.lastTs) / 1000);
+    RACE.lastTs = ts;
+    const car = getActiveCar();
+    if (!car) return;
+    const specs = calcCarSpecs(car);
+
+    if (RACE.phase === 'burnout') {
+      if (RACE.burnoutHeld) {
+        RACE.tireTemp = Math.min(240, RACE.tireTemp + dt * 52);
+        RACE.rpm = Math.min(specs.redline * 0.85, RACE.rpm + dt * 9000);
+        RACE.tireWear += dt * 4;
+      } else {
+        RACE.tireTemp = Math.max(75, RACE.tireTemp - dt * 6);
+        RACE.rpm = Math.max(1100, RACE.rpm - dt * 6000);
+      }
+      if (RACE.tireTemp >= 145 && RACE.tireTemp <= 185) RACE.tractionText = 'OPTIMAL TIRE TEMP — STAGE NOW';
+      else if (RACE.tireTemp > 185) RACE.tractionText = 'OVERHEATING TIRES — LET OFF!';
+    }
+
+    if (RACE.phase === 'tree') {
+      RACE.treeTimer += dt;
+      const tSinceStart = RACE.treeTimer - RACE.treeStartTime;
+      if (tSinceStart >= 0) {
+        if (S.ui.treeMode === 'pro400') {
+          if (tSinceStart < 0.400) RACE.bulbStage = 4;
+          else RACE.bulbStage = 5;
+        } else {
+          if (tSinceStart < 0.500) RACE.bulbStage = 2;
+          else if (tSinceStart < 1.000) RACE.bulbStage = 3;
+          else if (tSinceStart < 1.500) RACE.bulbStage = 4;
+          else RACE.bulbStage = 5;
+        }
+      }
+      if (S.god.godBot && RACE.treeTimer >= RACE.greenTime) {
+        RACE.rt = 0.000;
+        RACE.tbHeld = false;
+        RACE.bulbStage = 5;
+        RACE.phase = 'running';
+        RACE.t = 0;
+        renderStripControls();
+      }
+    }
+
+    if (RACE.phase === 'running') {
+      const subSteps = 4;
+      const sdt = dt / subSteps;
+      const massKg = specs.weight * 0.453592;
+      const tireRadiusM = 0.34 + car.upgrades.tires * 0.004;
+      const gearRatio = (car.tune.gears[RACE.gear - 1] || 1.0);
+      const finalDrive = car.tune.finalDrive || 3.73;
+
+      for (let s = 0; s < subSteps; s++) {
+        RACE.t += sdt;
+
+        if (S.god.godBot) {
+          if (RACE.rpm >= specs.redline * 0.96 && RACE.gear < specs.trans.gears && RACE.shifting <= 0) {
+            triggerShiftUp();
+          }
+          if (car.upgrades.nitrous > 0 && RACE.gear >= car.tune.nosStartGear) RACE.nosActive = true;
+        }
+
+        const targetB = specs.targetPsi;
+        const spoolRate = (specs.ecu.antiLag ? 45 : 22) + car.upgrades.exhaust_flow * 1.2;
+        if (RACE.shifting <= 0) {
+          RACE.boost = Math.min(targetB, RACE.boost + spoolRate * sdt);
+        }
+
+        let driveForce = 0;
+        if (RACE.shifting > 0) {
+          RACE.shifting = Math.max(0, RACE.shifting - sdt);
+          RACE.tractionText = 'SHIFTING TO GEAR ' + RACE.gear;
+        } else if (!RACE.engineBlown && !RACE.transBroken) {
+          const wheelRpm = (RACE.velMps / (2 * Math.PI * tireRadiusM)) * 60;
+          const coupledRpm = wheelRpm * gearRatio * finalDrive;
+          const stallFloor = Math.max(car.tune.launchRpm * 0.88, 2200);
+          RACE.rpm = Math.max(stallFloor, coupledRpm);
+
+          const rpmRatio = Math.min(1.08, RACE.rpm / specs.redline);
+          const curve = Math.max(0.35, 0.55 + 0.52 * Math.sin(Math.min(1, rpmRatio) * Math.PI * 0.62));
+          let curHp = specs.hp * curve * (0.65 + 0.35 * (RACE.boost / Math.max(1, targetB)));
+
+          if (RACE.nosActive && (RACE.nosBottle > 0 || S.god.infiniteNos)) {
+            curHp += specs.nosHp;
+            if (!S.god.infiniteNos) RACE.nosBottle = Math.max(0, RACE.nosBottle - sdt * 16);
+          }
+
+          if (RACE.rpm > specs.redline * 1.03) {
+            curHp *= 0.25;
+            RACE.rpm = specs.redline * 1.04;
+          }
+
+          const torqueNm = ((curHp * 745.7) / Math.max(100, (RACE.rpm * 2 * Math.PI / 60)));
+          const wheelTorque = torqueNm * gearRatio * finalDrive * specs.trans.eff * specs.clutch.launchMult;
+          const rawForce = wheelTorque / tireRadiusM;
+
+          const tempFactor = (RACE.tireTemp >= 140 && RACE.tireTemp <= 190) ? 1.12 : (RACE.tireTemp > 195 ? 0.85 : 0.92);
+          const psiFactor = 1 + (28 - Math.max(10, Math.min(34, car.tune.tirePsi))) * 0.008;
+          const dtMult = specs.base.dt === 'AWD' ? 1.38 : (specs.base.dt === 'RWD' ? 1.08 : 0.72);
+          let maxTraction = massKg * 9.81 * specs.tireMu * tempFactor * psiFactor * dtMult;
+          if (specs.ecu.tractionCtrl) maxTraction *= 1.16;
+          if (S.god.glueTrack) maxTraction *= 100;
+
+          if (rawForce > maxTraction) {
+            const slipRatio = rawForce / maxTraction;
+            const gripLoss = slipRatio > 1.7 ? 0.76 : 0.90;
+            driveForce = maxTraction * gripLoss;
+            RACE.tractionText = slipRatio > 1.7 ? 'BLOWING TIRES OFF!' : 'SLIGHT WHEELSPIN';
+          } else {
+            driveForce = rawForce;
+            if (specs.base.dt === 'RWD' && rawForce > massKg * 14 && RACE.distM < 45) {
+              RACE.tractionText = 'WHEELIE! FRONT WHEELS UP!';
+            } else {
+              RACE.tractionText = 'DEAD HOOK';
+            }
+          }
+
+          if (!S.god.indestructible) {
+            if (specs.engineStress > 18 && Math.random() < (specs.engineStress * 0.00018 * sdt * 60)) {
+              RACE.engineBlown = true;
+              car.engineHealth = Math.max(0, car.engineHealth - 60);
+              RACE.tractionText = 'MOTOR GRENADED! OIL ON TRACK!';
+              toast('ENGINE BLEW! Boost/Nitrous exceeded block or fuel rating!', 'purple');
+            }
+            if (specs.driveStress > 25 && Math.random() < (specs.driveStress * 0.00015 * sdt * 60)) {
+              RACE.transBroken = true;
+              RACE.tractionText = 'DRIVETRAIN SNAPPED!';
+              toast('TRANSMISSION / CLUTCH SNAPPED UNDER TORQUE!', 'purple');
+            }
+          }
+        }
+
+        const area = 2.15;
+        const chuteDrag = RACE.chuteDeployed ? (0.5 * 1.225 * RACE.velMps * RACE.velMps * 2.8) : 0;
+        const aeroDrag = 0.5 * 1.225 * RACE.velMps * RACE.velMps * specs.cd * area;
+        const rollDrag = massKg * 9.81 * 0.015;
+        const netForce = driveForce - aeroDrag - rollDrag - chuteDrag;
+        const accel = netForce / massKg;
+
+        RACE.velMps = Math.max(0, RACE.velMps + accel * sdt);
+        RACE.distM += RACE.velMps * sdt;
+
+        const mph = RACE.velMps * 2.23694;
+        if (!RACE.splits.t60 && RACE.distM >= 18.288) RACE.splits.t60 = RACE.t;
+        if (!RACE.splits.t330 && RACE.distM >= 100.584) RACE.splits.t330 = RACE.t;
+        if (!RACE.splits.t660 && RACE.distM >= 201.168) { RACE.splits.t660 = RACE.t; RACE.splits.mph660 = mph; }
+        if (!RACE.splits.t1000 && RACE.distM >= 304.8) RACE.splits.t1000 = RACE.t;
+        if (!RACE.splits.t1320 && RACE.distM >= 402.336) {
+          RACE.splits.t1320 = RACE.t;
+          RACE.splits.mph1320 = mph;
+          finishRace(car, specs);
+          break;
+        }
+        if (RACE.t > 24) {
+          RACE.splits.t1320 = 24.000;
+          RACE.splits.mph1320 = mph;
+          finishRace(car, specs);
+          break;
+        }
+      }
+
+      if (RACE.rival) {
+        const oppProgress = Math.min(1, Math.max(0, (RACE.t + RACE.rt - RACE.rival.rt) / RACE.rival.et));
+        RACE.oppDistM = 402.336 * Math.pow(oppProgress, 1.48);
+      }
+    }
+
+    updateStripTelemetryDOM(specs);
+    if (RACE.phase !== 'finished' && RACE.phase !== 'idle') {
+      RACE.rafId = requestAnimationFrame(raceLoop);
+    }
+  }
+
+  function finishRace(car, specs) {
+    RACE.phase = 'finished';
+    if (RACE.rafId) cancelAnimationFrame(RACE.rafId);
+
+    const et = +RACE.splits.t1320.toFixed(3);
+    const mph = +RACE.splits.mph1320.toFixed(2);
+    const t60 = +(RACE.splits.t60 || et * 0.16).toFixed(3);
+    const t330 = +(RACE.splits.t330 || et * 0.43).toFixed(3);
+    const t660 = +(RACE.splits.t660 || et * 0.65).toFixed(3);
+    const mph660 = +(RACE.splits.mph660 || mph * 0.81).toFixed(2);
+    const t1000 = +(RACE.splits.t1000 || et * 0.84).toFixed(3);
+
+    let sandTrapFee = 0;
+    if (mph >= 200 && !specs.hasChute && !S.god.indestructible) {
+      sandTrapFee = 4500;
+      S.cash = Math.max(0, S.cash - sandTrapFee);
+      car.engineHealth = Math.max(10, car.engineHealth - 15);
+      toast('200+ MPH WITHOUT CHUTES! Hit the sand trap (-$4,500 recovery).', 'purple');
+    } else if (!S.god.indestructible) {
+      car.engineHealth = Math.max(10, car.engineHealth - 1.5);
+    }
+
+    S.stats.passes++;
+    let isPb = false;
+    if (!car.bestEt || et < car.bestEt) {
+      car.bestEt = et;
+      car.bestMph = mph;
+      car.best60 = t60;
+      isPb = true;
+    }
+    car.verifiedSlip = { et, mph, t60, t330, t660, mph660, t1000, rt: RACE.rt, dateWk: S.week };
+    const isRec = updateRecords(car, specs, car.verifiedSlip);
+    updateRegistry(car, et, mph);
+
+    let outcome = 'TEST PASS';
+    let marginStr = '--';
+    let payout = 0;
+    if (RACE.rival) {
+      const myTotal = et + RACE.rt;
+      const oppTotal = RACE.rival.et + RACE.rival.rt;
+      const won = !RACE.fouled && myTotal < oppTotal;
+      const margin = Math.abs(myTotal - oppTotal).toFixed(3);
+      marginStr = (won ? 'WIN BY ' : 'LOSS BY ') + margin + 's';
+      if (won) {
+        outcome = 'VICTORY';
+        S.stats.wins++;
+        payout = RACE.rival.purse;
+        addCash(payout);
+        if (RACE.mode === 'ladder') {
+          S.ladderRank++;
+          if (RACE.rival.isBoss) {
+            toast('PINK SLIP BOSS DEFEATED! Won ' + fmt$(payout) + ' + Boss Car!', 'emerald');
+            if (S.garage.length < S.bays) {
+              const bossCar = makeCarInstance(RACE.rival.rivalObj.carId, { condition: 'Mint', tier: Math.min(20, RACE.rival.rivalObj.leagueId * 3) });
+              S.garage.push(bossCar);
+              updateRegistry(bossCar);
+            } else {
+              addCash(50000);
+              toast('Garage full! Boss pink-slip cashed out for +$50,000.', 'emerald');
+            }
+          } else {
+            toast('LADDER RANK UP! Defeated ' + RACE.rival.rivalObj.name + ' (+' + fmt$(payout) + ')', 'emerald');
+          }
+        } else {
+          toast('WIN! Collected ' + fmt$(payout), 'emerald');
+        }
+      } else {
+        outcome = RACE.fouled ? 'LOSS (FOUL / PURPLE LIGHT)' : 'DEFEAT';
+        S.stats.losses++;
+        if (RACE.mode === 'grudge' && !S.god.infiniteCash) {
+          S.cash = Math.max(0, S.cash - RACE.rival.purse);
+          toast('LOST GRUDGE RACE! Paid out ' + fmt$(RACE.rival.purse), 'purple');
+        }
+      }
+    }
+
+    RACE.lastSlip = {
+      carName: specs.base.name,
+      outcome, marginStr, payout, isPb, isRec, sandTrapFee,
+      rt: RACE.rt, fouled: RACE.fouled,
+      t60, t330, t660, mph660, t1000, et, mph,
+      opp: RACE.rival
+    };
+
+    checkAchievements();
+    saveState();
+    updateHud();
+    renderStripTab();
+  }
+
+  /* =========================================================================
+     5. DEDICATED PRACTICE TREE ENGINE
+     ========================================================================= */
+
+  const PT = {
+    state: 'idle',
+    held: false,
+    startTs: 0,
+    delayStart: 0,
+    greenTs: 0,
+    firstBulbTs: 0,
+    bulbStage: 0,
+    rafId: null,
+    lastRt: null,
+    lastResult: 'READY — STAGE AND LAUNCH',
+    challengeHits: []
+  };
+
+  function ptGetTimings() {
+    const type = S.practice.treeType;
+    if (type === 'pro400') return { mode: 'pro', wait: 0.400 };
+    if (type === 'pro500') return { mode: 'pro', wait: 0.500 };
+    if (type === 'insta') return { mode: 'insta', wait: 0.000 };
+    if (type === 'sportsman_top') return { mode: 'sportsman_top', wait: 1.500 };
+    return { mode: 'sportsman_bot', wait: 1.500 };
+  }
+
+  function ptStageAndGo() {
+    if (PT.rafId) cancelAnimationFrame(PT.rafId);
+    PT.state = 'waiting';
+    PT.bulbStage = 1;
+    PT.lastResult = 'STAGED — WATCH THE BULBS';
+    const autoDelay = 0.6 + Math.random() * 1.2;
+    PT.startTs = performance.now();
+    PT.delayStart = PT.startTs + autoDelay * 1000;
+    const cfg = ptGetTimings();
+    PT.firstBulbTs = PT.delayStart;
+    PT.greenTs = PT.delayStart + cfg.wait * 1000;
+    PT.rafId = requestAnimationFrame(ptLoop);
+    updatePtTreeDOM();
+  }
+
+  function ptLoop(now) {
+    const cfg = ptGetTimings();
+    if (now >= PT.delayStart) {
+      const elapsed = (now - PT.delayStart) / 1000;
+      if (cfg.mode === 'insta') {
+        PT.bulbStage = 5;
+        PT.state = 'green';
+      } else if (cfg.mode === 'pro') {
+        if (elapsed < cfg.wait) { PT.bulbStage = 4; PT.state = 'bulbs'; }
+        else { PT.bulbStage = 5; PT.state = 'green'; }
+      } else {
+        if (elapsed < 0.500) { PT.bulbStage = 2; PT.state = 'bulbs'; }
+        else if (elapsed < 1.000) { PT.bulbStage = 3; PT.state = 'bulbs'; }
+        else if (elapsed < 1.500) { PT.bulbStage = 4; PT.state = 'bulbs'; }
+        else { PT.bulbStage = 5; PT.state = 'green'; }
+      }
+    }
+    updatePtTreeDOM();
+    if (PT.state !== 'done' && PT.state !== 'idle') {
+      if (now - PT.greenTs > 2500) {
+        ptRecordLaunch(now);
+        return;
+      }
+      PT.rafId = requestAnimationFrame(ptLoop);
+    }
+  }
+
+  function ptRecordLaunch(now) {
+    if (PT.state === 'idle' || PT.state === 'done') return;
+    if (PT.rafId) cancelAnimationFrame(PT.rafId);
+    PT.state = 'done';
+
+    const cfg = ptGetTimings();
+    const rolloutSec = Number(S.practice.rollout) || 0;
+    const delayBoxSec = cfg.mode === 'sportsman_top' ? (Number(S.practice.delayBox) || 0) : 0;
+
+    const vehicleLeaveMs = now + (delayBoxSec + rolloutSec) * 1000;
+    const rt = +((vehicleLeaveMs - PT.greenTs) / 1000).toFixed(3);
+    const fouled = rt < 0;
+
+    PT.lastRt = rt;
+    PT.bulbStage = fouled ? -1 : 5;
+
+    S.practice.totalHits++;
+    S.practice.sessionHits.unshift({ rt, fouled, tree: S.practice.treeType });
+    if (S.practice.sessionHits.length > 20) S.practice.sessionHits.pop();
+
+    const xpGain = fouled ? 2 : (rt <= 0.015 ? 25 : (rt <= 0.050 ? 14 : 7));
+    S.skillXp.sk_tree = (S.skillXp.sk_tree || 0) + xpGain;
+    const xpNeeded = 60 + S.skills.sk_tree * 45;
+    if (S.skillXp.sk_tree >= xpNeeded && S.skills.sk_tree < 25) {
+      S.skillXp.sk_tree -= xpNeeded;
+      S.skills.sk_tree++;
+      toast('TREE REACTION SKILL LEVELED UP TO TIER ' + S.skills.sk_tree + '!', 'emerald');
+    }
+
+    if (!fouled) {
+      S.practice.streak++;
+      if (rt < S.stats.bestRt) S.stats.bestRt = rt;
+      const curBest = S.practice.bestByTree[S.practice.treeType];
+      if (curBest === undefined || rt < curBest) {
+        S.practice.bestByTree[S.practice.treeType] = rt;
+      }
+      if (rt === 0) PT.lastResult = 'TRIPLE-ZERO PERFECT LIGHT! (.000s) +' + xpGain + ' Tree XP';
+      else if (rt <= 0.015) PT.lastResult = 'DEADLY LIGHT! ' + rt.toFixed(3) + 's (+' + xpGain + ' XP)';
+      else PT.lastResult = 'CLEAN LAUNCH: ' + rt.toFixed(3) + 's (+' + xpGain + ' XP)';
+    } else {
+      PT.lastResult = 'FOUL / PURPLE LIGHT: ' + rt.toFixed(3) + 's';
+      if (S.practice.drillMode === 'sudden') {
+        toast('SUDDEN DEATH OVER! Streak: ' + S.practice.streak + ' clean hits.', 'purple');
+      }
+      S.practice.streak = 0;
+    }
+
+    if (S.practice.drillMode === 'challenge10') {
+      PT.challengeHits.push({ rt, fouled });
+      if (PT.challengeHits.length >= 10) {
+        const clean = PT.challengeHits.filter(h => !h.fouled);
+        const avg = clean.length ? (clean.reduce((a, b) => a + b.rt, 0) / clean.length).toFixed(3) : 'FOUL';
+        toast('10-HIT CHALLENGE COMPLETE! Clean: ' + clean.length + '/10 | Avg: ' + avg + 's', 'emerald');
+        PT.challengeHits = [];
+      }
+    }
+
+    checkAchievements();
+    saveState();
+    renderPracticeTab();
+  }
+
+  function ptPressInput() {
+    if (S.practice.inputMode === 'hold') {
+      if (PT.state === 'idle' || PT.state === 'done') {
+        PT.held = true;
+        ptStageAndGo();
+      }
+    } else {
+      if (PT.state === 'idle' || PT.state === 'done') {
+        ptStageAndGo();
+      } else {
+        ptRecordLaunch(performance.now());
+      }
+    }
+  }
+
+  function ptReleaseInput() {
+    if (S.practice.inputMode === 'hold' && PT.held) {
+      PT.held = false;
+      if (PT.state === 'waiting' || PT.state === 'bulbs' || PT.state === 'green') {
+        ptRecordLaunch(performance.now());
+      }
+    }
+  }
+
+  /* =========================================================================
+     6. DUAL-ECONOMY MARKETS (POLICE IMPOUND & UNDERGROUND MARKET)
+     ========================================================================= */
+
+  function generateImpoundLot(force99 = false) {
+    const base = CARS_DB[Math.floor(Math.random() * CARS_DB.length)];
+    const scoutBonus = S.crew.scout * 0.012;
+    const isUltraRare = force99 || Math.random() < (0.045 + scoutBonus);
+    const cond = CONDITIONS[Math.floor(Math.random() * CONDITIONS.length)];
+    const discount = isUltraRare ? (0.94 + Math.random() * 0.05) : (0.33 + Math.random() * 0.45);
+    const trend = getTrend();
+    const startBid = Math.max(150, Math.round(base.value * (1 - discount) * trend.buyMult(base)));
+
+    const hiddenKit = Math.random() < 0.25 ? BODY_KITS[1 + Math.floor(Math.random() * (BODY_KITS.length - 1))].id : 'stock';
+    const hiddenTier = Math.random() < 0.30 ? (1 + Math.floor(Math.random() * 5)) : 0;
+
+    return {
+      id: 'lot_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      carId: base.id,
+      name: base.name,
+      cls: base.cls,
+      dt: base.dt,
+      cleanValue: base.value,
+      discountPct: Math.round(discount * 100),
+      tag: isUltraRare ? (Math.random() < 0.5 ? 'EVIDENCE LOCKER LIQUIDATION' : 'CLERICAL ERROR SEIZURE') : 'SEIZED STREET RACER',
+      condition: cond.id,
+      hiddenKit,
+      hiddenTier,
+      currentBid: startBid,
+      highBidder: 'IMPOUND RESERVE',
+      isPlayerHigh: false,
+      timeLeft: 45 + Math.floor(Math.random() * 75)
+    };
+  }
+
+  function refreshImpoundLots(manual = false) {
+    if (manual && !spendCash(1500)) return;
+    S.impoundLots = [];
+    for (let i = 0; i < 6; i++) S.impoundLots.push(generateImpoundLot(false));
+    saveState();
+    if (currentTab === 'impound') renderImpoundTab();
+  }
+
+  function bidImpoundLot(lotId) {
+    const lot = S.impoundLots.find(l => l.id === lotId);
+    if (!lot) return;
+    if (S.garage.length >= S.bays) return toast('Garage full (' + S.garage.length + '/' + S.bays + ' bays)! Expand your shop or flip a car.', 'purple');
+    const increment = Math.max(250, Math.round(lot.currentBid * 0.08));
+    const nextBid = lot.isPlayerHigh ? lot.currentBid : (lot.highBidder === 'IMPOUND RESERVE' ? lot.currentBid : lot.currentBid + increment);
+    if (!S.god.infiniteCash && S.cash < nextBid) return toast('Not enough cash to place bid (' + fmt$(nextBid) + ')', 'purple');
+
+    lot.currentBid = nextBid;
+    lot.highBidder = 'YOU';
+    lot.isPlayerHigh = true;
+    if (lot.timeLeft < 10) lot.timeLeft += 6;
+    toast('Bid placed on ' + lot.name + ': ' + fmt$(nextBid), 'emerald');
+    renderImpoundTab();
+  }
+
+  function listCarOnMarket(uid, startBidInput, buyoutInput) {
+    if (S.marketListing) return toast('Finish your active Underground consignment first!', 'purple');
+    if (S.garage.length <= 1) return toast('Keep at least 1 car in your garage to race!', 'purple');
+    const car = S.garage.find(c => c.uid === uid);
+    if (!car) return;
+    const specs = calcCarSpecs(car);
+    const startBid = Math.max(500, Math.round(Number(startBidInput) || specs.appraisedValue * 0.85));
+    const buyout = Math.max(startBid * 1.25, Math.round(Number(buyoutInput) || specs.appraisedValue * 1.45));
+
+    S.marketListing = {
+      carUid: car.uid,
+      carName: specs.base.name,
+      cls: specs.base.cls,
+      appraised: specs.appraisedValue,
+      startBid,
+      buyout,
+      currentBid: startBid,
+      highBidder: 'OPENING RESERVE',
+      bidsCount: 0,
+      timeLeft: 45,
+      log: ['Listed ' + specs.base.name + ' at ' + fmt$(startBid) + (car.verifiedSlip ? ' with Verified ' + car.verifiedSlip.et.toFixed(3) + 's Slip!' : '.')]
+    };
+    saveState();
+    renderMarketTab();
+  }
+
+  function completeMarketSale(instant = false) {
+    const m = S.marketListing;
+    if (!m) return;
+    const idx = S.garage.findIndex(c => c.uid === m.carUid);
+    if (idx === -1) { S.marketListing = null; return; }
+
+    let salePrice = m.currentBid;
+    if (instant) {
+      salePrice = Math.max(m.currentBid, Math.round(m.appraised * (S.god.hype100x ? 100 : 1.35)));
+    }
+    if (m.bidsCount === 0 && !instant) {
+      toast('No buyers met reserve on ' + m.carName + '. Returned to garage.', 'purple');
+      S.marketListing = null;
+      saveState();
+      renderMarketTab();
+      return;
+    }
+
+    S.garage.splice(idx, 1);
+    if (S.activeCarUid === m.carUid && S.garage.length) S.activeCarUid = S.garage[0].uid;
+
+    const brokerBonus = 1 + S.crew.broker * 0.05;
+    const finalPayout = Math.round(salePrice * brokerBonus);
+    addCash(finalPayout);
+    S.stats.flipCount++;
+    S.stats.flipRevenue += finalPayout;
+    toast('SOLD ' + m.carName + ' to ' + (instant ? 'CASH WHALE' : m.highBidder) + ' for ' + fmt$(finalPayout) + '!', 'emerald');
+    S.marketListing = null;
+    checkAchievements();
+    saveState();
+    updateHud();
+    if (currentTab === 'market') renderMarketTab();
+    if (currentTab === 'garage') renderGarageTab();
+  }
+
+  /* 1-SECOND MARKET & AUCTION TICKER */
+  setInterval(() => {
+    if (S.god.freezeAuctions) return;
+
+    let impoundDirty = false;
+    S.impoundLots.forEach((lot, idx) => {
+      lot.timeLeft--;
+      const maxNpcWilling = lot.cleanValue * (1 - (lot.discountPct / 100) * 0.55);
+      if (lot.timeLeft > 0 && lot.timeLeft < 35 && lot.currentBid < maxNpcWilling && Math.random() < 0.08) {
+        const bump = Math.max(200, Math.round(lot.currentBid * 0.07));
+        lot.currentBid += bump;
+        lot.highBidder = 'SNIPER_' + (100 + Math.floor(Math.random() * 899));
+        lot.isPlayerHigh = false;
+        impoundDirty = true;
+      }
+      if (lot.timeLeft <= 0) {
+        if (lot.isPlayerHigh) {
+          if (S.garage.length < S.bays && spendCash(lot.currentBid)) {
+            const wonCar = makeCarInstance(lot.carId, {
+              condition: lot.condition,
+              bodyKit: lot.hiddenKit,
+              tier: lot.hiddenTier,
+              purchasePrice: lot.currentBid
+            });
+            S.garage.push(wonCar);
+            updateRegistry(wonCar);
+            if (lot.discountPct >= 90) S.stats.sniped90 = true;
+            toast('IMPOUND WIN! ' + lot.name + ' sniped for ' + fmt$(lot.currentBid) + ' (' + lot.discountPct + '% OFF)!', 'emerald');
+            checkAchievements();
+            saveState();
+            updateHud();
+          }
+        }
+        S.impoundLots[idx] = generateImpoundLot(false);
+        impoundDirty = true;
+      }
+    });
+    if (impoundDirty && currentTab === 'impound') renderImpoundTab();
+
+    if (S.marketListing) {
+      const m = S.marketListing;
+      m.timeLeft--;
+      const hypeMult = (1 + S.skills.sk_hype * 0.03 + S.crew.broker * 0.04) * (S.god.hype100x ? 100 : 1);
+      const maxCeiling = m.appraised * 1.42 * hypeMult;
+      if (m.timeLeft > 0 && m.currentBid < maxCeiling && Math.random() < (0.28 + S.skills.sk_hype * 0.012)) {
+        const buyer = BUYER_ARCHETYPES[Math.floor(Math.random() * BUYER_ARCHETYPES.length)];
+        const clsBoost = (buyer.prefCls === m.cls || buyer.prefCls === 'ANY') ? buyer.mult : 1.0;
+        const bump = Math.max(500, Math.round(m.appraised * (0.04 + Math.random() * 0.06) * clsBoost * (S.god.hype100x ? 20 : 1)));
+        m.currentBid = m.bidsCount === 0 ? Math.max(m.startBid, m.currentBid) : m.currentBid + bump;
+        m.highBidder = buyer.name;
+        m.bidsCount++;
+        m.log.unshift(buyer.name + ' bid ' + fmt$(m.currentBid) + '!');
+        if (m.log.length > 8) m.log.pop();
+        if (m.currentBid >= m.buyout && !S.god.hype100x) {
+          m.currentBid = m.buyout;
+          completeMarketSale(false);
+          return;
+        }
+      }
+      if (m.timeLeft <= 0) {
+        completeMarketSale(false);
+      } else if (currentTab === 'market') {
+        renderMarketTab();
+      }
+    }
+  }, 1000);
+
+  /* =========================================================================
+     7. UI RENDERERS
+     ========================================================================= */
+
+  let currentTab = 'strip';
+
+  function updateHud() {
+    const car = getActiveCar();
+    const specs = car ? calcCarSpecs(car) : null;
+    const seasons = ['SPRING', 'SUMMER', 'FALL', 'WINTER'];
+    const season = seasons[Math.floor(((S.week - 1) % 16) / 4)];
+    document.getElementById('hud-cash').textContent = S.god.infiniteCash ? 'INFINITE' : fmt$(S.cash);
+    document.getElementById('hud-week').textContent = S.week;
+    document.getElementById('hud-season').textContent = season;
+    document.getElementById('hud-trend').textContent = 'MARKET: ' + getTrend().name.toUpperCase();
+    document.getElementById('hud-bays').textContent = S.garage.length + '/' + S.bays;
+    document.getElementById('hud-car').textContent = specs ? specs.base.name : 'NONE';
+    document.getElementById('hud-hp').textContent = specs ? specs.hp.toLocaleString() + ' HP' : '0 HP';
+    document.getElementById('hud-et').textContent = (car && car.bestEt) ? car.bestEt.toFixed(3) + 's' : '--';
+    document.getElementById('hud-prestige').textContent = 'DYNASTY ' + (S.prestige + 1);
+  }
+
+  /* --- TAB 1: DRAG STRIP --- */
+  function renderStripTab() {
+    const el = document.getElementById('tab-strip');
+    const car = getActiveCar();
+    if (!car) { el.innerHTML = '<div class="card">No car in garage.</div>'; return; }
+    const specs = calcCarSpecs(car);
+    const nextRival = RIVALS[Math.min(RIVALS.length - 1, S.ladderRank - 1)];
+
+    el.innerHTML = `
+      <div class="grid-sidebar">
+        <div>
+          <div class="card">
+            <div class="card-title">RACE SETUP <span class="badge badge-cyan">${specs.base.dt}</span></div>
+            <div style="margin-bottom:8px;">
+              <label>Event Mode</label>
+              <select id="strip-mode" style="width:100%;margin-top:3px;">
+                <option value="test" ${S.ui.raceMode==='test'?'selected':''}>Test &amp; Tune (Free Pass)</option>
+                <option value="grudge" ${S.ui.raceMode==='grudge'?'selected':''}>Street Grudge Race (Cash Bet)</option>
+                <option value="ladder" ${S.ui.raceMode==='ladder'?'selected':''}>50-Rival Ladder (#${nextRival.rank}: ${nextRival.name})</option>
+                <option value="bracket" ${S.ui.raceMode==='bracket'?'selected':''}>Heads-Up Shootout Tournament</option>
+              </select>
+            </div>
+            ${S.ui.raceMode === 'grudge' ? `
+              <div style="margin-bottom:8px;">
+                <label>Grudge Cash Bet ($)</label>
+                <input type="number" id="strip-bet" value="${S.ui.grudgeBet}" min="500" step="500" style="width:100%;margin-top:3px;">
+              </div>` : ''}
+            ${S.ui.raceMode === 'ladder' ? `
+              <div class="manual-callout" style="margin:6px 0;">
+                <strong>RANK #${nextRival.rank} [${nextRival.leagueName}]</strong><br>
+                ${nextRival.name} — ${nextRival.carName}<br>
+                Est: <span class="text-cyan">${nextRival.targetEt.toFixed(3)}s @ ${nextRival.trapMph} MPH</span> | Purse: <span class="text-emerald">${fmt$(nextRival.purse)}</span><br>
+                <span class="text-muted">"${nextRival.taunt}"</span>
+              </div>` : ''}
+            <div style="margin-bottom:8px;">
+              <label>Christmas Tree Format</label>
+              <select id="strip-tree" style="width:100%;margin-top:3px;">
+                <option value="pro400" ${S.ui.treeMode==='pro400'?'selected':''}>.400 Pro Tree (Instant All-3)</option>
+                <option value="sports500" ${S.ui.treeMode==='sports500'?'selected':''}>.500 Sportsman Tree (Sequential)</option>
+              </select>
+            </div>
+            <div class="pill-row">
+              <button class="btn btn-cyan btn-block" id="btn-to-lanes">PULL INTO WATER BOX</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">CHRISTMAS TREE</div>
+            <div class="tree-housing" id="strip-tree-leds">
+              <div class="tree-row"><div class="bulb sm" id="st-pre"></div><div class="bulb sm" id="st-stg"></div></div>
+              <div class="tree-row"><div class="bulb" id="st-c1"></div></div>
+              <div class="tree-row"><div class="bulb" id="st-c2"></div></div>
+              <div class="tree-row"><div class="bulb" id="st-c3"></div></div>
+              <div class="tree-row"><div class="bulb" id="st-go"></div></div>
+              <div class="tree-row"><div class="bulb" id="st-foul"></div></div>
+            </div>
+            <div class="mono text-muted" style="text-align:center;font-size:11px;margin-top:8px;">
+              HOTKEYS: [SPACE] Launch/TB | [W/UP] Shift | [N] NOS | [P] Chute
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              LIVE PIT-LANE TELEMETRY
+              <span class="badge ${specs.engineStress > 18 ? 'badge-purple pulse-purple' : 'badge-emerald'}">
+                STRESS: ENG ${specs.engineStress}% | DRV ${specs.driveStress}%
+              </span>
+            </div>
+
+            <div class="shift-light" id="tel-shift-light">READY IN PITS</div>
+
+            <div class="grid-3" style="margin:10px 0;">
+              <div class="hud-chip">GEAR: <strong id="tel-gear" class="text-cyan">1 / ${specs.trans.gears}</strong></div>
+              <div class="hud-chip">SPEED: <strong id="tel-mph" class="text-white">0.0 MPH</strong></div>
+              <div class="hud-chip">STATUS: <strong id="tel-trac" class="text-emerald">${RACE.tractionText}</strong></div>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <div class="bar-wrap"><div class="bar-fill" id="bar-rpm"></div><div class="bar-label"><span>RPM</span><span id="txt-rpm">1100 / ${specs.redline}</span></div></div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div class="bar-wrap"><div class="bar-fill teal" id="bar-boost"></div><div class="bar-label"><span>BOOST</span><span id="txt-boost">0.0 / ${specs.targetPsi} PSI</span></div></div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div class="bar-wrap"><div class="bar-fill emerald" id="bar-temp"></div><div class="bar-label"><span>TIRE TEMP (OPT 145-185°F)</span><span id="txt-temp">${Math.round(RACE.tireTemp)}°F</span></div></div>
+            </div>
+
+            <div class="track-lane">
+              <div class="bar-wrap"><div class="bar-fill cyan" id="bar-dist"></div><div class="bar-label"><span>YOU (${specs.base.name})</span><span id="txt-dist">0 / 1320 FT</span></div></div>
+              <div class="track-markers"><span>START</span><span>60'</span><span>330'</span><span>1/8 MI</span><span>1000'</span><span>1320'</span></div>
+            </div>
+            <div class="track-lane" id="opp-lane" style="display:${RACE.rival ? 'block' : 'none'};">
+              <div class="bar-wrap"><div class="bar-fill purple" id="bar-opp"></div><div class="bar-label"><span>OPPONENT</span><span id="txt-opp">0 FT</span></div></div>
+            </div>
+
+            <div id="strip-controls" class="pill-row" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">OFFICIAL 1320 TIME SLIP</div>
+            <div class="timeslip" id="strip-slip">${formatTimeSlip(RACE.lastSlip)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('strip-mode').onchange = e => { S.ui.raceMode = e.target.value; saveState(); renderStripTab(); };
+    const betEl = document.getElementById('strip-bet');
+    if (betEl) betEl.onchange = e => { S.ui.grudgeBet = Math.max(500, parseInt(e.target.value) || 2500); saveState(); };
+    document.getElementById('strip-tree').onchange = e => { S.ui.treeMode = e.target.value; saveState(); };
+    document.getElementById('btn-to-lanes').onclick = startBurnoutPhase;
+    renderStripControls();
+    updateStripTelemetryDOM(specs);
+  }
+
+  function renderStripControls() {
+    const box = document.getElementById('strip-controls');
+    if (!box) return;
+    if (RACE.phase === 'idle' || RACE.phase === 'finished') {
+      box.innerHTML = `<button class="btn btn-cyan btn-lg" id="sc-start">NEW PASS (WATER BOX)</button>`;
+      document.getElementById('sc-start').onclick = startBurnoutPhase;
+    } else if (RACE.phase === 'burnout') {
+      box.innerHTML = `
+        <button class="btn btn-teal btn-lg" id="sc-burn">HOLD BURNOUT</button>
+        <button class="btn btn-emerald btn-lg" id="sc-stage">PULL TO STAGE BEAMS</button>
+      `;
+      const b = document.getElementById('sc-burn');
+      b.onmousedown = b.ontouchstart = e => { e.preventDefault(); RACE.burnoutHeld = true; };
+      b.onmouseup = b.onmouseleave = b.ontouchend = () => { RACE.burnoutHeld = false; };
+      document.getElementById('sc-stage').onclick = stageCar;
+    } else if (RACE.phase === 'staging' || RACE.phase === 'tree') {
+      box.innerHTML = `
+        <button class="btn btn-cyan btn-lg btn-block" id="sc-tb">HOLD TRANSBRAKE / RELEASE TO LAUNCH (SPACE)</button>
+      `;
+      const tb = document.getElementById('sc-tb');
+      tb.onmousedown = tb.ontouchstart = e => { e.preventDefault(); pressTransbrake(); };
+      tb.onmouseup = tb.ontouchend = () => { releaseTransbrake(); };
+    } else if (RACE.phase === 'running') {
+      box.innerHTML = `
+        <button class="btn btn-emerald btn-lg" id="sc-shift">SHIFT UP [W/UP]</button>
+        <button class="btn btn-cyan btn-lg" id="sc-nos">NITROUS [N] (${Math.round(RACE.nosBottle)}%)</button>
+        <button class="btn btn-purple btn-lg" id="sc-chute">CHUTE [P]</button>
+      `;
+      document.getElementById('sc-shift').onclick = triggerShiftUp;
+      document.getElementById('sc-nos').onclick = toggleNitrous;
+      document.getElementById('sc-chute').onclick = deployChute;
+    }
+  }
+
+  function updateStripTelemetryDOM(specs) {
+    const rpmEl = document.getElementById('bar-rpm');
+    if (!rpmEl) return;
+    const rpmPct = Math.min(100, (RACE.rpm / specs.redline) * 100);
+    rpmEl.style.width = rpmPct + '%';
+    rpmEl.className = 'bar-fill ' + (rpmPct > 94 ? 'purple' : rpmPct > 84 ? 'emerald' : '');
+    document.getElementById('txt-rpm').textContent = Math.round(RACE.rpm) + ' / ' + specs.redline;
+
+    const bPct = Math.min(100, (RACE.boost / Math.max(1, specs.targetPsi)) * 100);
+    document.getElementById('bar-boost').style.width = bPct + '%';
+    document.getElementById('txt-boost').textContent = RACE.boost.toFixed(1) + ' / ' + specs.targetPsi + ' PSI';
+
+    const tPct = Math.min(100, ((RACE.tireTemp - 60) / 180) * 100);
+    const tBar = document.getElementById('bar-temp');
+    tBar.style.width = Math.max(0, tPct) + '%';
+    tBar.className = 'bar-fill ' + (RACE.tireTemp > 190 ? 'purple' : (RACE.tireTemp >= 145 ? 'emerald' : 'teal'));
+    document.getElementById('txt-temp').textContent = Math.round(RACE.tireTemp) + '°F';
+
+    const distFt = Math.min(1320, RACE.distM * 3.28084);
+    document.getElementById('bar-dist').style.width = (distFt / 1320 * 100) + '%';
+    document.getElementById('txt-dist').textContent = Math.round(distFt) + ' / 1320 FT';
+
+    if (RACE.rival) {
+      const oppFt = Math.min(1320, RACE.oppDistM * 3.28084);
+      document.getElementById('bar-opp').style.width = (oppFt / 1320 * 100) + '%';
+      document.getElementById('txt-opp').textContent = Math.round(oppFt) + ' FT';
+    }
+
+    document.getElementById('tel-gear').textContent = RACE.gear + ' / ' + specs.trans.gears;
+    document.getElementById('tel-mph').textContent = (RACE.velMps * 2.23694).toFixed(1) + ' MPH';
+    document.getElementById('tel-trac').textContent = RACE.tractionText;
+
+    const sl = document.getElementById('tel-shift-light');
+    if (RACE.phase === 'running') {
+      if (rpmPct >= 94) { sl.className = 'shift-light purple'; sl.textContent = 'OVER-REV — SHIFT NOW!'; }
+      else if (rpmPct >= 85) { sl.className = 'shift-light emerald'; sl.textContent = 'SHIFT WINDOW!'; }
+      else if (rpmPct >= 70) { sl.className = 'shift-light cyan'; sl.textContent = 'BUILDING POWER'; }
+      else { sl.className = 'shift-light'; sl.textContent = 'PULLING GEAR ' + RACE.gear; }
+    } else {
+      sl.className = 'shift-light';
+      sl.textContent = RACE.tractionText;
+    }
+
+    const setB = (id, cls) => { const x = document.getElementById(id); if (x) x.className = 'bulb ' + (id.includes('pre')||id.includes('stg')?'sm ':'') + cls; };
+    setB('st-pre', RACE.bulbStage >= 1 ? 'on-silver' : '');
+    setB('st-stg', RACE.bulbStage >= 1 ? 'on-silver' : '');
+    const isPro = S.ui.treeMode === 'pro400';
+    setB('st-c1', (RACE.bulbStage === 2 || (isPro && RACE.bulbStage === 4)) ? 'on-cyan' : '');
+    setB('st-c2', (RACE.bulbStage === 3 || (isPro && RACE.bulbStage === 4)) ? 'on-cyan' : '');
+    setB('st-c3', (RACE.bulbStage === 4) ? 'on-cyan' : '');
+    setB('st-go', RACE.bulbStage === 5 ? 'on-emerald' : '');
+    setB('st-foul', RACE.bulbStage === -1 ? 'on-purple' : '');
+  }
+
+  function formatTimeSlip(sl) {
+    if (!sl) return 'NO PASS RECORDED YET.\nPull into the water box, heat the tires, and drop the hammer.';
+    return [
+      `==========================================`,
+      `  DEAD HOOK OFFICIAL NHRA-SPEC TIME SLIP`,
+      `  VEHICLE : ${sl.carName}`,
+      `  RESULT  : ${sl.outcome} ${sl.isPb ? '[PERSONAL BEST]' : ''} ${sl.isRec ? '[CLASS RECORD]' : ''}`,
+      `==========================================`,
+      `  R/T       : ${sl.fouled ? 'FOUL ' : ''}${sl.rt.toFixed(3)}s`,
+      `  60'       : ${sl.t60.toFixed(3)}s`,
+      `  330'      : ${sl.t330.toFixed(3)}s`,
+      `  1/8 ET    : ${sl.t660.toFixed(3)}s   @ ${sl.mph660.toFixed(2)} MPH`,
+      `  1000'     : ${sl.t1000.toFixed(3)}s`,
+      `  1/4 ET    : ${sl.et.toFixed(3)}s   @ ${sl.mph.toFixed(2)} MPH`,
+      sl.opp ? `  OPPONENT  : ${sl.opp.et.toFixed(3)}s (RT ${sl.opp.rt.toFixed(3)}s) | ${sl.marginStr}` : `  MODE      : TEST & TUNE SOLO PASS`,
+      sl.payout ? `  PURSE     : +${fmt$(sl.payout)}` : '',
+      `==========================================`
+    ].filter(Boolean).join('\n');
+  }
+
+  /* --- TAB 2: PRACTICE TREE --- */
+  function renderPracticeTab() {
+    const el = document.getElementById('tab-practice');
+    const p = S.practice;
+    const car = getActiveCar();
+    const specs = car ? calcCarSpecs(car) : null;
+    const cleanHits = p.sessionHits.filter(h => !h.fouled);
+    const best = cleanHits.length ? Math.min(...cleanHits.map(h => h.rt)).toFixed(3) + 's' : '--';
+    const avg = cleanHits.length ? (cleanHits.reduce((a, b) => a + b.rt, 0) / cleanHits.length) : null;
+    const stdDev = (cleanHits.length > 1 && avg !== null)
+      ? Math.sqrt(cleanHits.reduce((a, b) => a + Math.pow(b.rt - avg, 2), 0) / cleanHits.length).toFixed(3) + 's'
+      : '--';
+    const foulRate = p.sessionHits.length ? Math.round((p.sessionHits.filter(h => h.fouled).length / p.sessionHits.length) * 100) + '%' : '0%';
+    const careerBest = p.bestByTree[p.treeType] !== undefined ? p.bestByTree[p.treeType].toFixed(3) + 's' : '--';
+
+    el.innerHTML = `
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-title">PRACTICE TREE CONFIG <span class="badge badge-emerald">TREE SKILL T${S.skills.sk_tree}</span></div>
+          <div style="margin-bottom:8px;">
+            <label>Tree Format</label>
+            <select id="pt-type" style="width:100%;margin-top:3px;">
+              <option value="sportsman_bot" ${p.treeType==='sportsman_bot'?'selected':''}>.500 Sportsman (Bottom Bulb)</option>
+              <option value="sportsman_top" ${p.treeType==='sportsman_top'?'selected':''}>.500 Sportsman (Top Bulb + Delay Box)</option>
+              <option value="pro400" ${p.treeType==='pro400'?'selected':''}>.400 Pro Tree</option>
+              <option value="pro500" ${p.treeType==='pro500'?'selected':''}>.500 Pro Tree</option>
+              <option value="insta" ${p.treeType==='insta'?'selected':''}>Insta-Green (Pure Reflex)</option>
+            </select>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label>Drill Mode</label>
+            <select id="pt-drill" style="width:100%;margin-top:3px;">
+              <option value="free" ${p.drillMode==='free'?'selected':''}>Free Hits</option>
+              <option value="challenge10" ${p.drillMode==='challenge10'?'selected':''}>10-Hit Consistency Challenge (${PT.challengeHits.length}/10)</option>
+              <option value="sudden" ${p.drillMode==='sudden'?'selected':''}>Sudden Death (Streak: ${p.streak})</option>
+              <option value="dialin" ${p.drillMode==='dialin'?'selected':''}>Dial-In Bracket Sim</option>
+            </select>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label>Input Mode</label>
+            <select id="pt-input" style="width:100%;margin-top:3px;">
+              <option value="hold" ${p.inputMode==='hold'?'selected':''}>Hold &amp; Release (Transbrake / Footbrake)</option>
+              <option value="tap" ${p.inputMode==='tap'?'selected':''}>Tap to Leave</option>
+            </select>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label>Vehicle Rollout: <strong class="text-cyan mono">${Number(p.rollout).toFixed(3)}s</strong></label>
+            <input type="range" id="pt-rollout" min="0" max="0.400" step="0.005" value="${p.rollout}">
+            ${specs ? `<button class="btn btn-sm btn-teal" id="pt-sync-rollout" style="margin-top:4px;">Sync to ${specs.base.name} (${specs.rollout.toFixed(3)}s)</button>` : ''}
+          </div>
+          ${p.treeType === 'sportsman_top' ? `
+            <div style="margin-bottom:8px;padding:8px;background:var(--bg-0);border:1px solid var(--border);border-radius:4px;">
+              <label>Delay Box Setting: <strong class="text-emerald mono">${Number(p.delayBox).toFixed(3)}s</strong></label>
+              <input type="range" id="pt-delay" min="0" max="2.000" step="0.005" value="${p.delayBox}">
+              <div class="pill-row" style="margin-top:4px;">
+                <button class="btn btn-sm" id="pt-bump-down">- .005s BUMP DOWN</button>
+                <button class="btn btn-sm" id="pt-bump-up">+ .005s BUMP UP</button>
+              </div>
+            </div>` : ''}
+          <div class="stat-kv"><span>Tree XP Progress</span><span>${S.skillXp.sk_tree || 0} / ${60 + S.skills.sk_tree * 45} XP</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="text-align:center;">
+            <div class="card-title">LED PRACTICE TREE <span class="badge badge-cyan">ZERO COST</span></div>
+            <div class="tree-housing">
+              <div class="tree-row"><div class="bulb sm" id="pt-pre"></div><div class="bulb sm" id="pt-stg"></div></div>
+              <div class="tree-row"><div class="bulb" id="pt-c1"></div></div>
+              <div class="tree-row"><div class="bulb" id="pt-c2"></div></div>
+              <div class="tree-row"><div class="bulb" id="pt-c3"></div></div>
+              <div class="tree-row"><div class="bulb" id="pt-go"></div></div>
+              <div class="tree-row"><div class="bulb" id="pt-foul"></div></div>
+            </div>
+            <div class="mono bold" style="font-size:24px;margin:12px 0 4px;" id="pt-rt-big">
+              ${PT.lastRt !== null ? (PT.lastRt < 0 ? '<span class="text-purple">' + PT.lastRt.toFixed(3) + 's FOUL</span>' : '<span class="text-emerald">' + PT.lastRt.toFixed(3) + 's</span>') : '<span class="text-silver">.000s</span>'}
+            </div>
+            <div class="mono text-muted" style="font-size:12px;margin-bottom:12px;">${PT.lastResult}</div>
+            <button class="btn btn-cyan btn-lg btn-block" id="pt-trigger">
+              ${p.inputMode === 'hold' ? 'HOLD TO STAGE — RELEASE TO LAUNCH [SPACE]' : 'TAP TO STAGE / TAP TO LAUNCH [SPACE]'}
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">SESSION TELEMETRY <button class="btn btn-sm" id="pt-clear">CLEAR</button></div>
+            <div class="stat-kv"><span>Session Best</span><span class="text-emerald">${best}</span></div>
+            <div class="stat-kv"><span>Session Average</span><span class="text-cyan">${avg !== null ? avg.toFixed(3) + 's' : '--'}</span></div>
+            <div class="stat-kv"><span>Std Dev (Spread)</span><span>${stdDev}</span></div>
+            <div class="stat-kv"><span>Foul Rate</span><span class="text-purple">${foulRate}</span></div>
+            <div class="stat-kv"><span>Career Best (${p.treeType})</span><span class="text-emerald">${careerBest}</span></div>
+            <div class="stat-kv"><span>Total Career Hits</span><span>${p.totalHits}</span></div>
+            <div style="margin-top:10px;font-family:var(--mono);font-size:11px;" class="scroll-box">
+              <div class="text-muted" style="margin-bottom:4px;">LAST 20 HITS:</div>
+              ${p.sessionHits.map((h, i) => `
+                <div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid var(--bg-2);">
+                  <span class="text-muted">#${p.sessionHits.length - i} (${h.tree})</span>
+                  <span class="${h.fouled ? 'text-purple' : (h.rt <= 0.015 ? 'text-emerald' : 'text-white')}">${h.fouled ? 'FOUL ' : ''}${h.rt.toFixed(3)}s</span>
+                </div>`).join('') || '<span class="text-muted">No hits yet.</span>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('pt-type').onchange = e => { S.practice.treeType = e.target.value; saveState(); renderPracticeTab(); };
+    document.getElementById('pt-drill').onchange = e => { S.practice.drillMode = e.target.value; PT.challengeHits = []; saveState(); renderPracticeTab(); };
+    document.getElementById('pt-input').onchange = e => { S.practice.inputMode = e.target.value; saveState(); renderPracticeTab(); };
+    document.getElementById('pt-rollout').oninput = e => { S.practice.rollout = parseFloat(e.target.value); saveState(); renderPracticeTab(); };
+    const syncBtn = document.getElementById('pt-sync-rollout');
+    if (syncBtn && specs) syncBtn.onclick = () => { S.practice.rollout = specs.rollout; saveState(); renderPracticeTab(); };
+    const delEl = document.getElementById('pt-delay');
+    if (delEl) {
+      delEl.oninput = e => { S.practice.delayBox = parseFloat(e.target.value); saveState(); renderPracticeTab(); };
+      document.getElementById('pt-bump-down').onclick = () => { S.practice.delayBox = Math.max(0, +(S.practice.delayBox - 0.005).toFixed(3)); saveState(); renderPracticeTab(); };
+      document.getElementById('pt-bump-up').onclick = () => { S.practice.delayBox = Math.min(2, +(S.practice.delayBox + 0.005).toFixed(3)); saveState(); renderPracticeTab(); };
+    }
+    document.getElementById('pt-clear').onclick = () => { S.practice.sessionHits = []; PT.lastRt = null; saveState(); renderPracticeTab(); };
+
+    const trig = document.getElementById('pt-trigger');
+    trig.onmousedown = trig.ontouchstart = e => { e.preventDefault(); ptPressInput(); };
+    trig.onmouseup = trig.ontouchend = () => { ptReleaseInput(); };
+    updatePtTreeDOM();
+  }
+
+  function updatePtTreeDOM() {
+    const setB = (id, cls) => { const x = document.getElementById(id); if (x) x.className = 'bulb ' + (id.includes('pre')||id.includes('stg')?'sm ':'') + cls; };
+    const isPro = S.practice.treeType === 'pro400' || S.practice.treeType === 'pro500';
+    setB('pt-pre', PT.bulbStage >= 1 ? 'on-silver' : '');
+    setB('pt-stg', PT.bulbStage >= 1 ? 'on-silver' : '');
+    setB('pt-c1', (PT.bulbStage === 2 || (isPro && PT.bulbStage === 4)) ? 'on-cyan' : '');
+    setB('pt-c2', (PT.bulbStage === 3 || (isPro && PT.bulbStage === 4)) ? 'on-cyan' : '');
+    setB('pt-c3', (PT.bulbStage === 4) ? 'on-cyan' : '');
+    setB('pt-go', PT.bulbStage === 5 ? 'on-emerald' : '');
+    setB('pt-foul', PT.bulbStage === -1 ? 'on-purple' : '');
+  }
+
+  /* --- TAB 3: GARAGE & BUILD --- */
+  function renderGarageTab() {
+    const el = document.getElementById('tab-garage');
+    const car = getActiveCar();
+    const specs = car ? calcCarSpecs(car) : null;
+
+    let list = S.garage.map(c => ({ c, sp: calcCarSpecs(c) }));
+    if (S.ui.garageFilterCls !== 'ALL') list = list.filter(x => x.sp.base.cls === S.ui.garageFilterCls);
+    if (S.ui.garageFilterDt !== 'ALL') list = list.filter(x => x.sp.base.dt === S.ui.garageFilterDt);
+    const sortKey = S.ui.garageSort;
+    list.sort((a, b) => {
+      if (sortKey === 'et') return (a.c.bestEt || 999) - (b.c.bestEt || 999);
+      if (sortKey === 'hp') return b.sp.hp - a.sp.hp;
+      if (sortKey === 'value') return b.sp.appraisedValue - a.sp.appraisedValue;
+      if (sortKey === 'cls') return a.sp.base.cls.localeCompare(b.sp.base.cls);
+      if (sortKey === 'cond') return a.c.condition.localeCompare(b.c.condition);
+      if (sortKey === 'dt') return a.sp.base.dt.localeCompare(b.sp.base.dt);
+      return a.sp.base.name.localeCompare(b.sp.base.name);
+    });
+
+    const repairCost = car ? Math.round((100 - car.engineHealth) * 45 + (car.condition !== 'Mint' ? specs.base.value * specs.cond.repairPct : 0)) : 0;
+    const discRepair = Math.round(repairCost * Math.max(0.4, 1 - S.skills.sk_wrench * 0.015 - S.crew.fab * 0.04));
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          MY GARAGE (${S.garage.length}/${S.bays} BAYS)
+          <div class="pill-row">
+            <select id="g-sort">
+              <option value="et" ${sortKey==='et'?'selected':''}>Sort: Best 1/4 ET</option>
+              <option value="hp" ${sortKey==='hp'?'selected':''}>Sort: Horsepower</option>
+              <option value="value" ${sortKey==='value'?'selected':''}>Sort: Market Value</option>
+              <option value="cls" ${sortKey==='cls'?'selected':''}>Sort: Origin Class</option>
+              <option value="cond" ${sortKey==='cond'?'selected':''}>Sort: Condition</option>
+              <option value="dt" ${sortKey==='dt'?'selected':''}>Sort: Drivetrain</option>
+              <option value="name" ${sortKey==='name'?'selected':''}>Sort: Name</option>
+            </select>
+            <select id="g-fcls">
+              <option value="ALL">Class: All</option>
+              <option value="JDM" ${S.ui.garageFilterCls==='JDM'?'selected':''}>JDM Classics</option>
+              <option value="Porsche" ${S.ui.garageFilterCls==='Porsche'?'selected':''}>Porsche</option>
+              <option value="Audi" ${S.ui.garageFilterCls==='Audi'?'selected':''}>Audi</option>
+              <option value="Muscle" ${S.ui.garageFilterCls==='Muscle'?'selected':''}>American Muscle</option>
+            </select>
+            <select id="g-fdt">
+              <option value="ALL">Drive: All</option>
+              <option value="RWD" ${S.ui.garageFilterDt==='RWD'?'selected':''}>RWD</option>
+              <option value="AWD" ${S.ui.garageFilterDt==='AWD'?'selected':''}>AWD</option>
+              <option value="FWD" ${S.ui.garageFilterDt==='FWD'?'selected':''}>FWD</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vehicle</th><th>Class</th><th>DT</th><th>Cond</th><th>HP</th><th>Weight</th><th>Best ET</th><th>Appraised</th><th>Action</th></tr></thead>
+            <tbody>
+              ${list.map(({ c, sp }) => `
+                <tr class="${c.uid === S.activeCarUid ? 'selected-row' : ''}">
+                  <td class="text-white bold">${sp.base.name} ${c.bodyKit !== 'stock' ? '<span class="badge badge-cyan">' + sp.kit.id.toUpperCase() + '</span>' : ''}</td>
+                  <td>${sp.base.cls}</td>
+                  <td>${sp.base.dt}</td>
+                  <td><span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition} (${Math.round(c.engineHealth)}%)</span></td>
+                  <td class="text-cyan">${sp.hp.toLocaleString()}</td>
+                  <td>${sp.weight} lb</td>
+                  <td class="text-emerald">${c.bestEt ? c.bestEt.toFixed(3) + 's' : '--'}</td>
+                  <td>${fmt$(sp.appraisedValue)}</td>
+                  <td><button class="btn btn-sm ${c.uid===S.activeCarUid?'btn-cyan':''}" data-sel-car="${c.uid}">${c.uid===S.activeCarUid?'ACTIVE':'SELECT'}</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      ${car ? `
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-title">ACTIVE CHASSIS TELEMETRY</div>
+          <div class="stat-kv"><span>Chassis</span><span class="text-cyan">${specs.base.name}</span></div>
+          <div class="stat-kv"><span>Engine</span><span>${specs.swap.id==='stock'?specs.base.engine:specs.swap.name}</span></div>
+          <div class="stat-kv"><span>Wheel Horsepower</span><span class="text-emerald">${specs.hp.toLocaleString()} WHP ${specs.nosHp ? '(+' + specs.nosHp + ' NOS)' : ''}</span></div>
+          <div class="stat-kv"><span>Peak Torque</span><span>${specs.peakTq.toLocaleString()} lb-ft</span></div>
+          <div class="stat-kv"><span>Curb Weight</span><span>${specs.weight.toLocaleString()} lbs</span></div>
+          <div class="stat-kv"><span>Aero Drag (Cd)</span><span>${specs.cd} ${specs.hasChute ? '[CHUTE]' : ''}</span></div>
+          <div class="stat-kv"><span>Redline</span><span>${specs.redline} RPM</span></div>
+          <div class="stat-kv"><span>Condition / Health</span><span class="${car.condition==='Mint'?'text-emerald':'text-purple'}">${car.condition} / ${Math.round(car.engineHealth)}%</span></div>
+          <div class="stat-kv"><span>Appraised Value</span><span class="text-emerald">${fmt$(specs.appraisedValue)}</span></div>
+          <div class="pill-row" style="margin-top:10px;">
+            ${discRepair > 0 ? `<button class="btn btn-emerald btn-block" id="btn-restore">RESTORE TO MINT (${fmt$(S.god.freeParts ? 0 : discRepair)})</button>` : ''}
+            <button class="btn btn-teal btn-block" id="btn-dyno">RUN CHASSIS DYNO PULL (FREE)</button>
+          </div>
+          ${car.dynoHp ? `<div class="manual-callout" style="margin-top:8px;">VERIFIED DYNO: <strong>${car.dynoHp.toLocaleString()} WHP</strong> @ ${Math.round(specs.redline * 0.92)} RPM | Peak TQ @ ${Math.round(specs.redline * 0.74)} RPM</div>` : ''}
+        </div>
+
+        <div class="card">
+          <div class="sub-tabs" id="g-subtabs">
+            <button class="sub-btn ${S.ui.garageSub==='upgrades'?'active':''}" data-gsub="upgrades">14x25 UPGRADES</button>
+            <button class="sub-btn ${S.ui.garageSub==='swaps'?'active':''}" data-gsub="swaps">SWAPS &amp; DRIVETRAIN</button>
+            <button class="sub-btn ${S.ui.garageSub==='kits'?'active':''}" data-gsub="kits">BODY KITS</button>
+            <button class="sub-btn ${S.ui.garageSub==='tune'?'active':''}" data-gsub="tune">TUNING SLIDERS</button>
+          </div>
+          <div id="g-subcontent"></div>
+        </div>
+      </div>` : ''}
+    `;
+
+    document.getElementById('g-sort').onchange = e => { S.ui.garageSort = e.target.value; renderGarageTab(); };
+    document.getElementById('g-fcls').onchange = e => { S.ui.garageFilterCls = e.target.value; renderGarageTab(); };
+    document.getElementById('g-fdt').onchange = e => { S.ui.garageFilterDt = e.target.value; renderGarageTab(); };
+    el.querySelectorAll('[data-sel-car]').forEach(b => b.onclick = () => {
+      S.activeCarUid = b.dataset.selCar;
+      resetRaceState();
+      saveState(); updateHud(); renderGarageTab();
+    });
+    if (car) {
+      const restBtn = document.getElementById('btn-restore');
+      if (restBtn) restBtn.onclick = () => {
+        const cost = S.god.freeParts ? 0 : discRepair;
+        if (!spendCash(cost)) return;
+        car.condition = 'Mint';
+        car.engineHealth = 100;
+        car.invested += cost;
+        updateRegistry(car);
+        toast('Restored ' + specs.base.name + ' to Mint condition!', 'emerald');
+        saveState(); updateHud(); renderGarageTab();
+      };
+      document.getElementById('btn-dyno').onclick = () => {
+        car.dynoHp = specs.hp;
+        toast('DYNO SHEET PRINTED: ' + specs.hp.toLocaleString() + ' WHP!', 'emerald');
+        saveState(); renderGarageTab();
+      };
+      el.querySelectorAll('[data-gsub]').forEach(b => b.onclick = () => {
+        S.ui.garageSub = b.dataset.gsub;
+        renderGarageTab();
+      });
+      renderGarageSub(car, specs);
+    }
+  }
+
+  function renderGarageSub(car, specs) {
+    const box = document.getElementById('g-subcontent');
+    const sub = S.ui.garageSub;
+
+    if (sub === 'upgrades') {
+      box.innerHTML = `<div class="scroll-box">${MECH_CATEGORIES.map(cat => {
+        const tier = car.upgrades[cat.id] || 0;
+        const cost = getCost(cat.baseCost, cat.growth, tier, true);
+        const maxed = tier >= 25;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
+            <div style="flex:1;">
+              <div class="mono text-white bold">${cat.name} <span class="badge badge-cyan">T${tier}/25</span></div>
+              <div class="mono text-emerald" style="font-size:11px;">Installed: ${getTierName(cat.id, tier)}</div>
+              <div class="text-muted" style="font-size:11px;">${cat.desc}</div>
+            </div>
+            <button class="btn btn-sm ${maxed ? '' : 'btn-cyan'}" data-upg="${cat.id}" ${maxed ? 'disabled' : ''}>
+              ${maxed ? 'MAXED' : 'UPGRADE ' + fmt$(cost)}
+            </button>
+          </div>`;
+      }).join('')}</div>`;
+      box.querySelectorAll('[data-upg]').forEach(b => b.onclick = () => {
+        const cat = MECH_CATEGORIES.find(x => x.id === b.dataset.upg);
+        const tier = car.upgrades[cat.id] || 0;
+        if (tier >= 25) return;
+        const cost = getCost(cat.baseCost, cat.growth, tier, true);
+        if (!spendCash(cost)) return;
+        car.upgrades[cat.id] = tier + 1;
+        car.invested += cost;
+        toast(cat.name + ' -> Tier ' + (tier + 1) + ': ' + getTierName(cat.id, tier + 1), 'emerald');
+        saveState(); updateHud(); renderGarageTab();
+      });
+    } else if (sub === 'swaps') {
+      const renderSelectList = (title, items, field, curId) => `
+        <div class="card-title" style="margin-top:10px;">${title}</div>
+        <div class="table-wrap"><table><tbody>
+          ${items.map(it => {
+            const cost = S.god.freeParts ? 0 : Math.round(it.cost * Math.max(0.5, 1 - S.crew.fab * 0.04));
+            const owned = curId === it.id;
+            return `<tr>
+              <td class="text-white bold">${it.name}</td>
+              <td class="text-muted">${it.baseHp ? it.baseHp + ' Base HP' : (it.gears ? it.gears + 'G / ' + (it.transbrake ? 'T-Brake' : 'Clutch') : (it.maxTq ? 'Max ' + it.maxTq + ' Tq' : (it.hpBonus ? '+' + Math.round((it.hpBonus - 1) * 100) + '% HP' : '')))}</td>
+              <td><button class="btn btn-sm ${owned ? 'btn-emerald' : 'btn-cyan'}" data-part="${field}:${it.id}:${cost}" ${owned ? 'disabled' : ''}>${owned ? 'INSTALLED' : fmt$(cost)}</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody></table></div>`;
+
+      box.innerHTML = `<div class="scroll-box">
+        ${renderSelectList('ENGINE SWAPS', ENGINE_SWAPS, 'swap', car.swap)}
+        ${renderSelectList('TRANSMISSIONS', TRANSMISSIONS, 'trans', car.trans)}
+        ${renderSelectList('ECUs & ELECTRONICS', ECUS, 'ecu', car.ecu)}
+        ${renderSelectList('CLUTCHES & CONVERTERS', CLUTCHES, 'clutch', car.clutch)}
+        ${renderSelectList('EXHAUST SYSTEMS', EXHAUSTS, 'exhaust', car.exhaust)}
+      </div>`;
+      box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
+        const [field, id, costStr] = b.dataset.part.split(':');
+        const cost = parseInt(costStr, 10);
+        if (!spendCash(cost)) return;
+        car[field] = id;
+        car.invested += cost;
+        toast('Installed ' + id.toUpperCase() + '!', 'emerald');
+        saveState(); updateHud(); renderGarageTab();
+      });
+    } else if (sub === 'kits') {
+      box.innerHTML = `<div class="scroll-box">${BODY_KITS.map(k => {
+        const owned = car.bodyKit === k.id;
+        const syn = k.synergy.includes(car.carId);
+        const cost = S.god.freeParts ? 0 : k.cost;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div class="mono text-white bold">${k.name} ${syn ? '<span class="badge badge-emerald">BRAND SYNERGY +42%</span>' : ''}</div>
+              <div class="mono text-cyan" style="font-size:11px;">Weight: ${k.weightDelta >= 0 ? '+' : ''}${k.weightDelta} lb | Cd: ${k.cdDelta >= 0 ? '+' : ''}${k.cdDelta} | Prestige: ${k.prestige}x ${k.chute ? '| PARACHUTES' : ''}</div>
+              <div class="text-muted" style="font-size:11px;">${k.desc}</div>
+            </div>
+            <button class="btn btn-sm ${owned ? 'btn-emerald' : 'btn-cyan'}" data-kit="${k.id}:${cost}" ${owned ? 'disabled' : ''}>${owned ? 'FITTED' : fmt$(cost)}</button>
+          </div>`;
+      }).join('')}</div>`;
+      box.querySelectorAll('[data-kit]').forEach(b => b.onclick = () => {
+        const [id, costStr] = b.dataset.kit.split(':');
+        const cost = parseInt(costStr, 10);
+        if (!spendCash(cost)) return;
+        car.bodyKit = id;
+        car.invested += cost;
+        updateRegistry(car);
+        checkAchievements();
+        toast('Fitted Body Kit!', 'emerald');
+        saveState(); updateHud(); renderGarageTab();
+      });
+    } else if (sub === 'tune') {
+      const t = car.tune;
+      box.innerHTML = `
+        <div class="grid-2">
+          <div>
+            <div style="margin-bottom:8px;">
+              <label>Final Drive Ratio: <strong class="text-cyan mono">${t.finalDrive.toFixed(2)}</strong></label>
+              <input type="range" id="tn-fd" min="2.40" max="5.20" step="0.05" value="${t.finalDrive}">
+            </div>
+            <div style="margin-bottom:8px;">
+              <label>2-Step Launch RPM: <strong class="text-cyan mono">${t.launchRpm} RPM</strong></label>
+              <input type="range" id="tn-lrpm" min="2500" max="${Math.round(specs.redline * 0.85)}" step="100" value="${t.launchRpm}">
+            </div>
+            <div style="margin-bottom:8px;">
+              <label>Target Boost PSI: <strong class="text-cyan mono">${t.boostPsi} PSI</strong> (Safe Max: ${specs.maxSafePsi})</label>
+              <input type="range" id="tn-psi" min="6" max="${specs.maxSafePsi + 10}" step="1" value="${t.boostPsi}">
+            </div>
+            <div style="margin-bottom:8px;">
+              <label>Tire Pressure: <strong class="text-cyan mono">${t.tirePsi} PSI</strong> (Lower = More Wrinkle/Grip)</label>
+              <input type="range" id="tn-tpsi" min="8" max="36" step="1" value="${t.tirePsi}">
+            </div>
+            <div style="margin-bottom:8px;">
+              <label>Nitrous Activation Gear: <strong class="text-cyan mono">Gear ${t.nosStartGear}</strong></label>
+              <input type="range" id="tn-nosg" min="1" max="${specs.trans.gears}" step="1" value="${t.nosStartGear}">
+            </div>
+          </div>
+          <div>
+            ${Array.from({ length: specs.trans.gears }, (_, i) => `
+              <div style="margin-bottom:6px;">
+                <label>Gear ${i + 1} Ratio: <strong class="text-emerald mono">${(t.gears[i] || 1).toFixed(2)}</strong></label>
+                <input type="range" data-gidx="${i}" min="0.65" max="4.20" step="0.05" value="${t.gears[i] || 1}">
+              </div>`).join('')}
+            <button class="btn btn-teal btn-sm" id="tn-auto" style="margin-top:6px;">AUTO-TUNE BASELINE (CHASSIS TUNER)</button>
+          </div>
+        </div>
+      `;
+      const bind = (id, fn) => { const x = document.getElementById(id); if (x) x.oninput = e => { fn(parseFloat(e.target.value)); saveState(); renderGarageTab(); }; };
+      bind('tn-fd', v => t.finalDrive = v);
+      bind('tn-lrpm', v => t.launchRpm = v);
+      bind('tn-psi', v => t.boostPsi = v);
+      bind('tn-tpsi', v => t.tirePsi = v);
+      bind('tn-nosg', v => t.nosStartGear = v);
+      box.querySelectorAll('[data-gidx]').forEach(inp => inp.oninput = e => {
+        t.gears[parseInt(inp.dataset.gidx, 10)] = parseFloat(e.target.value);
+        saveState(); renderGarageTab();
+      });
+      document.getElementById('tn-auto').onclick = () => {
+        t.finalDrive = specs.trans.gears <= 3 ? 3.55 : 3.90;
+        t.boostPsi = specs.maxSafePsi;
+        t.tirePsi = car.upgrades.tires >= 10 ? 11 : 18;
+        t.launchRpm = Math.round(specs.redline * 0.62);
+        toast('Baseline drag tune applied!', 'emerald');
+        saveState(); renderGarageTab();
+      };
+    }
+  }
+
+  /* --- TAB 4: SKILLS & SHOP --- */
+  function renderSkillsTab() {
+    const el = document.getElementById('tab-skills');
+    const bayCost = S.god.freeParts ? 0 : Math.round(15000 * Math.pow(1.28, S.bays - 2));
+
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">DRIVER, TUNER &amp; HUSTLER SKILL TREES (6 x 25 TIERS)</div>
+          ${SKILL_CATEGORIES.map(sk => {
+            const lvl = S.skills[sk.id] || 0;
+            const cost = getCost(sk.baseCost, sk.growth, lvl, false);
+            const maxed = lvl >= 25;
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+                <div>
+                  <div class="mono text-white bold">${sk.name} <span class="badge badge-emerald">T${lvl}/25</span></div>
+                  <div class="text-muted" style="font-size:11px;">${sk.desc}</div>
+                </div>
+                <button class="btn btn-sm ${maxed ? '' : 'btn-cyan'}" data-sk="${sk.id}" ${maxed ? 'disabled' : ''}>
+                  ${maxed ? 'MAX' : 'TRAIN ' + fmt$(cost)}
+                </button>
+              </div>`;
+          }).join('')}
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">SHOP COMPOUND EXPANSION (${S.bays}/30 BAYS)</div>
+            <p class="text-silver" style="margin:0 0 10px;">Expand from a 2-Bay Home Garage up to a 30-Bay Pro-Mod Compound to hoard auction steals and build a 30-chassis collection.</p>
+            <div class="bar-wrap" style="margin-bottom:10px;">
+              <div class="bar-fill emerald" style="width:${(S.bays/30)*100}%"></div>
+              <div class="bar-label"><span>COMPOUND CAPACITY</span><span>${S.bays} / 30 BAYS</span></div>
+            </div>
+            <button class="btn btn-emerald btn-block" id="btn-buy-bay" ${S.bays>=30?'disabled':''}>
+              ${S.bays>=30 ? '30-BAY PRO-MOD COMPOUND MAXED' : 'ADD GARAGE BAY (+1) — ' + fmt$(bayCost)}
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">SPECIALIST CREW</div>
+            ${CREW_DB.map(cr => {
+              const lvl = S.crew[cr.id] || 0;
+              const cost = S.god.freeParts ? 0 : Math.round(cr.baseCost * Math.pow(1.65, lvl));
+              const maxed = lvl >= cr.maxLvl;
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
+                  <div>
+                    <div class="mono text-white bold">${cr.name} <span class="badge badge-cyan">LVL ${lvl}/${cr.maxLvl}</span></div>
+                    <div class="text-muted" style="font-size:11px;">${cr.role}</div>
+                  </div>
+                  <button class="btn btn-sm ${maxed ? '' : 'btn-teal'}" data-crew="${cr.id}" ${maxed ? 'disabled' : ''}>
+                    ${maxed ? 'MAX' : fmt$(cost)}
+                  </button>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-title">DYNASTY PRESTIGE <span class="badge badge-purple">TIER ${S.prestige + 1}</span></div>
+            <p class="text-muted" style="font-size:12px;margin:0 0 8px;">Conquer all 50 Ladder Rivals to Prestige: resets Ladder &amp; Cash for a permanent <strong>+35% Cash &amp; Flip Multiplier</strong> while keeping your Registry, Records, and Achievements.</p>
+            <button class="btn btn-purple btn-block" id="btn-prestige" ${S.ladderRank <= 50 ? 'disabled' : ''}>
+              ${S.ladderRank <= 50 ? 'CONQUER ALL 50 RIVALS TO UNLOCK' : 'ASCEND TO DYNASTY TIER ' + (S.prestige + 2)}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
+      const sk = SKILL_CATEGORIES.find(x => x.id === b.dataset.sk);
+      const lvl = S.skills[sk.id] || 0;
+      const cost = getCost(sk.baseCost, sk.growth, lvl, false);
+      if (!spendCash(cost)) return;
+      S.skills[sk.id] = lvl + 1;
+      saveState(); updateHud(); renderSkillsTab();
+    });
+    document.getElementById('btn-buy-bay').onclick = () => {
+      if (S.bays >= 30 || !spendCash(bayCost)) return;
+      S.bays++;
+      toast('Expanded shop to ' + S.bays + ' bays!', 'emerald');
+      saveState(); updateHud(); renderSkillsTab();
+    };
+    el.querySelectorAll('[data-crew]').forEach(b => b.onclick = () => {
+      const cr = CREW_DB.find(x => x.id === b.dataset.crew);
+      const lvl = S.crew[cr.id] || 0;
+      const cost = S.god.freeParts ? 0 : Math.round(cr.baseCost * Math.pow(1.65, lvl));
+      if (!spendCash(cost)) return;
+      S.crew[cr.id] = lvl + 1;
+      toast(cr.name + ' upgraded to Level ' + (lvl + 1) + '!', 'emerald');
+      saveState(); updateHud(); renderSkillsTab();
+    });
+    document.getElementById('btn-prestige').onclick = () => {
+      if (S.ladderRank <= 50) return;
+      S.prestige++;
+      S.ladderRank = 1;
+      S.cash = 50000;
+      toast('ASCENDED TO DYNASTY TIER ' + (S.prestige + 1) + '! Permanent +35% income!', 'emerald');
+      saveState(); updateHud(); renderSkillsTab();
+    };
+  }
+
+  /* --- TAB 5: POLICE IMPOUND (BUYING ONLY) --- */
+  function renderImpoundTab() {
+    if (!S.impoundLots.length) refreshImpoundLots(false);
+    const el = document.getElementById('tab-impound');
+    const appraiseLvl = S.skills.sk_appraise;
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          POLICE IMPOUND AUCTION (BUYING ONLY — TIMED BARGAIN SNIPER)
+          <div class="pill-row">
+            <button class="btn btn-sm btn-teal" id="imp-week">ADVANCE WEEK (+1 WK)</button>
+            <button class="btn btn-sm btn-cyan" id="imp-refresh">REFRESH LOTS ($1,500)</button>
+          </div>
+        </div>
+        <p class="text-muted" style="margin:0 0 10px;font-size:12px;">
+          Live seized-vehicle lots with <strong>33% to 99% off</strong> clean market value. Watch for ultra-rare <em>Evidence Locker Liquidations</em>. Train <strong>Impound Appraiser Eye (Tier ${appraiseLvl})</strong> to reveal hidden parts and exact damage.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lot / Vehicle</th><th>Class/DT</th><th>Discount</th><th>Condition &amp; Intel</th><th>Current Bid</th><th>High Bidder</th><th>Timer</th><th>Action</th></tr></thead>
+            <tbody>
+              ${S.impoundLots.map(lot => {
+                const isRare = lot.discountPct >= 90;
+                const intel = appraiseLvl >= 3
+                  ? `${lot.condition}` + (lot.hiddenKit !== 'stock' ? ` + [${lot.hiddenKit.toUpperCase()} KIT]` : '') + (lot.hiddenTier ? ` + [T${lot.hiddenTier} PARTS]` : '')
+                  : (appraiseLvl >= 1 ? lot.condition : 'UNKNOWN (Need Appraiser T1)');
+                return `
+                  <tr class="${isRare ? 'selected-row' : ''}">
+                    <td>
+                      <div class="text-white bold">${lot.name}</div>
+                      <span class="badge ${isRare ? 'badge-purple pulse-purple' : 'badge-teal'}">${lot.tag}</span>
+                    </td>
+                    <td>${lot.cls} / ${lot.dt}</td>
+                    <td class="${isRare ? 'text-purple bold' : 'text-emerald bold'}">${lot.discountPct}% OFF<div class="text-muted" style="font-size:10px;">Clean: ${fmt$(lot.cleanValue)}</div></td>
+                    <td>${intel}</td>
+                    <td class="text-cyan bold">${fmt$(lot.currentBid)}</td>
+                    <td class="${lot.isPlayerHigh ? 'text-emerald bold' : 'text-muted'}">${lot.highBidder}</td>
+                    <td class="${lot.timeLeft <= 10 ? 'text-purple bold' : 'text-white'}">${lot.timeLeft}s</td>
+                    <td>
+                      <button class="btn btn-sm ${lot.isPlayerHigh ? 'btn-emerald' : 'btn-cyan'}" data-bid="${lot.id}" ${lot.isPlayerHigh ? 'disabled' : ''}>
+                        ${lot.isPlayerHigh ? 'LEADING' : 'SNIPE BID'}
+                      </button>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    document.getElementById('imp-refresh').onclick = () => refreshImpoundLots(true);
+    document.getElementById('imp-week').onclick = () => advanceWeek(false);
+    el.querySelectorAll('[data-bid]').forEach(b => b.onclick = () => bidImpoundLot(b.dataset.bid));
+  }
+
+  /* --- TAB 6: UNDERGROUND MARKET (SELLING / FLIPPING ONLY) --- */
+  function renderMarketTab() {
+    const el = document.getElementById('tab-market');
+    const trend = getTrend();
+    const m = S.marketListing;
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          UNDERGROUND MARKET — PLAYER CONSIGNMENT FLOOR (SELLING &amp; FLIPPING ONLY)
+          <span class="badge badge-emerald">TREND: ${trend.name}</span>
+        </div>
+        <p class="text-muted" style="margin:0 0 10px;font-size:12px;">
+          ${trend.desc} Restore cars to Mint, fit Brand-Synergy Body Kits (RWB on Porsche, Rocket Bunny on Stagea/S15, Spoon on EG6), and attach a <strong>Verified 1/4-Mile Time Slip</strong> to trigger massive whale bidding wars.
+        </p>
+
+        ${m ? `
+          <div class="card" style="background:var(--bg-0);border-color:var(--cyan);">
+            <div class="card-title">LIVE AUCTION FLOOR: ${m.carName} <span class="badge badge-purple">${m.timeLeft}s LEFT</span></div>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="hud-chip">CURRENT BID: <strong class="text-emerald">${fmt$(m.currentBid)}</strong></div>
+              <div class="hud-chip">HIGH BIDDER: <strong class="text-cyan">${m.highBidder}</strong></div>
+              <div class="hud-chip">BUYOUT: <strong>${fmt$(m.buyout)}</strong></div>
+            </div>
+            <div class="mono" style="font-size:12px;margin-bottom:10px;">
+              ${m.log.map(l => `<div style="padding:2px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('')}
+            </div>
+            <div class="pill-row">
+              <button class="btn btn-emerald" id="mkt-hammer">ACCEPT CURRENT BID NOW</button>
+              ${S.god.hype100x ? `<button class="btn btn-purple" id="mkt-godsell">⚡ INSTANT WHALE SELL</button>` : ''}
+            </div>
+          </div>
+        ` : `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Garage Car</th><th>Condition</th><th>Kit / Synergy</th><th>Verified Slip</th><th>Appraised Value</th><th>Start Bid (85%)</th><th>Action</th></tr></thead>
+              <tbody>
+                ${S.garage.map(c => {
+                  const sp = calcCarSpecs(c);
+                  const defStart = Math.round(sp.appraisedValue * 0.85);
+                  return `
+                    <tr>
+                      <td class="text-white bold">${sp.base.name}</td>
+                      <td>${c.condition}</td>
+                      <td>${sp.kit.id.toUpperCase()} ${sp.hasSynergy ? '<span class="badge badge-emerald">SYNERGY</span>' : ''}</td>
+                      <td class="text-cyan">${c.verifiedSlip ? c.verifiedSlip.et.toFixed(3) + 's @ ' + c.verifiedSlip.mph + ' MPH' : 'NONE'}</td>
+                      <td class="text-emerald bold">${fmt$(sp.appraisedValue)}</td>
+                      <td><input type="number" id="sb-${c.uid}" value="${defStart}" style="width:110px;"></td>
+                      <td><button class="btn btn-sm btn-cyan" data-list="${c.uid}" ${S.garage.length <= 1 ? 'disabled' : ''}>LIST FOR FLIP</button></td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    `;
+
+    if (m) {
+      document.getElementById('mkt-hammer').onclick = () => completeMarketSale(false);
+      const gs = document.getElementById('mkt-godsell');
+      if (gs) gs.onclick = () => completeMarketSale(true);
+    } else {
+      el.querySelectorAll('[data-list]').forEach(b => b.onclick = () => {
+        const uid = b.dataset.list;
+        const val = document.getElementById('sb-' + uid).value;
+        listCarOnMarket(uid, val, Math.round(Number(val) * 1.65));
+      });
+    }
+  }
+
+  /* --- TAB 7: LADDER, REGISTRY, RECORDS & ACHIEVEMENTS --- */
+  function renderLadderTab() {
+    const el = document.getElementById('tab-ladder');
+    const rec = S.records;
+
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">50-RIVAL UNDERGROUND LADDER <span class="badge badge-cyan">RANK ${Math.min(50, S.ladderRank)}/50</span></div>
+          <div class="scroll-box">
+            <table>
+              <thead><tr><th>#</th><th>League</th><th>Rival</th><th>Est ET</th><th>Purse</th><th>Status</th></tr></thead>
+              <tbody>
+                ${RIVALS.map(r => {
+                  const beaten = S.ladderRank > r.rank;
+                  const current = S.ladderRank === r.rank;
+                  return `
+                    <tr class="${current ? 'selected-row' : ''}">
+                      <td class="bold">${r.rank}</td>
+                      <td>${r.leagueName}</td>
+                      <td class="${r.isBoss ? 'text-purple bold' : 'text-white'}">${r.name}</td>
+                      <td class="text-cyan">${r.targetEt.toFixed(3)}s</td>
+                      <td class="text-emerald">${fmt$(r.purse)}</td>
+                      <td>${beaten ? '<span class="badge badge-emerald">DEFEATED</span>' : (current ? '<button class="btn btn-sm btn-cyan" data-go-ladder="1">RACE</button>' : '<span class="text-muted">LOCKED</span>')}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">CLASS RECORD BOOK</div>
+            <div class="stat-kv"><span>Fastest Overall</span><span class="text-emerald">${rec.overall.et < 999 ? rec.overall.et.toFixed(3) + 's @ ' + rec.overall.mph + ' (' + rec.overall.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest RWD</span><span>${rec.rwd.et < 999 ? rec.rwd.et.toFixed(3) + 's (' + rec.rwd.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest AWD</span><span>${rec.awd.et < 999 ? rec.awd.et.toFixed(3) + 's (' + rec.awd.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest FWD</span><span>${rec.fwd.et < 999 ? rec.fwd.et.toFixed(3) + 's (' + rec.fwd.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest Wagon</span><span>${rec.wagon.et < 999 ? rec.wagon.et.toFixed(3) + 's (' + rec.wagon.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest 4-Cyl</span><span>${rec.c4.et < 999 ? rec.c4.et.toFixed(3) + 's (' + rec.c4.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest Rotor</span><span>${rec.rotor.et < 999 ? rec.rotor.et.toFixed(3) + 's (' + rec.rotor.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest V8</span><span>${rec.v8.et < 999 ? rec.v8.et.toFixed(3) + 's (' + rec.v8.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Highest Trap Speed</span><span class="text-cyan">${rec.trap.mph > 0 ? rec.trap.mph + ' MPH (' + rec.trap.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Best 60-Foot</span><span class="text-cyan">${rec.sixty.t < 999 ? rec.sixty.t.toFixed(3) + 's (' + rec.sixty.car + ')' : '--'}</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">CAREER ACHIEVEMENTS (${S.achievements.length}/${ACHIEVEMENTS_DB.length})</div>
+            <div class="scroll-box" style="max-height:220px;">
+              ${ACHIEVEMENTS_DB.map(a => {
+                const got = S.achievements.includes(a.id);
+                return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bg-2);">
+                  <div><strong class="${got?'text-emerald':'text-muted'}">${a.name}</strong> — <span class="text-muted" style="font-size:11px;">${a.desc}</span></div>
+                  <span class="badge ${got?'badge-emerald':''}">${a.bonus}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">30-CHASSIS MASTER REGISTRY (${Object.keys(S.registry).length}/30 OWNED)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Chassis</th><th>Class</th><th>Owned</th><th>Restored</th><th>Kitted</th><th>9s</th><th>8s</th><th>7s</th><th>6s</th><th>5s</th></tr></thead>
+            <tbody>
+              ${CARS_DB.map(c => {
+                const r = S.registry[c.id] || {};
+                const mk = v => v ? '<span class="text-emerald bold">YES</span>' : '<span class="text-muted">·</span>';
+                return `<tr>
+                  <td class="text-white">${c.name}</td><td>${c.cls}</td>
+                  <td>${mk(r.owned)}</td><td>${mk(r.restored)}</td><td>${mk(r.kitted)}</td>
+                  <td>${mk(r.c9)}</td><td>${mk(r.c8)}</td><td>${mk(r.c7)}</td><td>${mk(r.c6)}</td><td>${mk(r.c5)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll('[data-go-ladder]').forEach(b => b.onclick = () => {
+      S.ui.raceMode = 'ladder';
+      switchTab('strip');
+    });
+  }
+
+  /* --- TAB 8: 10-CHAPTER MANUAL --- */
+  const MANUAL_CHAPTERS = [
+    {
+      title: '1. The 1320 Basics',
+      body: `<h3>Welcome to the 1320</h3>
+      <p>Drag racing is 1,320 feet of controlled violence. Two beams govern the starting line: <strong>Pre-Stage</strong> (7 inches before the line) and <strong>Stage</strong> (you're on the starting line and live).</p>
+      <h3>.400 Pro Tree vs .500 Sportsman Tree</h3>
+      <ul>
+        <li><strong>.400 Pro Tree:</strong> All three cyan countdown bulbs flash simultaneously. Green hits 0.400s later. Built for heads-up Outlaws and Pro-Mods.</li>
+        <li><strong>.500 Sportsman Tree:</strong> Each cyan bulb drops sequentially 0.500s apart, then Green 0.500s after the bottom bulb.</li>
+      </ul>
+      <div class="manual-callout">RULE #1: Reaction Time (R/T) NEVER changes your Elapsed Time (ET). Your ET clock doesn't start until your front tire breaks the stage beam. However, in a heads-up race, the first car to the stripe wins—so a .010 light can beat a faster car sleeping at .120.</div>`
+    },
+    {
+      title: '2. Practice Tree, Rollout & Delay Boxes',
+      body: `<h3>Zero-Cost Starting Line Mastery</h3>
+      <p>Every hit you take in the <strong>PRACTICE TREE</strong> tab feeds live XP directly into your <strong>Tree Reaction &amp; Staging</strong> skill tree. No fuel burned, no broken axles.</p>
+      <h3>Understanding Rollout</h3>
+      <p>Rollout (0.055s–0.400s) is the time between releasing the transbrake/clutch and your front tire physically clearing the stage beam. Tall front runners and soft suspension give longer rollout; sync your Practice Tree rollout to your active car to train muscle memory.</p>
+      <h3>Delay Boxes (Top Bulb Racing)</h3>
+      <p>On a .500 Sportsman Top-Bulb tree, you release off the <em>first</em> cyan bulb. The Delay Box holds the transbrake for your dialed time (e.g., 1.050s) before releasing the car. Use the <strong>+/- .005s Bump</strong> buttons to dial dead-on .000 lights.</p>`
+    },
+    {
+      title: '3. Physics & Traction',
+      body: `<h3>The 60-Foot Dictates Everything</h3>
+      <p>Every 0.10s you shave off your 60-foot time is worth 0.15s to 0.20s at the 1/4-mile stripe. Power means nothing if you blow the tires off at the hit.</p>
+      <ul>
+        <li><strong>Burnout Box:</strong> Heat your tires into the <strong>145°F–185°F</strong> emerald window. Too cold = skate city. Over 190°F = greasy and spinning.</li>
+        <li><strong>Tire Pressure:</strong> Drop PSI on big slicks and drag radials (10–14 PSI) to widen the contact patch.</li>
+        <li><strong>Drivetrain Physics:</strong> AWD launches hardest out of the hole; RWD relies on weight transfer and 4-link suspension; FWD unloads the front tires on launch, making low 60' times a tuning art form.</li>
+      </ul>`
+    },
+    {
+      title: '4. Engine, Boost & Fuel',
+      body: `<h3>Don't Window the Block</h3>
+      <p>Cranking Target Boost PSI or spraying a huge Nitrous fogger on a stock bottom end or pump gas will spike your <strong>Engine Stress</strong> meter. Above 18% stress, you risk grenading the motor mid-pass and dumping oil on the track.</p>
+      <p><strong>Golden Rule:</strong> Keep <em>Engine Block</em>, <em>Intercooling</em>, and <em>Fuel System</em> within 2–3 tiers of your <em>Forced Induction</em> and <em>Nitrous</em> tiers. Upgrading Fuel unlocks E85, C16, Methanol, and eventually 100% Nitromethane.</p>`
+    },
+    {
+      title: '5. Transmission & Gear Tuning',
+      body: `<h3>Dialing the Traps</h3>
+      <p>You want to cross the 1,320-foot finish line just below redline in your top gear. If you bounce off the rev limiter (pulsing Royal Purple shift light) at the 1000' mark, lower your <strong>Final Drive</strong> numerically (e.g., 4.10 -> 3.55).</p>
+      <p>Once you cross 1,500+ HP, ditch the 6-speed street box for a <strong>Built TH400 (3-Speed)</strong> or <strong>Race Powerglide (2-Speed w/ Transbrake)</strong>. Fewer shifts = less boost drop and zero broken synchronizers.</p>`
+    },
+    {
+      title: '6. Body Kits & Aero',
+      body: `<h3>Fighting the Air Wall Above 140 MPH</h3>
+      <p>Aerodynamic drag scales with the <em>square</em> of velocity. A boxy 0.44 Cd muscle car hits a brick wall above 160 MPH unless you cut drag with <strong>Top Secret</strong> or <strong>Pro-Mod Carbon</strong> bodywork.</p>
+      <p><strong>200+ MPH Parachute Rule:</strong> Any pass trapping 200+ MPH without a Parachute Pack (Pro-Mod Kit or Aero Tier 15+) sends you into the sand trap with a $4,500 recovery bill.</p>`
+    },
+    {
+      title: '7. The 20x25 Upgrade & Skill Matrix',
+      body: `<h3>Smart Build Order</h3>
+      <ol>
+        <li><strong>Tires &amp; Suspension first:</strong> Hook the power you already have.</li>
+        <li><strong>Block + Fuel + ECU:</strong> Build a safe foundation before turning up boost.</li>
+        <li><strong>Transmission &amp; Clutch:</strong> Watch the Drivetrain Stress gauge—torque snaps stock axles and organic clutches.</li>
+        <li><strong>Weight Reduction &amp; Aero:</strong> Free speed that doesn't stress the motor.</li>
+      </ol>
+      <p>Don't ignore the <strong>6 Skill Trees</strong>: <em>Impound Appraiser Eye</em> pays for itself on your first 99% off snipe, and <em>Wrenching &amp; Fabrication</em> slashes every build cost permanently.</p>`
+    },
+    {
+      title: '8. Auction Sniping & Underground Flipping',
+      body: `<h3>Buy Low at Impound, Flip High Underground</h3>
+      <p>The <strong>POLICE IMPOUND</strong> is strictly for buying. Every lot is 33% to 99% off clean market value. Watch for pulsing Royal Purple <em>Evidence Locker Liquidations</em>—sniping a 993 GT2 or R34 for pennies will fund your entire empire.</p>
+      <p>Restore the car to Mint, slap on a <strong>Brand-Synergy Body Kit</strong> (e.g., RWB on air-cooled Porsches, Rocket Bunny on Stagea/S15, Spoon on EG6), make one clean pass to attach a <strong>Verified Time Slip</strong>, and list it on the <strong>UNDERGROUND MARKET</strong> during a matching Weekly Market Boom.</p>`
+    },
+    {
+      title: '9. The 50-Rival Ladder, Shop Empire & Registry',
+      body: `<h3>200+ Hours of Progression</h3>
+      <ul>
+        <li><strong>5 Leagues / 50 Rivals:</strong> Climb from 13-second Street Legal to 4-second Pro-Mod Unlimited. Every 10th rank is a Pink-Slip League Boss who awards massive cash plus their car.</li>
+        <li><strong>30-Bay Compound &amp; Crew:</strong> Expand bays to store cars for market booms. Level your Impound Scout, Master Fabricator, Chassis Tuner, and Underground Broker.</li>
+        <li><strong>Master Registry &amp; Dynasty Prestige:</strong> Track all 30 chassis through the 9s, 8s, 7s, 6s, and 5s clubs, then Prestige for permanent +35% income scaling.</li>
+      </ul>`
+    },
+    {
+      title: '10. God Mode & Sandbox Reference',
+      body: `<h3>Unchained Sandbox Telemetry</h3>
+      <p>Want to test a 50,000 HP 100-lb Honda Civic breaking the sound barrier in 1.0 second? Open the <strong>⚡ GOD MODE</strong> tab.</p>
+      <ul>
+        <li><strong>Economy:</strong> Instant cash injections, Infinite Cash, Unlock All 30 Cars (Mint), Max 30 Bays &amp; Crew, Free Parts, Max Active Car to Tier 25.</li>
+        <li><strong>Market Chaos:</strong> Force-spawn 99% off Impound lots, Freeze Timers, Force any Market Trend, 100x Buyer Hype.</li>
+        <li><strong>Physics Breakers:</strong> 1x–100x Power Slider, Glue Track (1000% grip), Zero Aero, Zero Weight, Infinite Nitrous, Indestructible Motor, Auto-God Driver Bot, and the 1-Second Quarter-Mile Preset.</li>
+      </ul>`
+    }
+  ];
+
+  function renderManualTab() {
+    const el = document.getElementById('tab-manual');
+    const idx = S.ui.manualChap || 0;
+    const ch = MANUAL_CHAPTERS[idx];
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-title">DEAD HOOK DRIVER &amp; TUNER MANUAL (10 CHAPTERS)</div>
+        <div class="sub-tabs">
+          ${MANUAL_CHAPTERS.map((c, i) => `<button class="sub-btn ${i===idx?'active':''}" data-mch="${i}">${c.title}</button>`).join('')}
+        </div>
+        <div class="manual-body">${ch.body}</div>
+      </div>
+    `;
+    el.querySelectorAll('[data-mch]').forEach(b => b.onclick = () => {
+      S.ui.manualChap = parseInt(b.dataset.mch, 10);
+      renderManualTab();
+    });
+  }
+
+  /* --- TAB 9: SAVE & SYSTEM --- */
+  function renderSystemTab() {
+    const el = document.getElementById('tab-system');
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">AUTO-SAVE MANAGER</div>
+          <p class="text-muted" style="font-size:12px;">Your career auto-saves to localStorage after every pass, practice hit, purchase, tune, and auction transaction.</p>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button class="btn btn-emerald" id="sys-save">FORCE SAVE NOW</button>
+            <button class="btn btn-cyan" id="sys-export">EXPORT SAVE JSON</button>
+            <button class="btn btn-purple" id="sys-reset">HARD RESET CAREER</button>
+          </div>
+          <textarea id="sys-json" rows="7" style="width:100%;" placeholder="Exported JSON appears here, or paste a save JSON and click Import..."></textarea>
+          <button class="btn btn-teal btn-block" id="sys-import" style="margin-top:8px;">IMPORT SAVE FROM TEXT BOX</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">CAREER TELEMETRY SUMMARY</div>
+          <div class="stat-kv"><span>Total 1/4-Mile Passes</span><span>${S.stats.passes}</span></div>
+          <div class="stat-kv"><span>Race Record (W / L)</span><span>${S.stats.wins} / ${S.stats.losses}</span></div>
+          <div class="stat-kv"><span>Total Jump-Start Fouls</span><span class="text-purple">${S.stats.fouls}</span></div>
+          <div class="stat-kv"><span>Career Best R/T</span><span class="text-emerald">${S.stats.bestRt < 9 ? S.stats.bestRt.toFixed(3) + 's' : '--'}</span></div>
+          <div class="stat-kv"><span>Total Cars Flipped</span><span>${S.stats.flipCount}</span></div>
+          <div class="stat-kv"><span>Total Flip Revenue</span><span class="text-emerald">${fmt$(S.stats.flipRevenue)}</span></div>
+          <div class="stat-kv"><span>Practice Tree Hits</span><span>${S.practice.totalHits}</span></div>
+        </div>
+      </div>
+    `;
+    document.getElementById('sys-save').onclick = () => { saveState(); toast('Career saved to localStorage!', 'emerald'); };
+    document.getElementById('sys-export').onclick = () => {
+      document.getElementById('sys-json').value = JSON.stringify(S);
+      toast('Save JSON exported to text box.', 'emerald');
+    };
+    document.getElementById('sys-import').onclick = () => {
+      try {
+        const obj = JSON.parse(document.getElementById('sys-json').value);
+        if (!obj || !Array.isArray(obj.garage)) throw new Error('Invalid save');
+        S = { ...defaultState(), ...obj };
+        saveState(); updateHud();
+        toast('Save imported successfully!', 'emerald');
+        renderSystemTab();
+      } catch (e) {
+        toast('Invalid Save JSON!', 'purple');
+      }
+    };
+    document.getElementById('sys-reset').onclick = () => {
+      if (!confirm('HARD RESET: Wipe all cars, cash, records, and skills?')) return;
+      localStorage.removeItem(SAVE_KEY);
+      S = defaultState();
+      saveState(); updateHud();
+      toast('Career wiped. Back to the 2-Bay Garage!', 'purple');
+      switchTab('strip');
+    };
+  }
+
+  /* --- TAB 10: GOD MODE --- */
+  function renderGodTab() {
+    const el = document.getElementById('tab-god');
+    const g = S.god;
+    const tog = (id, label, active) => `<button class="btn btn-sm ${active ? 'btn-purple' : ''}" data-gtog="${id}">${label}: ${active ? 'ON' : 'OFF'}</button>`;
+
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card" style="border-color:var(--purple);">
+          <div class="card-title"><span class="text-purple">⚡ ECONOMY &amp; INVENTORY CHEATS</span></div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button class="btn btn-emerald btn-sm" id="gm-100k">+$100K</button>
+            <button class="btn btn-emerald btn-sm" id="gm-10m">+$10M</button>
+            <button class="btn btn-emerald btn-sm" id="gm-1b">+$1B</button>
+            ${tog('infiniteCash', 'Infinite Cash', g.infiniteCash)}
+            ${tog('freeParts', 'All Kits/Swaps/Parts Free', g.freeParts)}
+          </div>
+          <div class="pill-row">
+            <button class="btn btn-cyan btn-sm" id="gm-all30">UNLOCK ALL 30 CARS (MINT)</button>
+            <button class="btn btn-cyan btn-sm" id="gm-maxshop">MAX 30 BAYS &amp; MAX CREW</button>
+            <button class="btn btn-purple btn-sm" id="gm-max20">MAX ACTIVE CAR + ALL 20 CATS TO T25</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--purple);">
+          <div class="card-title"><span class="text-purple">⚡ AUCTION &amp; MARKET CHAOS</span></div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button class="btn btn-purple btn-sm" id="gm-spawn99">FORCE-SPAWN 99% OFF IMPOUND LOT</button>
+            ${tog('freezeAuctions', 'Freeze Auction Timers', g.freezeAuctions)}
+            ${tog('hype100x', '100x Buyer Hype', g.hype100x)}
+          </div>
+          <div class="pill-row">
+            <select id="gm-trend-sel">
+              ${MARKET_TRENDS.map(t => `<option value="${t.id}" ${S.trendId===t.id?'selected':''}>${t.name}</option>`).join('')}
+            </select>
+            <button class="btn btn-teal btn-sm" id="gm-set-trend">FORCE TREND</button>
+            <button class="btn btn-sm" id="gm-nextwk">ADVANCE WEEK</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--purple);">
+          <div class="card-title"><span class="text-purple">⚡ PHYSICS BREAKERS &amp; TRACK CHEATS</span></div>
+          <div style="margin-bottom:10px;">
+            <label>Power Multiplier: <strong class="text-purple mono">${g.powerMult}x</strong></label>
+            <input type="range" id="gm-pmult" min="1" max="100" step="1" value="${g.powerMult}">
+          </div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            ${tog('glueTrack', 'Glue Track (1000% Grip)', g.glueTrack)}
+            ${tog('zeroAero', 'Zero Aero (Cd 0.001)', g.zeroAero)}
+            ${tog('zeroWeight', 'Zero Weight (100 lb)', g.zeroWeight)}
+            ${tog('infiniteNos', 'Infinite Nitrous', g.infiniteNos)}
+            ${tog('indestructible', 'Engine Indestructible', g.indestructible)}
+            ${tog('godBot', 'Auto-God Driver (.000 RT)', g.godBot)}
+          </div>
+          <button class="btn btn-purple btn-block" id="gm-mach">⚡ "BREAK THE SOUND BARRIER" 1-SECOND 1/4-MILE PRESET</button>
+        </div>
+
+        <div class="card" style="border-color:var(--purple);">
+          <div class="card-title"><span class="text-purple">⚡ PROGRESSION &amp; TELEMETRY TOOLS</span></div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button class="btn btn-cyan btn-sm" id="gm-opttemp">INSTANT OPTIMAL TIRE TEMP</button>
+            <button class="btn btn-cyan btn-sm" id="gm-unlock50">UNLOCK ALL 50 LADDER RIVALS</button>
+          </div>
+          <div class="pill-row">
+            <input type="number" id="gm-forge-et" value="5.000" step="0.1" style="width:90px;">
+            <input type="number" id="gm-forge-mph" value="275" step="5" style="width:90px;">
+            <button class="btn btn-emerald btn-sm" id="gm-forge">FORGE VERIFIED TIME SLIP ON ACTIVE CAR</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll('[data-gtog]').forEach(b => b.onclick = () => {
+      const k = b.dataset.gtog;
+      S.god[k] = !S.god[k];
+      saveState(); updateHud(); renderGodTab();
+    });
+    document.getElementById('gm-100k').onclick = () => { S.cash += 1e5; saveState(); updateHud(); };
+    document.getElementById('gm-10m').onclick = () => { S.cash += 1e7; saveState(); updateHud(); };
+    document.getElementById('gm-1b').onclick = () => { S.cash += 1e9; saveState(); updateHud(); };
+    document.getElementById('gm-all30').onclick = () => {
+      S.bays = 30;
+      CARS_DB.forEach(c => {
+        if (!S.garage.some(x => x.carId === c.id)) {
+          const nc = makeCarInstance(c.id, { condition: 'Mint' });
+          S.garage.push(nc);
+          updateRegistry(nc);
+        }
+      });
+      checkAchievements(); saveState(); updateHud();
+      toast('Unlocked all 30 chassis in Mint condition!', 'emerald');
+    };
+    document.getElementById('gm-maxshop').onclick = () => {
+      S.bays = 30;
+      CREW_DB.forEach(cr => S.crew[cr.id] = cr.maxLvl);
+      saveState(); updateHud(); toast('30-Bay Compound & Max Crew unlocked!', 'emerald');
+    };
+    document.getElementById('gm-max20').onclick = () => {
+      const car = getActiveCar();
+      if (car) {
+        MECH_CATEGORIES.forEach(c => car.upgrades[c.id] = 25);
+        car.swap = 'promod_hemi'; car.trans = 'powerglide'; car.ecu = 'logger';
+        car.clutch = 'billet_conv'; car.exhaust = 'hood'; car.bodyKit = 'promod';
+        car.condition = 'Mint'; car.engineHealth = 100;
+        car.tune.boostPsi = 105;
+      }
+      SKILL_CATEGORIES.forEach(sk => S.skills[sk.id] = 25);
+      saveState(); updateHud(); toast('All 20 Categories maxed to Tier 25!', 'emerald');
+    };
+    document.getElementById('gm-spawn99').onclick = () => {
+      S.impoundLots.unshift(generateImpoundLot(true));
+      if (S.impoundLots.length > 7) S.impoundLots.pop();
+      saveState(); toast('Spawned a 99% OFF Ultra-Rare Impound Lot!', 'purple');
+    };
+    document.getElementById('gm-set-trend').onclick = () => {
+      S.trendId = document.getElementById('gm-trend-sel').value;
+      S.trendWeeksLeft = 5;
+      saveState(); updateHud(); toast('Forced Market Trend: ' + getTrend().name, 'emerald');
+    };
+    document.getElementById('gm-nextwk').onclick = () => advanceWeek(false);
+    document.getElementById('gm-pmult').oninput = e => { S.god.powerMult = parseInt(e.target.value, 10); saveState(); updateHud(); renderGodTab(); };
+    document.getElementById('gm-mach').onclick = () => {
+      S.god.powerMult = 100; S.god.glueTrack = true; S.god.zeroAero = true;
+      S.god.zeroWeight = true; S.god.infiniteNos = true; S.god.indestructible = true; S.god.godBot = true;
+      saveState(); updateHud(); renderGodTab();
+      toast('MACH-1 PRESET ENGAGED! Go run a 1-second 1/4 mile!', 'purple');
+    };
+    document.getElementById('gm-opttemp').onclick = () => { RACE.tireTemp = 165; toast('Tire Temp set to 165°F!', 'emerald'); };
+    document.getElementById('gm-unlock50').onclick = () => { S.ladderRank = 51; checkAchievements(); saveState(); toast('All 50 Ladder Rivals unlocked!', 'emerald'); };
+    document.getElementById('gm-forge').onclick = () => {
+      const car = getActiveCar();
+      if (!car) return;
+      const et = parseFloat(document.getElementById('gm-forge-et').value) || 5.0;
+      const mph = parseFloat(document.getElementById('gm-forge-mph').value) || 275;
+      car.bestEt = et; car.bestMph = mph;
+      car.verifiedSlip = { et, mph, t60: +(et * 0.16).toFixed(3), t330: +(et * 0.43).toFixed(3), t660: +(et * 0.65).toFixed(3), mph660: +(mph * 0.81).toFixed(1), t1000: +(et * 0.84).toFixed(3), rt: 0.000, dateWk: S.week };
+      updateRegistry(car, et, mph);
+      saveState(); updateHud(); toast('Forged ' + et.toFixed(3) + 's @ ' + mph + ' MPH slip on active car!', 'purple');
+    };
+  }
+
+  /* =========================================================================
+     8. NAVIGATION & KEYBOARD HOTKEYS
+     ========================================================================= */
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    if (tab === 'strip') renderStripTab();
+    if (tab === 'practice') renderPracticeTab();
+    if (tab === 'garage') renderGarageTab();
+    if (tab === 'skills') renderSkillsTab();
+    if (tab === 'impound') renderImpoundTab();
+    if (tab === 'market') renderMarketTab();
+    if (tab === 'ladder') renderLadderTab();
+    if (tab === 'manual') renderManualTab();
+    if (tab === 'system') renderSystemTab();
+    if (tab === 'god') renderGodTab();
+  }
+
+  document.getElementById('nav-buttons').addEventListener('click', e => {
+    const btn = e.target.closest('.nav-btn');
+    if (btn) switchTab(btn.dataset.tab);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (currentTab === 'strip') {
+      if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) pressTransbrake(); }
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') { e.preventDefault(); triggerShiftUp(); }
+      if (e.code === 'KeyN') toggleNitrous();
+      if (e.code === 'KeyP') deployChute();
+    } else if (currentTab === 'practice') {
+      if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) ptPressInput(); }
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    if (currentTab === 'strip' && e.code === 'Space') releaseTransbrake();
+    if (currentTab === 'practice' && e.code === 'Space') ptReleaseInput();
+  });
+
+  /* BOOT */
+  if (!S.impoundLots.length) refreshImpoundLots(false);
+  updateHud();
+  switchTab('strip');
+})();
+</script>
+</body>
+</html>
