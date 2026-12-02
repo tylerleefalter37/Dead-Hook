@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>DEAD HOOK</title>
 <style>
   /* =========================================================================
      DEAD HOOK — STRICT NO-RED / NO-BLUE-YELLOW MOBILE-FIRST TELEMETRY THEME
      Approved Palette Only:
-     #08090c, #12151c, #1f2430, #cbd5e1, #f8fafc,
+     #08090c, #12151c, #1f2430, #2a3140, #cbd5e1, #8b98ad, #f8fafc,
      #00e5ff (cyan), #0d9488 (teal), #10b981 (emerald), #a855f7 (royal purple)
      ========================================================================= */
   :root {
@@ -42,8 +42,9 @@
     font-family: var(--sans);
     font-size: 14px;
     line-height: 1.45;
-    min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 
   .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -80,7 +81,7 @@
     background: rgba(8, 9, 12, 0.97);
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(8px);
-    padding: 8px 10px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px 10px;
   }
   .hud-inner {
     max-width: 1280px;
@@ -583,7 +584,7 @@
   .manual-body li { margin-bottom: 5px; }
 
   .scroll-list {
-    max-height: 520px;
+    max-height: 540px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     display: flex;
@@ -595,7 +596,7 @@
   /* TOASTS */
   #toast-box {
     position: fixed;
-    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     left: 12px;
     right: 12px;
     z-index: 999;
@@ -676,45 +677,124 @@
   'use strict';
 
   /* =========================================================================
-     1. MASTER GAME DATA (30 CARS, SWAPS, PARTS, BODY KITS, 20x25 TIERS, 50 RIVALS)
+     1. MASTER GAME DATA — 100-CAR ROSTER (5 CLASSES x 20 CARS)
      ========================================================================= */
 
+  const CAR_CLASSES = ['JDM', 'Euro', 'Exotics', 'American Muscle', 'Classics'];
+
   const CARS_DB = [
-    // JDM Classics (10)
+    // JDM (20)
     { id: 'stagea_260rs', name: 'Nissan Stagea 260RS (WC34)', cls: 'JDM', body: 'Wagon', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 280, weight: 3790, cd: 0.36, value: 48000 },
     { id: 'skyline_r32', name: 'Nissan Skyline GT-R (R32)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 280, weight: 3153, cd: 0.40, value: 62000 },
+    { id: 'skyline_r33', name: 'Nissan Skyline GT-R (R33)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 305, weight: 3373, cd: 0.35, value: 78000 },
     { id: 'skyline_r34', name: 'Nissan Skyline GT-R (R34)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'RB26DETT 2.6L I6 TT', cyl: 'I6', hp: 320, weight: 3439, cd: 0.34, value: 185000 },
+    { id: 'gtr_r35', name: 'Nissan GT-R NISMO (R35)', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'VR38DETT 3.8L V6 TT', cyl: 'V6', hp: 600, weight: 3865, cd: 0.26, value: 195000 },
     { id: 'supra_mk4', name: 'Toyota Supra RZ (MK4)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: '2JZ-GTE 3.0L I6 TT', cyl: 'I6', hp: 320, weight: 3415, cd: 0.32, value: 135000 },
+    { id: 'chaser_jzx100', name: 'Toyota Chaser Tourer V (JZX100)', cls: 'JDM', body: 'Sedan', dt: 'RWD', engine: '1JZ-GTE 2.5L I6 T', cyl: 'I6', hp: 276, weight: 3260, cd: 0.33, value: 34000 },
     { id: 'rx7_fd3s', name: 'Mazda RX-7 FD3S', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: '13B-REW 1.3L Twin-Rotor', cyl: 'Rotor', hp: 276, weight: 2820, cd: 0.31, value: 58000 },
+    { id: 'rx7_fc3s', name: 'Mazda RX-7 Turbo II (FC3S)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: '13B-T 1.3L Twin-Rotor', cyl: 'Rotor', hp: 200, weight: 2980, cd: 0.31, value: 28000 },
     { id: 'civic_eg6', name: 'Honda Civic EG6 SiR', cls: 'JDM', body: 'Hatch', dt: 'FWD', engine: 'B16A 1.6L I4 VTEC', cyl: '4-Cyl', hp: 168, weight: 2315, cd: 0.33, value: 24000 },
+    { id: 'civic_ek9', name: 'Honda Civic Type R (EK9)', cls: 'JDM', body: 'Hatch', dt: 'FWD', engine: 'B16B 1.6L I4 VTEC', cyl: '4-Cyl', hp: 182, weight: 2359, cd: 0.32, value: 36000 },
+    { id: 'integra_dc2', name: 'Honda Integra Type R (DC2)', cls: 'JDM', body: 'Coupe', dt: 'FWD', engine: 'B18C 1.8L I4 VTEC', cyl: '4-Cyl', hp: 195, weight: 2535, cd: 0.32, value: 42000 },
+    { id: 's2000_ap2', name: 'Honda S2000 CR (AP2)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'F22C1 2.2L I4 VTEC', cyl: '4-Cyl', hp: 237, weight: 2765, cd: 0.34, value: 68000 },
     { id: 'nsx_r_na1', name: 'Honda NSX-R (NA1)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'C30A 3.0L V6 VTEC', cyl: 'V6', hp: 276, weight: 2712, cd: 0.30, value: 260000 },
     { id: 'evo_vi', name: 'Mitsubishi Lancer Evo VI', cls: 'JDM', body: 'Sedan', dt: 'AWD', engine: '4G63T 2.0L I4 Turbo', cyl: '4-Cyl', hp: 276, weight: 2998, cd: 0.34, value: 52000 },
+    { id: 'evo_ix', name: 'Mitsubishi Lancer Evo IX MR', cls: 'JDM', body: 'Sedan', dt: 'AWD', engine: '4G63T MIVEC 2.0L I4 T', cyl: '4-Cyl', hp: 286, weight: 3263, cd: 0.35, value: 56000 },
     { id: 'impreza_22b', name: 'Subaru Impreza 22B STi', cls: 'JDM', body: 'Coupe', dt: 'AWD', engine: 'EJ22G 2.2L Flat-4 Turbo', cyl: '4-Cyl', hp: 280, weight: 2800, cd: 0.35, value: 240000 },
     { id: 'silvia_s15', name: 'Nissan Silvia S15 Spec-R', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'SR20DET 2.0L I4 Turbo', cyl: '4-Cyl', hp: 247, weight: 2734, cd: 0.31, value: 44000 },
-    // Porsche (6)
-    { id: 'porsche_930', name: '1978 Porsche 930 Turbo', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: '3.3L Air-Cooled Flat-6 T', cyl: 'F6', hp: 296, weight: 2866, cd: 0.38, value: 195000 },
-    { id: 'porsche_964rs', name: '1991 Porsche 964 Carrera RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'M64/03 3.6L Flat-6 NA', cyl: 'F6', hp: 260, weight: 2690, cd: 0.32, value: 275000 },
-    { id: 'porsche_993gt2', name: '1996 Porsche 993 GT2', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'M64/60R 3.6L Flat-6 TT', cyl: 'F6', hp: 430, weight: 2855, cd: 0.34, value: 950000 },
-    { id: 'porsche_996t', name: '2004 Porsche 996 Turbo', cls: 'Porsche', body: 'Coupe', dt: 'AWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 415, weight: 3395, cd: 0.31, value: 82000 },
-    { id: 'porsche_997gt2rs', name: '2011 Porsche 997 GT2 RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 620, weight: 3020, cd: 0.34, value: 420000 },
-    { id: 'porsche_991gt3rs', name: '2019 Porsche 991.2 GT3 RS', cls: 'Porsche', body: 'Coupe', dt: 'RWD', engine: '4.0L Flat-6 NA', cyl: 'F6', hp: 520, weight: 3153, cd: 0.35, value: 265000 },
-    // Audi (6)
-    { id: 'audi_urquattro', name: '1984 Audi Sport Quattro (Ur-Quattro)', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: '2.1L 20V I5 Turbo', cyl: 'I5', hp: 302, weight: 2866, cd: 0.42, value: 380000 },
-    { id: 'audi_rs2', name: '1994 Audi RS2 Avant', cls: 'Audi', body: 'Wagon', dt: 'AWD', engine: 'ADU 2.2L I5 Turbo', cyl: 'I5', hp: 311, weight: 3516, cd: 0.34, value: 88000 },
-    { id: 'audi_rs4b5', name: '2001 Audi RS4 Avant (B5)', cls: 'Audi', body: 'Wagon', dt: 'AWD', engine: 'ASJ 2.7L V6 Bi-Turbo', cyl: 'V6', hp: 375, weight: 3571, cd: 0.33, value: 74000 },
-    { id: 'audi_ttrs', name: '2013 Audi TTRS (5-Cyl)', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: 'CEPA 2.5L I5 Turbo', cyl: 'I5', hp: 360, weight: 3306, cd: 0.32, value: 46000 },
-    { id: 'audi_rs3', name: '2018 Audi RS3 Sedan', cls: 'Audi', body: 'Sedan', dt: 'AWD', engine: 'DAZA 2.5L I5 Turbo', cyl: 'I5', hp: 400, weight: 3593, cd: 0.31, value: 54000 },
-    { id: 'audi_r8v10', name: '2020 Audi R8 V10 Performance', cls: 'Audi', body: 'Coupe', dt: 'AWD', engine: '5.2L V10 FSI', cyl: 'V10', hp: 602, weight: 3627, cd: 0.34, value: 185000 },
-    // American Muscle (8)
-    { id: 'chevelle_ss454', name: '1969 Chevrolet Chevelle SS 454', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS6 454ci Big Block V8', cyl: 'V8', hp: 450, weight: 3850, cd: 0.44, value: 115000 },
-    { id: 'hemi_cuda', name: '1970 Plymouth Hemi \'Cuda', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '426ci Hemi V8', cyl: 'V8', hp: 425, weight: 3780, cd: 0.43, value: 340000 },
-    { id: 'buick_gnx', name: '1987 Buick Grand National GNX', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '3.8L V6 Garrett Turbo', cyl: 'V6', hp: 300, weight: 3545, cd: 0.38, value: 195000 },
-    { id: 'foxbody_cobra', name: '1993 Ford Mustang SVT Cobra (Foxbody)', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '5.0L Windsor V8', cyl: 'V8', hp: 235, weight: 3255, cd: 0.36, value: 38000 },
-    { id: 'terminator_cobra', name: '2003 Ford Mustang SVT Cobra (Terminator)', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '4.6L DOHC SC V8', cyl: 'V8', hp: 390, weight: 3665, cd: 0.35, value: 49000 },
-    { id: 'challenger_demon', name: '2018 Dodge Challenger SRT Demon', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: '6.2L Supercharged Hemi V8', cyl: 'V8', hp: 840, weight: 4254, cd: 0.37, value: 135000 },
-    { id: 'camaro_z28', name: '1998 Chevrolet Camaro Z28 (F-Body)', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS1 5.7L V8', cyl: 'V8', hp: 305, weight: 3439, cd: 0.33, value: 22000 },
-    { id: 'corvette_z06', name: '2023 Chevrolet Corvette Z06', cls: 'Muscle', body: 'Coupe', dt: 'RWD', engine: 'LT6 5.5L Flat-Plane V8', cyl: 'V8', hp: 670, weight: 3434, cd: 0.32, value: 145000 }
+    { id: 'silvia_s13', name: 'Nissan 180SX Type X (RPS13)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: 'SR20DET 2.0L I4 Turbo', cyl: '4-Cyl', hp: 205, weight: 2690, cd: 0.30, value: 32000 },
+    { id: 'mr2_sw20', name: 'Toyota MR2 GT-S (SW20)', cls: 'JDM', body: 'Coupe', dt: 'RWD', engine: '3S-GTE 2.0L I4 Turbo', cyl: '4-Cyl', hp: 242, weight: 2800, cd: 0.31, value: 31000 },
+
+    // Euro (20)
+    { id: 'porsche_930', name: '1978 Porsche 930 Turbo', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: '3.3L Air-Cooled Flat-6 T', cyl: 'F6', hp: 296, weight: 2866, cd: 0.38, value: 195000 },
+    { id: 'porsche_964rs', name: '1991 Porsche 964 Carrera RS', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'M64/03 3.6L Flat-6 NA', cyl: 'F6', hp: 260, weight: 2690, cd: 0.32, value: 275000 },
+    { id: 'porsche_993gt2', name: '1996 Porsche 993 GT2', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'M64/60R 3.6L Flat-6 TT', cyl: 'F6', hp: 430, weight: 2855, cd: 0.34, value: 950000 },
+    { id: 'porsche_996t', name: '2004 Porsche 996 Turbo', cls: 'Euro', body: 'Coupe', dt: 'AWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 415, weight: 3395, cd: 0.31, value: 82000 },
+    { id: 'porsche_997gt2rs', name: '2011 Porsche 997 GT2 RS', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'Mezger 3.6L Flat-6 TT', cyl: 'F6', hp: 620, weight: 3020, cd: 0.34, value: 420000 },
+    { id: 'porsche_991gt3rs', name: '2019 Porsche 991.2 GT3 RS', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: '4.0L Flat-6 NA', cyl: 'F6', hp: 520, weight: 3153, cd: 0.35, value: 265000 },
+    { id: 'audi_urquattro', name: '1984 Audi Sport Quattro (Ur-Quattro)', cls: 'Euro', body: 'Coupe', dt: 'AWD', engine: '2.1L 20V I5 Turbo', cyl: 'I5', hp: 302, weight: 2866, cd: 0.42, value: 380000 },
+    { id: 'audi_rs2', name: '1994 Audi RS2 Avant', cls: 'Euro', body: 'Wagon', dt: 'AWD', engine: 'ADU 2.2L I5 Turbo', cyl: 'I5', hp: 311, weight: 3516, cd: 0.34, value: 88000 },
+    { id: 'audi_rs4b5', name: '2001 Audi RS4 Avant (B5)', cls: 'Euro', body: 'Wagon', dt: 'AWD', engine: 'ASJ 2.7L V6 Bi-Turbo', cyl: 'V6', hp: 375, weight: 3571, cd: 0.33, value: 74000 },
+    { id: 'audi_ttrs', name: '2013 Audi TTRS (5-Cyl)', cls: 'Euro', body: 'Coupe', dt: 'AWD', engine: 'CEPA 2.5L I5 Turbo', cyl: 'I5', hp: 360, weight: 3306, cd: 0.32, value: 46000 },
+    { id: 'audi_rs3', name: '2018 Audi RS3 Sedan', cls: 'Euro', body: 'Sedan', dt: 'AWD', engine: 'DAZA 2.5L I5 Turbo', cyl: 'I5', hp: 400, weight: 3593, cd: 0.31, value: 54000 },
+    { id: 'audi_rs6', name: '2022 Audi RS6 Avant (C8)', cls: 'Euro', body: 'Wagon', dt: 'AWD', engine: '4.0L V8 Bi-Turbo', cyl: 'V8', hp: 591, weight: 4960, cd: 0.35, value: 125000 },
+    { id: 'bmw_e30m3', name: '1988 BMW M3 Sport Evolution (E30)', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'S14 2.5L I4', cyl: '4-Cyl', hp: 235, weight: 2645, cd: 0.33, value: 165000 },
+    { id: 'bmw_e36m3', name: '1995 BMW M3 Lightweight (E36)', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'S50 3.0L I6', cyl: 'I6', hp: 240, weight: 2950, cd: 0.32, value: 92000 },
+    { id: 'bmw_e46m3', name: '2004 BMW M3 CSL (E46)', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'S54 3.2L I6', cyl: 'I6', hp: 355, weight: 3053, cd: 0.33, value: 135000 },
+    { id: 'bmw_m5e39', name: '2002 BMW M5 (E39)', cls: 'Euro', body: 'Sedan', dt: 'RWD', engine: 'S62 4.9L V8', cyl: 'V8', hp: 394, weight: 3957, cd: 0.31, value: 58000 },
+    { id: 'merc_190e', name: '1990 Mercedes-Benz 190E 2.5-16 Evo II', cls: 'Euro', body: 'Sedan', dt: 'RWD', engine: '2.5L Cosworth I4', cyl: '4-Cyl', hp: 232, weight: 2954, cd: 0.29, value: 290000 },
+    { id: 'merc_c63bs', name: '2012 Mercedes-Benz C63 AMG Black Series', cls: 'Euro', body: 'Coupe', dt: 'RWD', engine: 'M156 6.2L V8', cyl: 'V8', hp: 510, weight: 3770, cd: 0.34, value: 155000 },
+    { id: 'volvo_850r', name: '1996 Volvo 850 R Wagon', cls: 'Euro', body: 'Wagon', dt: 'FWD', engine: 'B5234T4 2.3L I5 Turbo', cyl: 'I5', hp: 250, weight: 3390, cd: 0.32, value: 28000 },
+    { id: 'lancia_delta', name: '1992 Lancia Delta HF Integrale Evo II', cls: 'Euro', body: 'Hatch', dt: 'AWD', engine: '2.0L 16V I4 Turbo', cyl: '4-Cyl', hp: 212, weight: 2954, cd: 0.42, value: 110000 },
+
+    // Exotics (20)
+    { id: 'audi_r8v10', name: '2020 Audi R8 V10 Performance', cls: 'Exotics', body: 'Coupe', dt: 'AWD', engine: '5.2L V10 FSI', cyl: 'V10', hp: 602, weight: 3627, cd: 0.34, value: 185000 },
+    { id: 'lambo_huracan', name: '2021 Lamborghini Huracan STO', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '5.2L V10 NA', cyl: 'V10', hp: 631, weight: 3190, cd: 0.37, value: 365000 },
+    { id: 'lambo_gallardo', name: '2013 Lamborghini Gallardo LP570-4 SL', cls: 'Exotics', body: 'Coupe', dt: 'AWD', engine: '5.2L V10 NA', cyl: 'V10', hp: 562, weight: 3240, cd: 0.33, value: 195000 },
+    { id: 'lambo_murcielago', name: '2010 Lamborghini Murcielago LP670-4 SV', cls: 'Exotics', body: 'Coupe', dt: 'AWD', engine: '6.5L V12 NA', cyl: 'V12', hp: 661, weight: 3670, cd: 0.35, value: 680000 },
+    { id: 'lambo_aventador', name: '2019 Lamborghini Aventador SVJ', cls: 'Exotics', body: 'Coupe', dt: 'AWD', engine: '6.5L V12 NA', cyl: 'V12', hp: 759, weight: 3825, cd: 0.36, value: 620000 },
+    { id: 'ferrari_f40', name: '1990 Ferrari F40', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '2.9L V8 Twin-Turbo', cyl: 'V8', hp: 471, weight: 2765, cd: 0.34, value: 2400000 },
+    { id: 'ferrari_458', name: '2015 Ferrari 458 Speciale', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '4.5L V8 NA', cyl: 'V8', hp: 597, weight: 3075, cd: 0.35, value: 480000 },
+    { id: 'ferrari_488', name: '2020 Ferrari 488 Pista', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '3.9L V8 Twin-Turbo', cyl: 'V8', hp: 710, weight: 3053, cd: 0.34, value: 495000 },
+    { id: 'ferrari_812', name: '2021 Ferrari 812 Superfast', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '6.5L V12 NA', cyl: 'V12', hp: 789, weight: 3593, cd: 0.33, value: 410000 },
+    { id: 'mclaren_720s', name: '2020 McLaren 720S', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '4.0L V8 Twin-Turbo', cyl: 'V8', hp: 710, weight: 3128, cd: 0.30, value: 265000 },
+    { id: 'mclaren_765lt', name: '2021 McLaren 765LT', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '4.0L V8 Twin-Turbo', cyl: 'V8', hp: 755, weight: 2952, cd: 0.32, value: 440000 },
+    { id: 'mclaren_p1', name: '2015 McLaren P1', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '3.8L V8 TT Hybrid', cyl: 'V8', hp: 903, weight: 3296, cd: 0.34, value: 1850000 },
+    { id: 'porsche_cgt', name: '2005 Porsche Carrera GT', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '5.7L V10 NA', cyl: 'V10', hp: 603, weight: 3042, cd: 0.39, value: 1450000 },
+    { id: 'porsche_918', name: '2015 Porsche 918 Spyder', cls: 'Exotics', body: 'Coupe', dt: 'AWD', engine: '4.6L V8 Hybrid', cyl: 'V8', hp: 887, weight: 3692, cd: 0.34, value: 1750000 },
+    { id: 'ford_gt05', name: '2005 Ford GT', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '5.4L Supercharged V8', cyl: 'V8', hp: 550, weight: 3485, cd: 0.39, value: 430000 },
+    { id: 'ford_gt19', name: '2019 Ford GT Carbon Series', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '3.5L EcoBoost V6 TT', cyl: 'V6', hp: 647, weight: 3054, cd: 0.34, value: 980000 },
+    { id: 'lexus_lfa', name: '2012 Lexus LFA', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '4.8L V10 NA', cyl: 'V10', hp: 552, weight: 3263, cd: 0.31, value: 820000 },
+    { id: 'amg_gtbs', name: '2021 Mercedes-AMG GT Black Series', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '4.0L Flat-Plane V8 TT', cyl: 'V8', hp: 720, weight: 3527, cd: 0.35, value: 415000 },
+    { id: 'pagani_zonda', name: '2006 Pagani Zonda F', cls: 'Exotics', body: 'Coupe', dt: 'RWD', engine: '7.3L AMG V12 NA', cyl: 'V12', hp: 594, weight: 2712, cd: 0.36, value: 3200000 },
+    { id: 'bugatti_veyron', name: '2011 Bugatti Veyron Super Sport', cls: 'Exotics', body: 'Coupe', dt: 'AWD', engine: '8.0L W16 Quad-Turbo', cyl: 'W16', hp: 1184, weight: 4052, cd: 0.35, value: 2600000 },
+
+    // American Muscle (20)
+    { id: 'foxbody_cobra', name: '1993 Ford Mustang SVT Cobra (Foxbody)', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '5.0L Windsor V8', cyl: 'V8', hp: 235, weight: 3255, cd: 0.36, value: 38000 },
+    { id: 'terminator_cobra', name: '2003 Ford Mustang SVT Cobra (Terminator)', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '4.6L DOHC SC V8', cyl: 'V8', hp: 390, weight: 3665, cd: 0.35, value: 49000 },
+    { id: 'gt500_2020', name: '2020 Ford Mustang Shelby GT500', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '5.2L Predator SC V8', cyl: 'V8', hp: 760, weight: 4171, cd: 0.35, value: 92000 },
+    { id: 'camaro_z28', name: '1998 Chevrolet Camaro Z28 (F-Body)', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS1 5.7L V8', cyl: 'V8', hp: 305, weight: 3439, cd: 0.33, value: 22000 },
+    { id: 'camaro_zl1', name: '2018 Chevrolet Camaro ZL1 1LE', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LT4 6.2L SC V8', cyl: 'V8', hp: 650, weight: 3820, cd: 0.36, value: 72000 },
+    { id: 'corvette_c6zr1', name: '2009 Chevrolet Corvette ZR1 (C6)', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS9 6.2L SC V8', cyl: 'V8', hp: 638, weight: 3333, cd: 0.35, value: 105000 },
+    { id: 'corvette_c7zr1', name: '2019 Chevrolet Corvette ZR1 (C7)', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LT5 6.2L SC V8', cyl: 'V8', hp: 755, weight: 3560, cd: 0.36, value: 175000 },
+    { id: 'corvette_z06', name: '2023 Chevrolet Corvette Z06 (C8)', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LT6 5.5L Flat-Plane V8', cyl: 'V8', hp: 670, weight: 3434, cd: 0.32, value: 145000 },
+    { id: 'challenger_demon', name: '2018 Dodge Challenger SRT Demon', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '6.2L Supercharged Hemi V8', cyl: 'V8', hp: 840, weight: 4254, cd: 0.37, value: 135000 },
+    { id: 'challenger_demon170', name: '2023 Dodge Challenger SRT Demon 170', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '6.2L E85 SC Hemi V8', cyl: 'V8', hp: 1025, weight: 4280, cd: 0.37, value: 165000 },
+    { id: 'charger_redeye', name: '2021 Dodge Charger Hellcat Redeye', cls: 'American Muscle', body: 'Sedan', dt: 'RWD', engine: '6.2L SC Hemi V8', cyl: 'V8', hp: 797, weight: 4586, cd: 0.35, value: 86000 },
+    { id: 'viper_gts', name: '1996 Dodge Viper GTS', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '8.0L V10 NA', cyl: 'V10', hp: 450, weight: 3375, cd: 0.35, value: 78000 },
+    { id: 'viper_acr', name: '2016 Dodge Viper ACR Extreme', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '8.4L V10 NA', cyl: 'V10', hp: 645, weight: 3374, cd: 0.42, value: 245000 },
+    { id: 'buick_gnx', name: '1987 Buick Grand National GNX', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: '3.8L V6 Garrett Turbo', cyl: 'V6', hp: 300, weight: 3545, cd: 0.38, value: 195000 },
+    { id: 'pontiac_ws6', name: '2002 Pontiac Firebird Trans Am WS6', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS1 5.7L V8', cyl: 'V8', hp: 325, weight: 3492, cd: 0.33, value: 36000 },
+    { id: 'pontiac_gto06', name: '2006 Pontiac GTO', cls: 'American Muscle', body: 'Coupe', dt: 'RWD', engine: 'LS2 6.0L V8', cyl: 'V8', hp: 400, weight: 3725, cd: 0.31, value: 28000 },
+    { id: 'cadillac_ctsv', name: '2012 Cadillac CTS-V Wagon', cls: 'American Muscle', body: 'Wagon', dt: 'RWD', engine: 'LSA 6.2L SC V8', cyl: 'V8', hp: 556, weight: 4390, cd: 0.35, value: 76000 },
+    { id: 'gmc_syclone', name: '1991 GMC Syclone', cls: 'American Muscle', body: 'Truck', dt: 'AWD', engine: '4.3L V6 Garrett Turbo', cyl: 'V6', hp: 280, weight: 3599, cd: 0.45, value: 54000 },
+    { id: 'ford_lightning', name: '2003 Ford SVT Lightning', cls: 'American Muscle', body: 'Truck', dt: 'RWD', engine: '5.4L Supercharged V8', cyl: 'V8', hp: 380, weight: 4670, cd: 0.46, value: 34000 },
+    { id: 'chevy_ss', name: '2017 Chevrolet SS Sedan', cls: 'American Muscle', body: 'Sedan', dt: 'RWD', engine: 'LS3 6.2L V8', cyl: 'V8', hp: 415, weight: 3975, cd: 0.32, value: 48000 },
+
+    // Classics (20)
+    { id: 'chevelle_ss454', name: '1969 Chevrolet Chevelle SS 454', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: 'LS6 454ci Big Block V8', cyl: 'V8', hp: 450, weight: 3850, cd: 0.44, value: 115000 },
+    { id: 'hemi_cuda', name: '1970 Plymouth Hemi \'Cuda', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '426ci Hemi V8', cyl: 'V8', hp: 425, weight: 3780, cd: 0.43, value: 340000 },
+    { id: 'charger_rt69', name: '1969 Dodge Charger R/T 440', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '440ci Magnum V8', cyl: 'V8', hp: 375, weight: 3720, cd: 0.42, value: 125000 },
+    { id: 'daytona_69', name: '1969 Dodge Charger Daytona', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '426ci Hemi V8', cyl: 'V8', hp: 425, weight: 3900, cd: 0.28, value: 650000 },
+    { id: 'camaro_zl1_69', name: '1969 Chevrolet Camaro COPO ZL1', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '427ci All-Aluminum V8', cyl: 'V8', hp: 430, weight: 3250, cd: 0.43, value: 520000 },
+    { id: 'nova_ss67', name: '1967 Chevrolet Chevy II Nova SS', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '327ci L79 V8', cyl: 'V8', hp: 350, weight: 2960, cd: 0.44, value: 68000 },
+    { id: 'impala_ss64', name: '1964 Chevrolet Impala SS 409', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '409ci W-Series V8', cyl: 'V8', hp: 425, weight: 3680, cd: 0.45, value: 74000 },
+    { id: 'belair_55', name: '1955 Chevrolet Bel Air Gasser', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '350ci Small Block V8', cyl: 'V8', hp: 330, weight: 3150, cd: 0.47, value: 62000 },
+    { id: 'corvette_c2', name: '1967 Chevrolet Corvette Sting Ray L88', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '427ci L88 Big Block V8', cyl: 'V8', hp: 430, weight: 3180, cd: 0.37, value: 480000 },
+    { id: 'mustang_boss429', name: '1969 Ford Mustang Boss 429', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '429ci Semi-Hemi V8', cyl: 'V8', hp: 375, weight: 3870, cd: 0.42, value: 360000 },
+    { id: 'shelby_cobra427', name: '1965 Shelby Cobra 427 S/C', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '427ci Side-Oiler V8', cyl: 'V8', hp: 485, weight: 2355, cd: 0.44, value: 1350000 },
+    { id: 'gto_judge', name: '1969 Pontiac GTO Judge', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '400ci Ram Air IV V8', cyl: 'V8', hp: 370, weight: 3640, cd: 0.43, value: 118000 },
+    { id: 'olds_442', name: '1970 Oldsmobile 442 W-30', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '455ci Rocket V8', cyl: 'V8', hp: 370, weight: 3710, cd: 0.43, value: 96000 },
+    { id: 'buick_gsx', name: '1970 Buick GSX Stage 1', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '455ci Stage 1 V8', cyl: 'V8', hp: 360, weight: 3820, cd: 0.43, value: 138000 },
+    { id: 'plymouth_roadrunner', name: '1970 Plymouth Superbird', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '426ci Hemi V8', cyl: 'V8', hp: 425, weight: 3880, cd: 0.28, value: 540000 },
+    { id: 'datsun_240z', name: '1971 Datsun 240Z (S30)', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: 'L24 2.4L I6', cyl: 'I6', hp: 151, weight: 2355, cd: 0.39, value: 48000 },
+    { id: 'hakosuka_gtr', name: '1971 Nissan Skyline 2000GT-R (Hakosuka)', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: 'S20 2.0L DOHC I6', cyl: 'I6', hp: 160, weight: 2425, cd: 0.42, value: 215000 },
+    { id: 'mazda_rx3', name: '1973 Mazda RX-3 Savanna', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: '12A 1.1L Twin-Rotor', cyl: 'Rotor', hp: 110, weight: 2160, cd: 0.41, value: 44000 },
+    { id: 'bmw_2002t', name: '1974 BMW 2002 Turbo', cls: 'Classics', body: 'Coupe', dt: 'RWD', engine: 'M10 2.0L I4 Turbo', cyl: '4-Cyl', hp: 170, weight: 2380, cd: 0.41, value: 145000 },
+    { id: 'c10_69', name: '1969 Chevrolet C10 Shortbed', cls: 'Classics', body: 'Truck', dt: 'RWD', engine: '396ci Big Block V8', cyl: 'V8', hp: 325, weight: 3620, cd: 0.49, value: 42000 }
   ];
+
+  const MAX_BAYS = CARS_DB.length; // 100 Bays
 
   const ENGINE_SWAPS = [
     { id: 'stock', name: 'Stock Factory Motor', cyl: null, baseHp: 0, hpMult: 1.0, weightDelta: 0, redline: 7400, cost: 0, prestige: 1.0 },
@@ -772,15 +852,50 @@
   ];
 
   const BODY_KITS = [
-    { id: 'stock', name: 'Factory OEM Bodywork', weightDelta: 0, cdDelta: 0, stability: 1.0, prestige: 1.0, chute: false, cost: 0, synergy: [], desc: 'Clean factory panels.' },
-    { id: 'rwb', name: 'RWB (RAUH-Welt Begriff)', weightDelta: 25, cdDelta: 0.02, stability: 1.15, prestige: 1.48, chute: false, cost: 42000, synergy: ['porsche_930','porsche_964rs','porsche_993gt2'], desc: 'Hand-cut Nakai-San widebody. Massive air-cooled Porsche collector synergy (+42%).' },
-    { id: 'rocketbunny', name: 'Rocket Bunny / Pandem Widebody', weightDelta: 15, cdDelta: 0.01, stability: 1.12, prestige: 1.36, chute: false, cost: 26000, synergy: ['stagea_260rs','silvia_s15','rx7_fd3s','skyline_r32'], desc: 'Riveted widebody aero. Huge JDM & Stagea wagon hype (+42%).' },
-    { id: 'spoon', name: 'Spoon Sports Carbon Aero', weightDelta: -95, cdDelta: -0.025, stability: 1.14, prestige: 1.38, chute: false, cost: 28000, synergy: ['civic_eg6','nsx_r_na1'], desc: 'Featherweight functional aero. Huge Honda purist value (+42%).' },
-    { id: 'topsecret', name: 'Top Secret (Smokey Nagata Spec)', weightDelta: -65, cdDelta: -0.055, stability: 1.24, prestige: 1.44, chute: false, cost: 48000, synergy: ['supra_mk4','skyline_r34','skyline_r32'], desc: 'Wangan 200+ MPH wind-tunnel nose. Ultra-low drag for trap speed.' },
-    { id: 'veilside', name: 'VeilSide Fortune / Combat', weightDelta: 10, cdDelta: -0.015, stability: 1.10, prestige: 1.42, chute: false, cost: 38000, synergy: ['rx7_fd3s','supra_mk4','nsx_r_na1'], desc: 'Iconic underground show-stopper silhouette.' },
-    { id: 'lbwk', name: 'Liberty Walk (LBWK) Silhouette', weightDelta: 20, cdDelta: 0.015, stability: 1.14, prestige: 1.46, chute: false, cost: 56000, synergy: ['audi_r8v10','corvette_z06','porsche_997gt2rs','porsche_991gt3rs'], desc: 'Supercar/Euro widebody flex with huge cash-whale appeal.' },
-    { id: 'nismo', name: 'Mugen / Nismo 400R / Z-Tune Heritage', weightDelta: -55, cdDelta: -0.03, stability: 1.18, prestige: 1.50, chute: false, cost: 54000, synergy: ['skyline_r34','skyline_r32','stagea_260rs','civic_eg6','evo_vi','impreza_22b'], desc: 'Factory-tuner dry carbon heritage package.' },
-    { id: 'promod', name: 'Pro-Mod Carbon 1-Piece Clip + Dual Chutes', weightDelta: -360, cdDelta: -0.095, stability: 1.50, prestige: 1.35, chute: true, cost: 115000, synergy: ['foxbody_cobra','camaro_z28','chevelle_ss454','hemi_cuda','buick_gnx','challenger_demon'], desc: 'Maximum weight loss, lowest Cd, and dual Simpson parachutes for safe 200+ MPH passes.' }
+    {
+      id: 'stock', name: 'Factory OEM Bodywork', weightDelta: 0, cdDelta: 0, stability: 1.0, prestige: 1.0, chute: false, cost: 0,
+      synergy: [], desc: 'Clean factory panels.'
+    },
+    {
+      id: 'rwb', name: 'RWB (RAUH-Welt Begriff)', weightDelta: 25, cdDelta: 0.02, stability: 1.15, prestige: 1.48, chute: false, cost: 42000,
+      synergy: ['porsche_930','porsche_964rs','porsche_993gt2','porsche_996t','porsche_997gt2rs'],
+      desc: 'Hand-cut Nakai-San widebody. Massive Porsche collector synergy (+42%).'
+    },
+    {
+      id: 'rocketbunny', name: 'Rocket Bunny / Pandem Widebody', weightDelta: 15, cdDelta: 0.01, stability: 1.12, prestige: 1.36, chute: false, cost: 26000,
+      synergy: ['stagea_260rs','silvia_s15','silvia_s13','rx7_fd3s','rx7_fc3s','skyline_r32','datsun_240z','mazda_rx3','bmw_e30m3','bmw_e36m3','bmw_e46m3','bmw_2002t'],
+      desc: 'Riveted widebody aero. Huge JDM, classic coupe & Euro drift hype (+42%).'
+    },
+    {
+      id: 'spoon', name: 'Spoon Sports Carbon Aero', weightDelta: -95, cdDelta: -0.025, stability: 1.14, prestige: 1.38, chute: false, cost: 28000,
+      synergy: ['civic_eg6','civic_ek9','integra_dc2','s2000_ap2','nsx_r_na1'],
+      desc: 'Featherweight functional aero. Huge Honda purist value (+42%).'
+    },
+    {
+      id: 'topsecret', name: 'Top Secret (Smokey Nagata Spec)', weightDelta: -65, cdDelta: -0.055, stability: 1.24, prestige: 1.44, chute: false, cost: 48000,
+      synergy: ['supra_mk4','skyline_r34','skyline_r33','skyline_r32','gtr_r35','chaser_jzx100','mr2_sw20'],
+      desc: 'Wangan 200+ MPH wind-tunnel nose. Ultra-low drag for trap speed.'
+    },
+    {
+      id: 'veilside', name: 'VeilSide Fortune / Combat', weightDelta: 10, cdDelta: -0.015, stability: 1.10, prestige: 1.42, chute: false, cost: 38000,
+      synergy: ['rx7_fd3s','supra_mk4','nsx_r_na1','gtr_r35','s2000_ap2'],
+      desc: 'Iconic underground show-stopper silhouette.'
+    },
+    {
+      id: 'lbwk', name: 'Liberty Walk (LBWK) Silhouette', weightDelta: 20, cdDelta: 0.015, stability: 1.14, prestige: 1.46, chute: false, cost: 56000,
+      synergy: ['audi_r8v10','lambo_huracan','lambo_gallardo','lambo_murcielago','lambo_aventador','ferrari_f40','ferrari_458','ferrari_488','mclaren_720s','mclaren_765lt','gtr_r35','corvette_z06','porsche_997gt2rs','porsche_991gt3rs','amg_gtbs','merc_c63bs','ford_gt05','ford_gt19'],
+      desc: 'Supercar/Euro widebody flex with huge cash-whale appeal (+42%).'
+    },
+    {
+      id: 'nismo', name: 'Mugen / Nismo 400R / Z-Tune Heritage', weightDelta: -55, cdDelta: -0.03, stability: 1.18, prestige: 1.50, chute: false, cost: 54000,
+      synergy: ['skyline_r34','skyline_r33','skyline_r32','gtr_r35','stagea_260rs','hakosuka_gtr','civic_eg6','civic_ek9','integra_dc2','evo_vi','evo_ix','impreza_22b'],
+      desc: 'Factory-tuner dry carbon heritage package.'
+    },
+    {
+      id: 'promod', name: 'Pro-Mod Carbon 1-Piece Clip + Dual Chutes', weightDelta: -360, cdDelta: -0.095, stability: 1.50, prestige: 1.35, chute: true, cost: 115000,
+      synergy: ['foxbody_cobra','terminator_cobra','gt500_2020','camaro_z28','camaro_zl1','corvette_c6zr1','corvette_c7zr1','challenger_demon','challenger_demon170','buick_gnx','chevelle_ss454','hemi_cuda','charger_rt69','camaro_zl1_69','nova_ss67','belair_55','mustang_boss429','gto_judge','olds_442','buick_gsx','c10_69','gmc_syclone','ford_lightning'],
+      desc: 'Maximum weight loss, lowest Cd, and dual parachutes for safe 200+ MPH passes.'
+    }
   ];
 
   const TIER_PREFIXES_25 = [
@@ -814,7 +929,7 @@
     { id: 'sk_dyno', name: 'Dyno & Gear Tuning Mastery', baseCost: 1100, growth: 1.36, desc: 'Unlocks finer tuning precision and reveals exact peak torque/HP RPMs.' },
     { id: 'sk_appraise', name: 'Impound Appraiser Eye', baseCost: 1200, growth: 1.37, desc: 'Reveals hidden damage, rare pre-installed parts, and true resale value at Police Impound.' },
     { id: 'sk_wrench', name: 'Wrenching & Fabrication', baseCost: 1150, growth: 1.37, desc: 'Cuts repair/restoration/swap costs and boosts build-quality resale multiplier.' },
-    { id: 'sk_hype', name: 'Underground Hype & Negotiation', baseCost: 1300, growth: 1.38, desc: 'Attracts whale buyers and escalates bidding wars on the Underground Market.' }
+    { id: 'sk_hype', name: 'Underground Hype & Negotiation', baseCost: 1300, growth: 1.38, desc: 'Boosts odds of Bid Wars, Frenzies, and Ultra-Rare Whales on the Underground Market.' }
   ];
 
   const FUEL_NAMES = [
@@ -870,9 +985,9 @@
     ['Nadia "22B" Okafor','impreza_22b','Built EJ, dogbox, no lift to shift.'],
     ['Otis "Demon" McCoy','challenger_demon','Factory transbrake, factory wheelies.'],
     ['BOSS: SMOKEY "MIDNIGHT" KATO','skyline_r34','You want the Midnight crown? Put your title up.'],
-    ['Hector "K-Series" Ruiz','civic_eg6','FWD 8-second Civic. Hope you like taillights.'],
+    ['Hector "K-Series" Ruiz','civic_ek9','FWD 8-second Civic. Hope you like taillights.'],
     ['Gunnar "Ur-Q" Lindqvist','audi_urquattro','Group B rally blood on a 10.5 slick.'],
-    ['Lamar "LSX" Jenkins','camaro_z28','Twin 76s on a 427. Better bring a chute.'],
+    ['Lamar "LSX" Jenkins','camaro_zl1','Twin 76s on a built block. Better bring a chute.'],
     ['Mei "3-Rotor" Zhou','rx7_fd3s','20B screaming at 10,000 RPM down the 1320.'],
     ['Dieter "930" Kruger','porsche_930','Widowmaker on drag radials. Stay in your lane.'],
     ['Bo "Fox" Calhoun','foxbody_cobra','2,400 pounds and a 2-speed Glide. Good luck.'],
@@ -882,23 +997,23 @@
     ['BOSS: "SMALL-TIRE" SALVATORE','porsche_997gt2rs','10.5 Outlaw belongs to me. Keys on the tree.'],
     ['Caleb "315" Boone','buick_gnx','6-second V6 on radial tires. Do the math.'],
     ['Hana "Z-Tune" Morita','skyline_r34','Billet RB30 pushing 65 PSI.'],
-    ['Dex "Terminator" Shaw','terminator_cobra','3,200 HP on a 315 radial. Hold on tight.'],
+    ['Dex "Terminator" Shaw','gt500_2020','3,200 HP on a 315 radial. Hold on tight.'],
     ['Lukas "964" Brenner','porsche_964rs','Air-cooled shell, billet twin-turbo heart.'],
     ['Slick "2JZ" Morales','supra_mk4','Six-second Supra. No nitrous needed.'],
     ['Anya "GT3" Sokolov','porsche_991gt3rs','Full carbon, Motec traction, zero spin.'],
     ['Biggie "572" Thorne','chevelle_ss454','Twin 98mm snails under a cowl hood.'],
     ['Ren "4-Rotor" Fujimoto','rx7_fd3s','26B quad-turbo. Sounds like an F1 car in hell.'],
-    ['Knox "Demon" Sterling','challenger_demon','Screw-blown Hemi pulling the front wheels at the 330.'],
+    ['Knox "Demon" Sterling','challenger_demon170','Screw-blown Hemi pulling the front wheels at the 330.'],
     ['BOSS: "RADIAL QUEEN" VALERIE','porsche_993gt2','My 993 GT2 runs 6.0s on radials. Race for pinks.'],
     ['"NITRO" NATE CRAWFORD','hemi_cuda','521 billet Hemi on 90% nitro. Wear earplugs.'],
     ['"WAGON KING" TAKUYA','stagea_260rs','5-second Stagea. 250 MPH with room for groceries.'],
     ['"GHOST" MALIK REID','foxbody_cobra','Tube-chassis Foxbody. Blink and I am in the sand.'],
-    ['"ICEBERG" SVEN OLSON','audi_r8v10','Billet twin-turbo V10 Pro-Mod AWD monster.'],
-    ['"CARBON" CHLOE VANCE','nsx_r_na1','Mid-engine carbon NSX running 5.1s.'],
-    ['"SCREW-BLOWN" BUCK HARLAN','camaro_z28','3,800 HP on a 36-inch slick.'],
+    ['"ICEBERG" SVEN OLSON','lambo_huracan','Billet twin-turbo V10 Pro-Mod monster.'],
+    ['"CARBON" CHLOE VANCE','mclaren_765lt','Full carbon McLaren running 5.1s.'],
+    ['"SCREW-BLOWN" BUCK HARLAN','nova_ss67','3,800 HP on a 36-inch slick.'],
     ['"STUTTGART" HANS VOGEL','porsche_993gt2','One-piece carbon 993 running 265 MPH.'],
-    ['"OUTLAW" DANTE CRUZ','supra_mk4','Billet 2JZ pushing 90 PSI of pure violence.'],
-    ['"THE REAPER" SILAS VANE','corvette_z06','4.6 seconds. 280 MPH. Don\'t lift.'],
+    ['"OUTLAW" DANTE CRUZ','gtr_r35','Billet VR38 pushing 90 PSI of pure violence.'],
+    ['"THE REAPER" SILAS VANE','corvette_c7zr1','4.6 seconds. 280 MPH. Do not lift.'],
     ['CHAMPION: "6-SEC" CHASSIS GOD','promod_final','You built an empire to get here. Put your fastest iron on the line.']
   ];
 
@@ -928,36 +1043,38 @@
   });
 
   const MARKET_TRENDS = [
-    { id: 'stable', name: 'Balanced Street Market', desc: 'Normal demand across all classes.', mult: () => 1.0, buyMult: () => 1.0 },
-    { id: 'jdm_wagon', name: 'JDM Wagon Craze', desc: '+45% resale on Stagea & Avants!', mult: c => (c.body === 'Wagon' ? 1.45 : c.cls === 'JDM' ? 1.12 : 1.0), buyMult: () => 1.0 },
-    { id: 'aircooled', name: 'Air-Cooled Porsche Bubble', desc: '+40% resale on 930, 964 & 993!', mult: c => (['porsche_930','porsche_964rs','porsche_993gt2'].includes(c.id) ? 1.40 : c.cls === 'Porsche' ? 1.15 : 1.0), buyMult: () => 1.05 },
-    { id: 'muscle_dip', name: 'Muscle Recession', desc: '-22% buy prices on American Muscle!', mult: c => (c.cls === 'Muscle' ? 0.88 : 1.0), buyMult: c => (c.cls === 'Muscle' ? 0.78 : 1.0) },
-    { id: 'jdm_boom', name: 'Tokyo Midnight Spec Boom', desc: '+35% resale on all JDM Classics!', mult: c => (c.cls === 'JDM' ? 1.35 : 1.0), buyMult: () => 1.05 },
-    { id: 'euro_whale', name: 'Euro Collector Auction Surge', desc: '+35% resale on Audi & Porsche!', mult: c => ((c.cls === 'Audi' || c.cls === 'Porsche') ? 1.35 : 1.0), buyMult: () => 1.0 },
-    { id: 'v8_frenzy', name: 'No-Prep V8 Cash Days', desc: '+38% resale on American Muscle!', mult: c => (c.cls === 'Muscle' ? 1.38 : 1.0), buyMult: () => 1.0 },
-    { id: 'impound_flood', name: 'Police Taskforce Sweep', desc: '-20% Impound buyout prices across all lots!', mult: () => 0.95, buyMult: () => 0.80 }
+    { id: 'stable', name: 'Balanced Street Market', desc: 'Normal demand across all 5 classes.', mult: () => 1.0, buyMult: () => 1.0 },
+    { id: 'jdm_boom', name: 'Tokyo Midnight Spec Boom', desc: '+38% resale on all JDM chassis!', mult: c => (c.cls === 'JDM' ? 1.38 : 1.0), buyMult: () => 1.04 },
+    { id: 'wagon_craze', name: 'Wagon & Sleeper Craze', desc: '+45% resale on all Wagons & Trucks!', mult: c => ((c.body === 'Wagon' || c.body === 'Truck') ? 1.45 : 1.0), buyMult: () => 1.0 },
+    { id: 'euro_bubble', name: 'Euro & Air-Cooled Bubble', desc: '+38% resale on all Euro builds!', mult: c => (c.cls === 'Euro' ? 1.38 : 1.0), buyMult: () => 1.05 },
+    { id: 'exotic_whale', name: 'Supercar Concours Surge', desc: '+40% resale on all Exotics!', mult: c => (c.cls === 'Exotics' ? 1.40 : 1.0), buyMult: () => 1.04 },
+    { id: 'muscle_frenzy', name: 'No-Prep V8 Cash Days', desc: '+38% resale on American Muscle!', mult: c => (c.cls === 'American Muscle' ? 1.38 : 1.0), buyMult: () => 1.0 },
+    { id: 'classics_gold', name: 'Barrett-Style Classics Boom', desc: '+42% resale on all Classics!', mult: c => (c.cls === 'Classics' ? 1.42 : 1.0), buyMult: () => 1.04 },
+    { id: 'muscle_dip', name: 'Domestic Surplus Dip', desc: '-22% Impound prices on Muscle & Classics!', mult: c => ((c.cls === 'American Muscle' || c.cls === 'Classics') ? 0.90 : 1.0), buyMult: c => ((c.cls === 'American Muscle' || c.cls === 'Classics') ? 0.78 : 1.0) },
+    { id: 'impound_flood', name: 'Police Taskforce Sweep', desc: '-20% Impound buyouts across all lots!', mult: () => 0.95, buyMult: () => 0.80 }
   ];
 
   const CREW_DB = [
     { id: 'scout', name: 'Impound Scout', role: 'Improves impound refresh quality & boosts rare 99% off odds.', maxLvl: 10, baseCost: 12000 },
     { id: 'fab', name: 'Master Fabricator', role: 'Slashes restoration, repair, and swap costs by 4% per level.', maxLvl: 10, baseCost: 15000 },
     { id: 'tuner', name: 'Chassis Tuner', role: 'Auto-calculates optimal gear ratios & boosts traction efficiency.', maxLvl: 10, baseCost: 18000 },
-    { id: 'broker', name: 'Underground Broker', role: 'Boosts Underground Market buyer offers & reserve bids by 5% per level.', maxLvl: 10, baseCost: 20000 }
+    { id: 'broker', name: 'Underground Broker', role: 'Boosts Underground Market final payouts by 5% per level.', maxLvl: 10, baseCost: 20000 }
   ];
 
   const ACHIEVEMENTS_DB = [
     { id: 'first_pass', name: 'Strip Debut', desc: 'Complete your first 1/4-mile pass.', bonus: '+2% Cash', check: s => s.stats.passes >= 1 },
     { id: 'triple_zero', name: 'Triple-Zero Tree', desc: 'Cut a .000 to .005 reaction time on the strip or Practice Tree.', bonus: '+3% Tree XP', check: s => s.stats.bestRt <= 0.005 },
     { id: 'bandit_99', name: '99% Off Bandit', desc: 'Buy an Impound lot at 90%+ off clean market value.', bonus: '+5% Flip Value', check: s => s.stats.sniped90 },
-    { id: 'rwb_purist', name: 'RWB Purist', desc: 'Install an RWB kit on an air-cooled Porsche.', bonus: '+5% Porsche Value', check: s => s.garage.some(c => c.bodyKit === 'rwb' && ['porsche_930','porsche_964rs','porsche_993gt2'].includes(c.carId)) },
-    { id: 'wagon_200', name: '200 MPH Wagon', desc: 'Trap 200+ MPH in a Stagea, RS2 Avant, or RS4 Avant.', bonus: '+5% Wagon Value', check: s => s.stats.wagon200 },
+    { id: 'rwb_purist', name: 'RWB Purist', desc: 'Install an RWB kit on an air-cooled Porsche.', bonus: '+5% Euro Value', check: s => s.garage.some(c => c.bodyKit === 'rwb' && ['porsche_930','porsche_964rs','porsche_993gt2'].includes(c.carId)) },
+    { id: 'wagon_200', name: '200 MPH Wagon', desc: 'Trap 200+ MPH in any Wagon chassis.', bonus: '+5% Wagon Value', check: s => s.stats.wagon200 },
     { id: 'club_9', name: '9-Second Street Car', desc: 'Run under 10.000s in the 1/4 mile.', bonus: '+3% Race Purse', check: s => s.records.overall.et < 10 },
     { id: 'club_7', name: '7-Second Outlaw', desc: 'Run under 8.000s in the 1/4 mile.', bonus: '+5% Race Purse', check: s => s.records.overall.et < 8 },
     { id: 'club_5', name: '5-Second Pro-Mod', desc: 'Run under 6.000s in the 1/4 mile.', bonus: '+10% Race Purse', check: s => s.records.overall.et < 6 },
     { id: 'flipper_1m', name: 'Million-Dollar Flipper', desc: 'Earn $1,000,000+ in total Underground Market sales.', bonus: '+4% Flip Value', check: s => s.stats.flipRevenue >= 1e6 },
     { id: 'flipper_100m', name: '$100M Flipper', desc: 'Earn $100,000,000+ in total Underground Market sales.', bonus: '+12% Flip Value', check: s => s.stats.flipRevenue >= 1e8 },
-    { id: 'collector_15', name: 'Chassis Hoarder', desc: 'Register 15 unique chassis in the Master Registry.', bonus: '+5% All Income', check: s => Object.keys(s.registry).length >= 15 },
-    { id: 'collector_30', name: '30-Chassis Master', desc: 'Own all 30 unique chassis in the Master Registry.', bonus: '+15% All Income', check: s => Object.keys(s.registry).length >= 30 },
+    { id: 'collector_25', name: 'Chassis Hoarder', desc: 'Register 25 unique chassis in the Master Registry.', bonus: '+5% All Income', check: s => Object.keys(s.registry).length >= 25 },
+    { id: 'collector_50', name: 'Half-Century Collector', desc: 'Register 50 unique chassis in the Master Registry.', bonus: '+10% All Income', check: s => Object.keys(s.registry).length >= 50 },
+    { id: 'collector_100', name: '100-Chassis Master', desc: 'Own all 100 unique chassis in the Master Registry.', bonus: '+20% All Income', check: s => Object.keys(s.registry).length >= CARS_DB.length },
     { id: 'league_5', name: 'Strip Emperor', desc: 'Defeat all 50 Ladder Rivals.', bonus: 'Unlocks Dynasty Prestige', check: s => s.ladderRank > 50 },
     { id: 'practice_50', name: 'Tree Junkie', desc: 'Take 50 Practice Tree hits.', bonus: '+5% Tree Precision', check: s => s.practice.totalHits >= 50 }
   ];
@@ -971,18 +1088,19 @@
 
   const BUYER_ARCHETYPES = [
     { name: 'Kenji (JDM Purist)', prefCls: 'JDM', mult: 1.18 },
-    { name: 'Klaus (Euro Collector)', prefCls: 'Porsche', mult: 1.22 },
-    { name: 'Hans (Quattro Fanatic)', prefCls: 'Audi', mult: 1.18 },
-    { name: 'Big Tex (Street Outlaw)', prefCls: 'Muscle', mult: 1.16 },
-    { name: 'Sheikh Tariq (Cash Whale)', prefCls: 'ANY', mult: 1.32 },
-    { name: 'Vegas Vic (High-Roller)', prefCls: 'ANY', mult: 1.25 }
+    { name: 'Klaus (Euro Collector)', prefCls: 'Euro', mult: 1.20 },
+    { name: 'Lorenzo (Exotics Broker)', prefCls: 'Exotics', mult: 1.24 },
+    { name: 'Big Tex (Street Outlaw)', prefCls: 'American Muscle', mult: 1.18 },
+    { name: 'Hank (Classics Curator)', prefCls: 'Classics', mult: 1.20 },
+    { name: 'Sheikh Tariq (Cash Whale)', prefCls: 'ANY', mult: 1.35 },
+    { name: 'Vegas Vic (High-Roller)', prefCls: 'ANY', mult: 1.28 }
   ];
 
   /* =========================================================================
-     2. STATE MANAGEMENT & AUTO-SAVE (4 STARTING BAYS + UPGRADE ON LOAD)
+     2. STATE MANAGEMENT & AUTO-SAVE (dead_hook_save_v2, 4 STARTING BAYS)
      ========================================================================= */
 
-  const SAVE_KEY = 'dead_hook_save_v1';
+  const SAVE_KEY = 'dead_hook_save_v2';
   let resetConfirmArmed = false;
   let resetConfirmTimer = null;
 
@@ -1030,7 +1148,7 @@
       week: 1,
       trendId: 'stable',
       trendWeeksLeft: 3,
-      bays: 4, // Start with 4 garage bays
+      bays: 4,
       prestige: 0,
       garage: [starter],
       activeCarUid: starter.uid,
@@ -1090,6 +1208,7 @@
         garageFilterDt: 'ALL',
         garageSub: 'upgrades',
         ladderSub: 'rivals',
+        registryFilterCls: 'ALL',
         manualChap: 0,
         raceMode: 'test',
         treeMode: 'pro400',
@@ -1109,7 +1228,7 @@
       return {
         ...def,
         ...parsed,
-        bays: Math.max(4, parsed.bays || 4), // Guarantee at least 4 bays on existing saves
+        bays: Math.min(MAX_BAYS, Math.max(4, parsed.bays || 4)),
         skills: { ...def.skills, ...(parsed.skills || {}) },
         crew: { ...def.crew, ...(parsed.crew || {}) },
         records: { ...def.records, ...(parsed.records || {}) },
@@ -1957,7 +2076,7 @@
   }
 
   /* =========================================================================
-     6. DUAL-ECONOMY MARKETS (STRAIGHT BUYOUT IMPOUND + UNDERGROUND CONSIGNMENT)
+     6. DUAL-ECONOMY MARKETS (STRAIGHT BUYOUT IMPOUND + NO-BUYOUT CONSIGNMENT)
      ========================================================================= */
 
   function generateImpoundLot(force99 = false) {
@@ -1985,7 +2104,7 @@
       hiddenKit,
       hiddenTier,
       price,
-      timeLeft: 25 + Math.floor(Math.random() * 11) // 25–35 seconds
+      timeLeft: 25 + Math.floor(Math.random() * 11) // 25s - 35s
     };
   }
 
@@ -2004,35 +2123,62 @@
     if (S.garage.length >= S.bays) {
       return toast('Garage full (' + S.garage.length + '/' + S.bays + ' bays)! Expand your shop or flip a car.', 'purple');
     }
-    const cost = lot.price ?? 500;
-    if (!spendCash(cost)) return;
+    if (!spendCash(lot.price)) return;
 
-    const wonCar = makeCarInstance(lot.carId, {
+    const boughtCar = makeCarInstance(lot.carId, {
       condition: lot.condition,
       bodyKit: lot.hiddenKit || 'stock',
       tier: lot.hiddenTier || 0,
-      purchasePrice: cost
+      purchasePrice: lot.price
     });
-    S.garage.push(wonCar);
-    updateRegistry(wonCar);
+    S.garage.push(boughtCar);
+    updateRegistry(boughtCar);
     if (lot.discountPct >= 90) S.stats.sniped90 = true;
 
-    toast('BOUGHT ' + lot.name + ' for ' + fmt$(cost) + ' (' + lot.discountPct + '% OFF)!', 'emerald');
+    toast('BOUGHT ' + lot.name + ' for ' + fmt$(lot.price) + ' (' + lot.discountPct + '% OFF)!', 'emerald');
     S.impoundLots[idx] = generateImpoundLot(false);
     checkAchievements();
     saveState();
     updateHud();
-    renderImpoundTab();
+    if (currentTab === 'impound') renderImpoundTab();
   }
 
-  function listCarOnMarket(uid, startBidInput, buyoutInput) {
+  function listCarOnMarket(uid, startBidInput) {
     if (S.marketListing) return toast('Finish your active Underground consignment first!', 'purple');
     if (S.garage.length <= 1) return toast('Keep at least 1 car in your garage to race!', 'purple');
     const car = S.garage.find(c => c.uid === uid);
     if (!car) return;
     const specs = calcCarSpecs(car);
+    const trend = getTrend();
     const startBid = Math.max(500, Math.round(Number(startBidInput) || specs.appraisedValue * 0.85));
-    const buyout = Math.max(startBid * 1.25, Math.round(Number(buyoutInput) || specs.appraisedValue * 1.45));
+
+    // Hidden Intensity Tier roll: Standard (~68%), Bid War (~22%), Frenzy (~8%), Whale (~2%)
+    const oddsBoost = Math.min(
+      0.18,
+      (S.skills.sk_hype * 0.0032) +
+      (specs.hasSynergy ? 0.04 : 0) +
+      (car.verifiedSlip ? 0.03 : 0) +
+      (trend.mult(specs.base) > 1.05 ? 0.03 : 0)
+    );
+    const pWhale = 0.02 + oddsBoost * 0.14;
+    const pFrenzy = 0.08 + oddsBoost * 0.28;
+    const pWar = 0.22 + oddsBoost * 0.58;
+    const roll = Math.random();
+
+    let tier = 'standard';
+    let ceilingMult = 1.10 + Math.random() * 0.90; // 110% - 200%
+    if (roll < pWhale) {
+      tier = 'whale';
+      ceilingMult = Math.min(10.0, 8.80 + Math.random() * 1.20); // up to 1000% cap
+    } else if (roll < pWhale + pFrenzy) {
+      tier = 'frenzy';
+      ceilingMult = 5.00 + Math.random() * 3.00; // 500% - 800%
+    } else if (roll < pWhale + pFrenzy + pWar) {
+      tier = 'war';
+      ceilingMult = 3.00 + Math.random() * 2.00; // 300% - 500%
+    }
+
+    const hardCap = Math.round(specs.appraisedValue * 10); // 1000% hard cap
 
     S.marketListing = {
       carUid: car.uid,
@@ -2040,15 +2186,27 @@
       cls: specs.base.cls,
       appraised: specs.appraisedValue,
       startBid,
-      buyout,
       currentBid: startBid,
       highBidder: 'OPENING RESERVE',
       bidsCount: 0,
-      timeLeft: 45,
-      log: ['Listed ' + specs.base.name + ' at ' + fmt$(startBid) + (car.verifiedSlip ? ' with Verified ' + car.verifiedSlip.et.toFixed(3) + 's Slip!' : '.')]
+      tier,
+      ceilingMult: +ceilingMult.toFixed(2),
+      hardCap,
+      snipeBumps: 0,
+      timeLeft: 40,
+      log: ['Listed ' + specs.base.name + ' at ' + fmt$(startBid) + ' (No Buyout)' + (car.verifiedSlip ? ' with Verified ' + car.verifiedSlip.et.toFixed(3) + 's Slip!' : '.')]
     };
     saveState();
     renderMarketTab();
+  }
+
+  function getMarketStatusInfo(m) {
+    const pct = Math.round((m.currentBid / Math.max(1, m.appraised)) * 100);
+    if (m.bidsCount === 0) return { pct, label: 'OPENING FLOOR', cls: 'badge-teal' };
+    if (pct >= 750) return { pct, label: 'ULTRA-RARE WHALE LOCK!', cls: 'badge-purple pulse-purple' };
+    if (pct >= 500) return { pct, label: 'BIDDING FRENZY!', cls: 'badge-purple' };
+    if (pct >= 250) return { pct, label: 'BID WAR!', cls: 'badge-cyan' };
+    return { pct, label: 'ACTIVE BIDDING', cls: 'badge-emerald' };
   }
 
   function completeMarketSale(instant = false) {
@@ -2059,7 +2217,7 @@
 
     let salePrice = m.currentBid;
     if (instant) {
-      salePrice = Math.max(m.currentBid, Math.round(m.appraised * (S.god.hype100x ? 100 : 1.35)));
+      salePrice = Math.max(m.currentBid, Math.round(m.appraised * (S.god.hype100x ? 100 : 10)));
     }
     if (m.bidsCount === 0 && !instant) {
       toast('No buyers met reserve on ' + m.carName + '. Returned to garage.', 'purple');
@@ -2097,7 +2255,7 @@
         S.impoundLots[idx] = generateImpoundLot(false);
         impoundExpired = true;
       } else if (currentTab === 'impound') {
-        const tEl = document.querySelector('[data-lot-timer="' + lot.id + '"]');
+        const tEl = document.getElementById('lot-t-' + lot.id);
         if (tEl) {
           tEl.textContent = lot.timeLeft + 's';
           tEl.className = 'badge ' + (lot.timeLeft <= 8 ? 'badge-purple pulse-purple' : 'badge-cyan');
@@ -2109,36 +2267,73 @@
     if (S.marketListing) {
       const m = S.marketListing;
       m.timeLeft--;
-      const hypeMult = (1 + S.skills.sk_hype * 0.03 + S.crew.broker * 0.04) * (S.god.hype100x ? 100 : 1);
-      const maxCeiling = m.appraised * 1.42 * hypeMult;
+
+      if (!m.tier) {
+        m.tier = 'standard';
+        m.ceilingMult = 1.85;
+        m.hardCap = Math.round(m.appraised * 10);
+        m.snipeBumps = 0;
+      }
+
+      const hypeSkillBoost = 1 + S.skills.sk_hype * 0.012 + S.crew.broker * 0.015;
+      const normalCeiling = Math.min(m.hardCap, Math.round(m.appraised * m.ceilingMult * hypeSkillBoost));
+      const effectiveCeiling = S.god.hype100x ? Math.round(m.appraised * 100) : normalCeiling;
+
+      const tierChance = m.tier === 'whale' ? 0.80 : (m.tier === 'frenzy' ? 0.68 : (m.tier === 'war' ? 0.52 : 0.30));
+      const bidChance = Math.min(0.95, tierChance + S.skills.sk_hype * 0.008);
+
       let bidChanged = false;
-      if (m.timeLeft > 0 && m.currentBid < maxCeiling && Math.random() < (0.28 + S.skills.sk_hype * 0.012)) {
-        const buyer = BUYER_ARCHETYPES[Math.floor(Math.random() * BUYER_ARCHETYPES.length)];
+      if (m.timeLeft > 0 && m.currentBid < effectiveCeiling && Math.random() < bidChance) {
+        const curPct = (m.currentBid / Math.max(1, m.appraised)) * 100;
+        const whalePool = BUYER_ARCHETYPES.filter(b => b.prefCls === 'ANY');
+        const buyer = (m.tier === 'whale' && curPct >= 350 && whalePool.length)
+          ? whalePool[Math.floor(Math.random() * whalePool.length)]
+          : BUYER_ARCHETYPES[Math.floor(Math.random() * BUYER_ARCHETYPES.length)];
+
         const clsBoost = (buyer.prefCls === m.cls || buyer.prefCls === 'ANY') ? buyer.mult : 1.0;
-        const bump = Math.max(500, Math.round(m.appraised * (0.04 + Math.random() * 0.06) * clsBoost * (S.god.hype100x ? 20 : 1)));
-        m.currentBid = m.bidsCount === 0 ? Math.max(m.startBid, m.currentBid) : m.currentBid + bump;
+        let stepMin = 0.05, stepMax = 0.11;
+        if (m.tier === 'war') { stepMin = 0.12; stepMax = 0.24; }
+        else if (m.tier === 'frenzy') { stepMin = 0.22; stepMax = 0.42; }
+        else if (m.tier === 'whale') { stepMin = 0.35; stepMax = 0.65; }
+
+        const stepPct = stepMin + Math.random() * (stepMax - stepMin);
+        const bump = Math.max(500, Math.round(m.appraised * stepPct * clsBoost * (S.god.hype100x ? 18 : 1)));
+        const nextBid = m.bidsCount === 0 ? Math.max(m.startBid, m.currentBid) : Math.min(effectiveCeiling, m.currentBid + bump);
+
+        m.currentBid = nextBid;
         m.highBidder = buyer.name;
         m.bidsCount++;
-        m.log.unshift(buyer.name + ' bid ' + fmt$(m.currentBid) + '!');
+
+        // Capped anti-snipe extension (+3s when <6s left, max 5 extensions)
+        if (m.timeLeft < 6 && (m.snipeBumps || 0) < 5) {
+          m.timeLeft += 3;
+          m.snipeBumps = (m.snipeBumps || 0) + 1;
+        }
+
+        const newPct = Math.round((m.currentBid / Math.max(1, m.appraised)) * 100);
+        m.log.unshift(buyer.name + ' bid ' + fmt$(m.currentBid) + ' (' + newPct + '%)!');
         if (m.log.length > 8) m.log.pop();
         bidChanged = true;
-        if (m.currentBid >= m.buyout && !S.god.hype100x) {
-          m.currentBid = m.buyout;
-          completeMarketSale(false);
-          return;
-        }
       }
+
       if (m.timeLeft <= 0) {
         completeMarketSale(false);
       } else if (currentTab === 'market') {
         const mt = document.getElementById('mkt-timer');
         if (mt) mt.textContent = m.timeLeft + 's LEFT';
         if (bidChanged) {
+          const st = getMarketStatusInfo(m);
           const mb = document.getElementById('mkt-bid');
           const mh = document.getElementById('mkt-high');
+          const mp = document.getElementById('mkt-pct');
+          const ms = document.getElementById('mkt-status');
+          const mbtn = document.getElementById('mkt-hammer');
           const ml = document.getElementById('mkt-log');
           if (mb) mb.textContent = fmt$(m.currentBid);
           if (mh) mh.textContent = m.highBidder;
+          if (mp) mp.textContent = st.pct + '%';
+          if (ms) { ms.textContent = st.label; ms.className = 'badge ' + st.cls; }
+          if (mbtn) { mbtn.disabled = false; mbtn.textContent = 'ACCEPT CURRENT BID (' + fmt$(m.currentBid) + ')'; }
           if (ml) ml.innerHTML = m.log.map(l => `<div style="padding:3px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('');
         }
       }
@@ -2539,7 +2734,7 @@
     setB('pt-foul', PT.bulbStage === -1 ? 'on-purple' : '');
   }
 
-  /* --- TAB 3: GARAGE & BUILD (100% MOBILE-FIRST CARDS) --- */
+  /* --- TAB 3: GARAGE & BUILD (MOBILE-FIRST CARDS) --- */
   function renderGarageTab() {
     const el = document.getElementById('tab-garage');
     const car = getActiveCar();
@@ -2564,23 +2759,23 @@
 
     el.innerHTML = `
       <div class="panel">
-        <div class="panel-title">MY GARAGE (${S.garage.length}/${S.bays} BAYS)</div>
+        <div class="panel-title">
+          MY GARAGE (${S.garage.length}/${S.bays} BAYS)
+          <span class="badge badge-cyan">${list.length} SHOWN</span>
+        </div>
         <div class="filter-grid">
           <select id="g-sort">
-            <option value="et" ${sortKey==='et'?'selected':''}>Sort: Best ET</option>
-            <option value="hp" ${sortKey==='hp'?'selected':''}>Sort: HP</option>
-            <option value="value" ${sortKey==='value'?'selected':''}>Sort: Value</option>
+            <option value="et" ${sortKey==='et'?'selected':''}>Sort: Best 1/4 ET</option>
+            <option value="hp" ${sortKey==='hp'?'selected':''}>Sort: Horsepower</option>
+            <option value="value" ${sortKey==='value'?'selected':''}>Sort: Market Value</option>
             <option value="cls" ${sortKey==='cls'?'selected':''}>Sort: Class</option>
-            <option value="cond" ${sortKey==='cond'?'selected':''}>Sort: Cond</option>
-            <option value="dt" ${sortKey==='dt'?'selected':''}>Sort: Drive</option>
+            <option value="cond" ${sortKey==='cond'?'selected':''}>Sort: Condition</option>
+            <option value="dt" ${sortKey==='dt'?'selected':''}>Sort: Drivetrain</option>
             <option value="name" ${sortKey==='name'?'selected':''}>Sort: Name</option>
           </select>
           <select id="g-fcls">
             <option value="ALL">Class: All</option>
-            <option value="JDM" ${S.ui.garageFilterCls==='JDM'?'selected':''}>JDM</option>
-            <option value="Porsche" ${S.ui.garageFilterCls==='Porsche'?'selected':''}>Porsche</option>
-            <option value="Audi" ${S.ui.garageFilterCls==='Audi'?'selected':''}>Audi</option>
-            <option value="Muscle" ${S.ui.garageFilterCls==='Muscle'?'selected':''}>Muscle</option>
+            ${CAR_CLASSES.map(cl => `<option value="${cl}" ${S.ui.garageFilterCls===cl?'selected':''}>${cl}</option>`).join('')}
           </select>
           <select id="g-fdt">
             <option value="ALL">Drive: All</option>
@@ -2589,34 +2784,33 @@
             <option value="FWD" ${S.ui.garageFilterDt==='FWD'?'selected':''}>FWD</option>
           </select>
         </div>
-
         <div class="card-grid">
           ${list.map(({ c, sp }) => {
-            const isActive = c.uid === S.activeCarUid;
+            const isAct = c.uid === S.activeCarUid;
             return `
-              <div class="t-card ${isActive ? 'active-card' : ''}">
+              <div class="t-card ${isAct ? 'active-card' : ''}">
                 <div class="t-card-head">
                   <div>
                     <div class="t-card-title">${sp.base.name}</div>
                     <div class="pill-row" style="margin-top:4px;">
                       <span class="badge">${sp.base.cls}</span>
                       <span class="badge badge-teal">${sp.base.dt}</span>
-                      <span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition} ${Math.round(c.engineHealth)}%</span>
                       ${c.bodyKit !== 'stock' ? `<span class="badge badge-cyan">${sp.kit.id.toUpperCase()}</span>` : ''}
                     </div>
                   </div>
+                  <span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition} ${Math.round(c.engineHealth)}%</span>
                 </div>
                 <div class="stat-grid-3">
                   <div class="stat-chip"><span class="k">POWER</span><span class="v text-cyan">${sp.hp.toLocaleString()} HP</span></div>
-                  <div class="stat-chip"><span class="k">WEIGHT</span><span class="v">${sp.weight} lb</span></div>
                   <div class="stat-chip"><span class="k">BEST ET</span><span class="v text-emerald">${c.bestEt ? c.bestEt.toFixed(3) + 's' : '--'}</span></div>
+                  <div class="stat-chip"><span class="k">VALUE</span><span class="v">${fmt$(sp.appraisedValue)}</span></div>
                 </div>
                 <div class="t-card-foot">
-                  <div class="mono"><span class="text-muted" style="font-size:10px;">VALUE</span> <strong class="text-emerald">${fmt$(sp.appraisedValue)}</strong></div>
-                  <button class="btn ${isActive ? 'btn-cyan' : ''}" data-sel-car="${c.uid}">${isActive ? 'ACTIVE CAR' : 'SELECT'}</button>
+                  <span class="mono text-muted" style="font-size:11px;">${sp.weight.toLocaleString()} lb · Cd ${sp.cd}</span>
+                  <button class="btn ${isAct ? 'btn-cyan' : ''}" data-sel-car="${c.uid}">${isAct ? 'ACTIVE CAR' : 'SELECT CAR'}</button>
                 </div>
               </div>`;
-          }).join('') || '<div class="text-muted mono">No vehicles match current filter.</div>'}
+          }).join('') || '<div class="text-muted mono">No cars match current filters.</div>'}
         </div>
       </div>
 
@@ -2626,26 +2820,27 @@
           <div class="panel-title">ACTIVE CHASSIS TELEMETRY</div>
           <div class="stat-kv"><span>Chassis</span><span class="text-cyan">${specs.base.name}</span></div>
           <div class="stat-kv"><span>Engine</span><span>${specs.swap.id==='stock'?specs.base.engine:specs.swap.name}</span></div>
-          <div class="stat-kv"><span>Wheel HP</span><span class="text-emerald">${specs.hp.toLocaleString()} WHP ${specs.nosHp ? '(+' + specs.nosHp + ' NOS)' : ''}</span></div>
+          <div class="stat-kv"><span>Wheel Horsepower</span><span class="text-emerald">${specs.hp.toLocaleString()} WHP${specs.nosHp ? ' (+' + specs.nosHp + ' NOS)' : ''}</span></div>
           <div class="stat-kv"><span>Peak Torque</span><span>${specs.peakTq.toLocaleString()} lb-ft</span></div>
           <div class="stat-kv"><span>Curb Weight</span><span>${specs.weight.toLocaleString()} lbs</span></div>
-          <div class="stat-kv"><span>Aero Drag (Cd)</span><span>${specs.cd} ${specs.hasChute ? '[CHUTE]' : ''}</span></div>
+          <div class="stat-kv"><span>Aero Drag (Cd)</span><span>${specs.cd}${specs.hasChute ? ' [CHUTE]' : ''}</span></div>
           <div class="stat-kv"><span>Redline</span><span>${specs.redline} RPM</span></div>
-          <div class="stat-kv"><span>Condition</span><span class="${car.condition==='Mint'?'text-emerald':'text-purple'}">${car.condition} (${Math.round(car.engineHealth)}%)</span></div>
-          <div class="stat-kv"><span>Appraised</span><span class="text-emerald">${fmt$(specs.appraisedValue)}</span></div>
+          <div class="stat-kv"><span>Stress (Eng / Drv)</span><span class="${specs.engineStress>18||specs.driveStress>25?'text-purple':'text-emerald'}">${specs.engineStress}% / ${specs.driveStress}%</span></div>
+          <div class="stat-kv"><span>Condition / Health</span><span class="${car.condition==='Mint'?'text-emerald':'text-purple'}">${car.condition} / ${Math.round(car.engineHealth)}%</span></div>
+          <div class="stat-kv"><span>Appraised Value</span><span class="text-emerald">${fmt$(specs.appraisedValue)}</span></div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
             ${discRepair > 0 ? `<button class="btn btn-emerald btn-block" id="btn-restore">RESTORE TO MINT (${fmt$(S.god.freeParts ? 0 : discRepair)})</button>` : ''}
             <button class="btn btn-teal btn-block" id="btn-dyno">RUN CHASSIS DYNO PULL (FREE)</button>
           </div>
-          ${car.dynoHp ? `<div class="callout">VERIFIED DYNO: <strong>${car.dynoHp.toLocaleString()} WHP</strong> @ ${Math.round(specs.redline * 0.92)} RPM</div>` : ''}
+          ${car.dynoHp ? `<div class="callout" style="margin-top:8px;">VERIFIED DYNO: <strong>${car.dynoHp.toLocaleString()} WHP</strong> @ ${Math.round(specs.redline * 0.92)} RPM | Peak TQ @ ${Math.round(specs.redline * 0.74)} RPM</div>` : ''}
         </div>
 
         <div class="panel">
           <div class="sub-tabs" id="g-subtabs">
             <button class="sub-btn ${S.ui.garageSub==='upgrades'?'active':''}" data-gsub="upgrades">14x25 UPGRADES</button>
-            <button class="sub-btn ${S.ui.garageSub==='swaps'?'active':''}" data-gsub="swaps">SWAPS &amp; PARTS</button>
+            <button class="sub-btn ${S.ui.garageSub==='swaps'?'active':''}" data-gsub="swaps">SWAPS &amp; DRIVETRAIN</button>
             <button class="sub-btn ${S.ui.garageSub==='kits'?'active':''}" data-gsub="kits">BODY KITS</button>
-            <button class="sub-btn ${S.ui.garageSub==='tune'?'active':''}" data-gsub="tune">TUNING</button>
+            <button class="sub-btn ${S.ui.garageSub==='tune'?'active':''}" data-gsub="tune">TUNING SLIDERS</button>
           </div>
           <div id="g-subcontent"></div>
         </div>
@@ -2669,7 +2864,7 @@
         car.engineHealth = 100;
         car.invested += cost;
         updateRegistry(car);
-        toast('Restored ' + specs.base.name + ' to Mint!', 'emerald');
+        toast('Restored ' + specs.base.name + ' to Mint condition!', 'emerald');
         saveState(); updateHud(); renderGarageTab();
       };
       document.getElementById('btn-dyno').onclick = () => {
@@ -2702,9 +2897,12 @@
             </div>
             <div class="mono text-emerald" style="font-size:11px;">Installed: ${getTierName(cat.id, tier)}</div>
             <div class="text-muted" style="font-size:11px;">${cat.desc}</div>
-            <button class="btn btn-block ${maxed ? '' : 'btn-cyan'}" data-upg="${cat.id}" ${maxed ? 'disabled' : ''}>
-              ${maxed ? 'TIER 25 MAXED' : 'UPGRADE TO T' + (tier + 1) + ' — ' + fmt$(cost)}
-            </button>
+            <div class="t-card-foot">
+              <span class="mono text-muted" style="font-size:11px;">${cat.unit}</span>
+              <button class="btn ${maxed ? '' : 'btn-cyan'}" data-upg="${cat.id}" ${maxed ? 'disabled' : ''}>
+                ${maxed ? 'MAXED' : 'UPGRADE ' + fmt$(cost)}
+              </button>
+            </div>
           </div>`;
       }).join('')}</div>`;
       box.querySelectorAll('[data-upg]').forEach(b => b.onclick = () => {
@@ -2721,23 +2919,24 @@
     } else if (sub === 'swaps') {
       const renderPartGroup = (title, items, field, curId) => `
         <div class="panel-title" style="margin-top:8px;">${title}</div>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
           ${items.map(it => {
             const cost = S.god.freeParts ? 0 : Math.round(it.cost * Math.max(0.5, 1 - S.crew.fab * 0.04));
             const owned = curId === it.id;
-            const detail = it.baseHp ? (it.baseHp + ' Base HP · ' + it.redline + ' RPM') :
-              (it.gears ? (it.gears + '-Speed · ' + (it.transbrake ? 'Transbrake' : 'Clutch') + ' · Max ' + it.maxTq + ' Tq') :
-              (it.maxTq ? ('Max ' + it.maxTq + ' lb-ft · ' + it.launchMult + 'x Launch') :
-              (it.hpBonus ? ('+' + Math.round((it.hpBonus - 1) * 100) + '% Power') : 'Factory Spec')));
+            const info = it.baseHp ? (it.baseHp + ' Base HP · ' + it.redline + ' RPM')
+              : (it.gears ? (it.gears + 'G · ' + (it.transbrake ? 'Transbrake' : 'Clutch') + ' · Max ' + it.maxTq + ' Tq')
+              : (it.maxTq ? ('Max ' + it.maxTq + ' lb-ft · ' + it.launchMult + 'x Launch')
+              : (it.hpBonus ? ('+' + Math.round((it.hpBonus - 1) * 100) + '% HP') : '')));
             return `
               <div class="t-card ${owned ? 'done-card' : ''}">
                 <div class="t-card-head">
-                  <div>
-                    <div class="t-card-title">${it.name}</div>
-                    <div class="mono text-muted" style="font-size:11px;margin-top:2px;">${detail}</div>
-                  </div>
+                  <div class="t-card-title">${it.name}</div>
+                  ${owned ? '<span class="badge badge-emerald">INSTALLED</span>' : ''}
+                </div>
+                <div class="t-card-foot">
+                  <span class="mono text-muted" style="font-size:11px;">${info}</span>
                   <button class="btn ${owned ? 'btn-emerald' : 'btn-cyan'}" data-part="${field}:${it.id}:${cost}" ${owned ? 'disabled' : ''}>
-                    ${owned ? 'INSTALLED' : fmt$(cost)}
+                    ${owned ? 'EQUIPPED' : fmt$(cost)}
                   </button>
                 </div>
               </div>`;
@@ -2774,12 +2973,15 @@
             <div class="stat-grid-3">
               <div class="stat-chip"><span class="k">WEIGHT</span><span class="v">${k.weightDelta >= 0 ? '+' : ''}${k.weightDelta} lb</span></div>
               <div class="stat-chip"><span class="k">AERO Cd</span><span class="v">${k.cdDelta >= 0 ? '+' : ''}${k.cdDelta}</span></div>
-              <div class="stat-chip"><span class="k">PRESTIGE</span><span class="v text-cyan">${k.prestige}x</span></div>
+              <div class="stat-chip"><span class="k">PRESTIGE</span><span class="v text-cyan">${k.prestige}x${k.chute ? ' +CHUTE' : ''}</span></div>
             </div>
             <div class="text-muted" style="font-size:11px;">${k.desc}</div>
-            <button class="btn btn-block ${owned ? 'btn-emerald' : 'btn-cyan'}" data-kit="${k.id}:${cost}" ${owned ? 'disabled' : ''}>
-              ${owned ? 'FITTED' : 'INSTALL KIT — ' + fmt$(cost)}
-            </button>
+            <div class="t-card-foot">
+              <span class="mono text-muted" style="font-size:11px;">${owned ? 'Currently Fitted' : 'Custom Bodywork'}</span>
+              <button class="btn ${owned ? 'btn-emerald' : 'btn-cyan'}" data-kit="${k.id}:${cost}" ${owned ? 'disabled' : ''}>
+                ${owned ? 'FITTED' : fmt$(cost)}
+              </button>
+            </div>
           </div>`;
       }).join('')}</div>`;
       box.querySelectorAll('[data-kit]').forEach(b => b.onclick = () => {
@@ -2797,65 +2999,63 @@
       const t = car.tune;
       box.innerHTML = `
         <div class="layout-2">
-          <div class="t-card">
-            <div>
-              <label>Final Drive Ratio: <strong class="text-cyan mono" id="lbl-fd">${t.finalDrive.toFixed(2)}</strong></label>
+          <div>
+            <div style="margin-bottom:8px;">
+              <label>Final Drive Ratio: <strong class="text-cyan mono" id="tn-fd-v">${t.finalDrive.toFixed(2)}</strong></label>
               <input type="range" id="tn-fd" min="2.40" max="5.20" step="0.05" value="${t.finalDrive}">
             </div>
-            <div>
-              <label>2-Step Launch RPM: <strong class="text-cyan mono" id="lbl-lrpm">${t.launchRpm} RPM</strong></label>
+            <div style="margin-bottom:8px;">
+              <label>2-Step Launch RPM: <strong class="text-cyan mono" id="tn-lrpm-v">${t.launchRpm} RPM</strong></label>
               <input type="range" id="tn-lrpm" min="2500" max="${Math.round(specs.redline * 0.85)}" step="100" value="${t.launchRpm}">
             </div>
-            <div>
-              <label>Target Boost PSI: <strong class="text-cyan mono" id="lbl-psi">${t.boostPsi} PSI</strong> (Safe: ${specs.maxSafePsi})</label>
+            <div style="margin-bottom:8px;">
+              <label>Target Boost PSI: <strong class="text-cyan mono" id="tn-psi-v">${t.boostPsi} PSI</strong> (Safe Max: ${specs.maxSafePsi})</label>
               <input type="range" id="tn-psi" min="6" max="${specs.maxSafePsi + 10}" step="1" value="${t.boostPsi}">
             </div>
-            <div>
-              <label>Tire Pressure: <strong class="text-cyan mono" id="lbl-tpsi">${t.tirePsi} PSI</strong></label>
+            <div style="margin-bottom:8px;">
+              <label>Tire Pressure: <strong class="text-cyan mono" id="tn-tpsi-v">${t.tirePsi} PSI</strong></label>
               <input type="range" id="tn-tpsi" min="8" max="36" step="1" value="${t.tirePsi}">
             </div>
-            <div>
-              <label>Nitrous Start Gear: <strong class="text-cyan mono" id="lbl-nosg">Gear ${t.nosStartGear}</strong></label>
+            <div style="margin-bottom:8px;">
+              <label>Nitrous Activation Gear: <strong class="text-cyan mono" id="tn-nosg-v">Gear ${t.nosStartGear}</strong></label>
               <input type="range" id="tn-nosg" min="1" max="${specs.trans.gears}" step="1" value="${t.nosStartGear}">
             </div>
           </div>
-          <div class="t-card">
+          <div>
             ${Array.from({ length: specs.trans.gears }, (_, i) => `
-              <div>
-                <label>Gear ${i + 1} Ratio: <strong class="text-emerald mono" id="lbl-g${i}">${(t.gears[i] || 1).toFixed(2)}</strong></label>
+              <div style="margin-bottom:6px;">
+                <label>Gear ${i + 1} Ratio: <strong class="text-emerald mono" id="tn-g-v-${i}">${(t.gears[i] || 1).toFixed(2)}</strong></label>
                 <input type="range" data-gidx="${i}" min="0.65" max="4.20" step="0.05" value="${t.gears[i] || 1}">
               </div>`).join('')}
-            <button class="btn btn-teal btn-block" id="tn-auto">AUTO-TUNE BASELINE</button>
+            <button class="btn btn-teal btn-block" id="tn-auto" style="margin-top:8px;">AUTO-TUNE BASELINE (CHASSIS TUNER)</button>
           </div>
         </div>
       `;
-      const bind = (id, lblId, fmtFn, fn) => {
+      const bindSlider = (id, labelId, fmtFn, setFn) => {
         const x = document.getElementById(id);
-        if (x) {
-          x.oninput = e => {
-            const v = parseFloat(e.target.value);
-            fn(v);
-            const l = document.getElementById(lblId);
-            if (l) l.textContent = fmtFn(v);
-            updateHud();
-          };
-          x.onchange = () => { saveState(); };
-        }
-      };
-      bind('tn-fd', 'lbl-fd', v => v.toFixed(2), v => t.finalDrive = v);
-      bind('tn-lrpm', 'lbl-lrpm', v => v + ' RPM', v => t.launchRpm = v);
-      bind('tn-psi', 'lbl-psi', v => v + ' PSI', v => t.boostPsi = v);
-      bind('tn-tpsi', 'lbl-tpsi', v => v + ' PSI', v => t.tirePsi = v);
-      bind('tn-nosg', 'lbl-nosg', v => 'Gear ' + v, v => t.nosStartGear = v);
-      box.querySelectorAll('[data-gidx]').forEach(inp => {
-        inp.oninput = e => {
-          const i = parseInt(inp.dataset.gidx, 10);
+        if (!x) return;
+        x.oninput = e => {
           const v = parseFloat(e.target.value);
-          t.gears[i] = v;
-          const l = document.getElementById('lbl-g' + i);
-          if (l) l.textContent = v.toFixed(2);
+          setFn(v);
+          const lbl = document.getElementById(labelId);
+          if (lbl) lbl.textContent = fmtFn(v);
+          saveState();
+          updateHud();
         };
-        inp.onchange = () => { saveState(); };
+      };
+      bindSlider('tn-fd', 'tn-fd-v', v => v.toFixed(2), v => { t.finalDrive = v; });
+      bindSlider('tn-lrpm', 'tn-lrpm-v', v => Math.round(v) + ' RPM', v => { t.launchRpm = Math.round(v); });
+      bindSlider('tn-psi', 'tn-psi-v', v => Math.round(v) + ' PSI', v => { t.boostPsi = Math.round(v); });
+      bindSlider('tn-tpsi', 'tn-tpsi-v', v => Math.round(v) + ' PSI', v => { t.tirePsi = Math.round(v); });
+      bindSlider('tn-nosg', 'tn-nosg-v', v => 'Gear ' + Math.round(v), v => { t.nosStartGear = Math.round(v); });
+
+      box.querySelectorAll('[data-gidx]').forEach(inp => inp.oninput = e => {
+        const idx = parseInt(inp.dataset.gidx, 10);
+        const v = parseFloat(e.target.value);
+        t.gears[idx] = v;
+        const lbl = document.getElementById('tn-g-v-' + idx);
+        if (lbl) lbl.textContent = v.toFixed(2);
+        saveState();
       });
       document.getElementById('tn-auto').onclick = () => {
         t.finalDrive = specs.trans.gears <= 3 ? 3.55 : 3.90;
@@ -2863,7 +3063,7 @@
         t.tirePsi = car.upgrades.tires >= 10 ? 11 : 18;
         t.launchRpm = Math.round(specs.redline * 0.62);
         toast('Baseline drag tune applied!', 'emerald');
-        saveState(); renderGarageTab();
+        saveState(); updateHud(); renderGarageTab();
       };
     }
   }
@@ -2871,12 +3071,12 @@
   /* --- TAB 4: SKILLS & SHOP --- */
   function renderSkillsTab() {
     const el = document.getElementById('tab-skills');
-    const bayCost = S.god.freeParts ? 0 : Math.round(15000 * Math.pow(1.26, Math.max(0, S.bays - 4)));
+    const bayCost = S.god.freeParts ? 0 : Math.round(15000 * Math.pow(1.14, Math.max(0, S.bays - 4)));
 
     el.innerHTML = `
       <div class="layout-2">
         <div class="panel">
-          <div class="panel-title">SKILL TREES (6 x 25 TIERS)</div>
+          <div class="panel-title">DRIVER, TUNER &amp; HUSTLER SKILLS (6 x 25)</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             ${SKILL_CATEGORIES.map(sk => {
               const lvl = S.skills[sk.id] || 0;
@@ -2889,9 +3089,12 @@
                     <span class="badge badge-emerald">T${lvl}/25</span>
                   </div>
                   <div class="text-muted" style="font-size:11px;">${sk.desc}</div>
-                  <button class="btn btn-block ${maxed ? '' : 'btn-cyan'}" data-sk="${sk.id}" ${maxed ? 'disabled' : ''}>
-                    ${maxed ? 'MAXED' : 'TRAIN T' + (lvl + 1) + ' — ' + fmt$(cost)}
-                  </button>
+                  <div class="t-card-foot">
+                    <span class="mono text-muted" style="font-size:11px;">${maxed ? 'Mastered' : 'Permanent Skill'}</span>
+                    <button class="btn ${maxed ? '' : 'btn-cyan'}" data-sk="${sk.id}" ${maxed ? 'disabled' : ''}>
+                      ${maxed ? 'MAX' : 'TRAIN ' + fmt$(cost)}
+                    </button>
+                  </div>
                 </div>`;
             }).join('')}
           </div>
@@ -2899,14 +3102,14 @@
 
         <div>
           <div class="panel">
-            <div class="panel-title">SHOP COMPOUND (${S.bays}/30 BAYS)</div>
-            <p class="text-silver" style="margin:0 0 10px;font-size:12px;">Expand from your 4-Bay Starter Shop up to a 30-Bay Pro-Mod Compound to hoard impound steals and collect all 30 chassis.</p>
+            <div class="panel-title">SHOP COMPOUND (${S.bays}/${MAX_BAYS} BAYS)</div>
+            <p class="text-silver" style="margin:0 0 10px;font-size:12px;">Start with 4 garage bays and expand up to a ${MAX_BAYS}-Bay Pro-Mod Compound to hoard auction steals and collect every chassis.</p>
             <div class="bar-wrap" style="margin-bottom:10px;">
-              <div class="bar-fill emerald" style="width:${(S.bays/30)*100}%"></div>
-              <div class="bar-label"><span>CAPACITY</span><span>${S.bays} / 30 BAYS</span></div>
+              <div class="bar-fill emerald" style="width:${(S.bays / MAX_BAYS) * 100}%"></div>
+              <div class="bar-label"><span>CAPACITY</span><span>${S.bays} / ${MAX_BAYS} BAYS</span></div>
             </div>
-            <button class="btn btn-emerald btn-block" id="btn-buy-bay" ${S.bays>=30?'disabled':''}>
-              ${S.bays>=30 ? '30-BAY COMPOUND MAXED' : 'ADD GARAGE BAY (+1) — ' + fmt$(bayCost)}
+            <button class="btn btn-emerald btn-block" id="btn-buy-bay" ${S.bays >= MAX_BAYS ? 'disabled' : ''}>
+              ${S.bays >= MAX_BAYS ? MAX_BAYS + '-BAY COMPOUND MAXED' : 'ADD GARAGE BAY (+1) — ' + fmt$(bayCost)}
             </button>
           </div>
 
@@ -2924,9 +3127,12 @@
                       <span class="badge badge-cyan">LVL ${lvl}/${cr.maxLvl}</span>
                     </div>
                     <div class="text-muted" style="font-size:11px;">${cr.role}</div>
-                    <button class="btn btn-block ${maxed ? '' : 'btn-teal'}" data-crew="${cr.id}" ${maxed ? 'disabled' : ''}>
-                      ${maxed ? 'MAX LEVEL' : 'UPGRADE — ' + fmt$(cost)}
-                    </button>
+                    <div class="t-card-foot">
+                      <span class="mono text-muted" style="font-size:11px;">Shop Specialist</span>
+                      <button class="btn ${maxed ? '' : 'btn-teal'}" data-crew="${cr.id}" ${maxed ? 'disabled' : ''}>
+                        ${maxed ? 'MAX' : fmt$(cost)}
+                      </button>
+                    </div>
                   </div>`;
               }).join('')}
             </div>
@@ -2934,7 +3140,7 @@
 
           <div class="panel">
             <div class="panel-title">DYNASTY PRESTIGE <span class="badge badge-purple">TIER ${S.prestige + 1}</span></div>
-            <p class="text-muted" style="font-size:12px;margin:0 0 10px;">Conquer all 50 Ladder Rivals to Prestige: resets Ladder &amp; Cash for a permanent <strong>+35% Cash &amp; Flip Multiplier</strong> while keeping Registry, Records, and Achievements.</p>
+            <p class="text-muted" style="font-size:12px;margin:0 0 8px;">Conquer all 50 Ladder Rivals to Prestige: resets Ladder &amp; Cash for a permanent <strong>+35% Cash &amp; Flip Multiplier</strong> while keeping your Registry, Records, and Achievements.</p>
             <button class="btn btn-purple btn-block" id="btn-prestige" ${S.ladderRank <= 50 ? 'disabled' : ''}>
               ${S.ladderRank <= 50 ? 'CONQUER ALL 50 RIVALS TO UNLOCK' : 'ASCEND TO DYNASTY TIER ' + (S.prestige + 2)}
             </button>
@@ -2946,13 +3152,14 @@
     el.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
       const sk = SKILL_CATEGORIES.find(x => x.id === b.dataset.sk);
       const lvl = S.skills[sk.id] || 0;
+      if (lvl >= 25) return;
       const cost = getCost(sk.baseCost, sk.growth, lvl, false);
       if (!spendCash(cost)) return;
       S.skills[sk.id] = lvl + 1;
       saveState(); updateHud(); renderSkillsTab();
     });
     document.getElementById('btn-buy-bay').onclick = () => {
-      if (S.bays >= 30 || !spendCash(bayCost)) return;
+      if (S.bays >= MAX_BAYS || !spendCash(bayCost)) return;
       S.bays++;
       toast('Expanded shop to ' + S.bays + ' bays!', 'emerald');
       saveState(); updateHud(); renderSkillsTab();
@@ -2960,6 +3167,7 @@
     el.querySelectorAll('[data-crew]').forEach(b => b.onclick = () => {
       const cr = CREW_DB.find(x => x.id === b.dataset.crew);
       const lvl = S.crew[cr.id] || 0;
+      if (lvl >= cr.maxLvl) return;
       const cost = S.god.freeParts ? 0 : Math.round(cr.baseCost * Math.pow(1.65, lvl));
       if (!spendCash(cost)) return;
       S.crew[cr.id] = lvl + 1;
@@ -2976,36 +3184,31 @@
     };
   }
 
-  /* --- TAB 5: POLICE IMPOUND (STRAIGHT BUYOUT CARDS, ~30s LIVE TIMERS) --- */
+  /* --- TAB 5: POLICE IMPOUND (STRAIGHT BUYOUT CARDS, 25-35s LIVE TIMERS) --- */
   function renderImpoundTab() {
     if (!S.impoundLots.length) refreshImpoundLots(false);
-    S.impoundLots.forEach(lot => {
-      if (lot.price === undefined) lot.price = Math.max(150, Math.round(lot.cleanValue * (1 - (lot.discountPct || 35) / 100)));
-      if (lot.timeLeft > 35 || lot.timeLeft <= 0) lot.timeLeft = 25 + Math.floor(Math.random() * 11);
-    });
-
     const el = document.getElementById('tab-impound');
     const appraiseLvl = S.skills.sk_appraise;
 
     el.innerHTML = `
       <div class="panel">
         <div class="panel-title">
-          POLICE IMPOUND (33%–99% OFF)
-          <div class="pill-row">
-            <button class="btn btn-teal" id="imp-week">+1 WEEK</button>
-            <button class="btn btn-cyan" id="imp-refresh">REFRESH ($1,500)</button>
-          </div>
+          POLICE IMPOUND (STRAIGHT BUYOUTS)
+          <span class="badge badge-emerald">BAYS ${S.garage.length}/${S.bays}</span>
         </div>
         <p class="text-muted" style="margin:0 0 10px;font-size:12px;">
-          Straight fixed buyout prices — no bidding. Lots rotate every <strong>25–35s</strong>. Watch for pulsing Royal Purple <em>Evidence Locker</em> drops (up to 99% off). Appraiser Eye: <strong>T${appraiseLvl}</strong>.
+          Fixed buyout prices from <strong>33% to 99% off</strong> clean market value. Lots rotate every 25–35 seconds. Train <strong>Impound Appraiser Eye (T${appraiseLvl})</strong> to reveal condition and hidden parts.
         </p>
-
+        <div class="stat-grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-teal btn-block" id="imp-week">ADVANCE WEEK (+1 WK)</button>
+          <button class="btn btn-cyan btn-block" id="imp-refresh">REFRESH LOTS ($1,500)</button>
+        </div>
         <div class="card-grid">
           ${S.impoundLots.map(lot => {
             const isRare = lot.discountPct >= 90;
             const intel = appraiseLvl >= 3
-              ? `${lot.condition}` + (lot.hiddenKit && lot.hiddenKit !== 'stock' ? ` + ${lot.hiddenKit.toUpperCase()}` : '') + (lot.hiddenTier ? ` + T${lot.hiddenTier}` : '')
-              : (appraiseLvl >= 1 ? lot.condition : 'HIDDEN (Need Appraiser T1)');
+              ? `${lot.condition}` + (lot.hiddenKit !== 'stock' ? ` + ${lot.hiddenKit.toUpperCase()} KIT` : '') + (lot.hiddenTier ? ` + T${lot.hiddenTier} PARTS` : '')
+              : (appraiseLvl >= 1 ? lot.condition : 'UNKNOWN (Need Appraiser T1)');
             const canAfford = S.god.infiniteCash || S.cash >= lot.price;
             const hasBay = S.garage.length < S.bays;
             return `
@@ -3018,24 +3221,17 @@
                       <span class="badge">${lot.cls} · ${lot.dt}</span>
                     </div>
                   </div>
-                  <span class="badge ${lot.timeLeft <= 8 ? 'badge-purple pulse-purple' : 'badge-cyan'}" data-lot-timer="${lot.id}">${lot.timeLeft}s</span>
+                  <span id="lot-t-${lot.id}" class="badge ${lot.timeLeft <= 8 ? 'badge-purple pulse-purple' : 'badge-cyan'}">${lot.timeLeft}s</span>
                 </div>
-
-                <div class="stat-grid-2">
+                <div class="stat-grid-3">
+                  <div class="stat-chip"><span class="k">BUYOUT</span><span class="v text-cyan">${fmt$(lot.price)}</span></div>
                   <div class="stat-chip"><span class="k">DISCOUNT</span><span class="v ${isRare ? 'text-purple' : 'text-emerald'}">${lot.discountPct}% OFF</span></div>
-                  <div class="stat-chip"><span class="k">CLEAN VALUE</span><span class="v">${fmt$(lot.cleanValue)}</span></div>
+                  <div class="stat-chip"><span class="k">CLEAN VAL</span><span class="v">${fmt$(lot.cleanValue)}</span></div>
                 </div>
-                <div class="stat-kv"><span>Intel / Cond</span><span>${intel}</span></div>
-
-                <div class="t-card-foot">
-                  <div>
-                    <div class="text-muted mono" style="font-size:10px;">STRAIGHT BUYOUT</div>
-                    <div class="mono text-cyan bold" style="font-size:17px;">${fmt$(lot.price)}</div>
-                  </div>
-                  <button class="btn ${isRare ? 'btn-purple' : 'btn-emerald'}" data-buy-lot="${lot.id}" ${(!canAfford || !hasBay) ? 'disabled' : ''}>
-                    ${!hasBay ? 'GARAGE FULL' : (!canAfford ? 'NEED CASH' : 'BUY AUCTION')}
-                  </button>
-                </div>
+                <div class="mono text-muted" style="font-size:11px;">INTEL: <span class="text-silver">${intel}</span></div>
+                <button class="btn ${isRare ? 'btn-purple' : 'btn-emerald'} btn-block" data-buy-lot="${lot.id}" ${(!canAfford || !hasBay) ? 'disabled' : ''}>
+                  ${!hasBay ? 'GARAGE FULL' : (!canAfford ? 'NEED ' + fmt$(lot.price) : 'BUY AUCTION — ' + fmt$(lot.price))}
+                </button>
               </div>`;
           }).join('')}
         </div>
@@ -3047,42 +3243,54 @@
     el.querySelectorAll('[data-buy-lot]').forEach(b => b.onclick = () => buyImpoundLot(b.dataset.buyLot));
   }
 
-  /* --- TAB 6: UNDERGROUND MARKET (SELLING / FLIPPING ONLY — CARDS) --- */
+  /* --- TAB 6: UNDERGROUND MARKET (NO BUYOUTS, UP TO 1000% WHALE CAP) --- */
   function renderMarketTab() {
     const el = document.getElementById('tab-market');
     const trend = getTrend();
     const m = S.marketListing;
 
+    let liveHtml = '';
+    if (m) {
+      const st = getMarketStatusInfo(m);
+      liveHtml = `
+        <div class="t-card active-card" style="margin-bottom:10px;">
+          <div class="t-card-head">
+            <div>
+              <div class="t-card-title">LIVE CONSIGNMENT: ${m.carName}</div>
+              <div class="pill-row" style="margin-top:4px;">
+                <span id="mkt-status" class="badge ${st.cls}">${st.label}</span>
+                <span class="badge">NO BUYOUT · 1000% WHALE CAP</span>
+              </div>
+            </div>
+            <span id="mkt-timer" class="badge badge-purple">${m.timeLeft}s LEFT</span>
+          </div>
+          <div class="stat-grid-3">
+            <div class="stat-chip"><span class="k">CURRENT BID</span><span class="v text-emerald" id="mkt-bid">${fmt$(m.currentBid)}</span></div>
+            <div class="stat-chip"><span class="k">% APPRAISED</span><span class="v text-cyan" id="mkt-pct">${st.pct}%</span></div>
+            <div class="stat-chip"><span class="k">HIGH BIDDER</span><span class="v" id="mkt-high">${m.highBidder}</span></div>
+          </div>
+          <div id="mkt-log" class="mono" style="font-size:11px;max-height:150px;overflow-y:auto;">
+            ${m.log.map(l => `<div style="padding:3px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn btn-emerald btn-block" id="mkt-hammer" ${m.bidsCount === 0 ? 'disabled' : ''}>
+              ${m.bidsCount === 0 ? 'WAITING FOR OPENING BID...' : 'ACCEPT CURRENT BID (' + fmt$(m.currentBid) + ')'}
+            </button>
+            ${S.god.hype100x ? `<button class="btn btn-purple btn-block" id="mkt-godsell">⚡ INSTANT WHALE SELL</button>` : ''}
+          </div>
+        </div>`;
+    }
+
     el.innerHTML = `
       <div class="panel">
         <div class="panel-title">
-          UNDERGROUND MARKET (SELL &amp; FLIP)
+          UNDERGROUND MARKET (SELLING ONLY)
           <span class="badge badge-emerald">${trend.name}</span>
         </div>
         <p class="text-muted" style="margin:0 0 10px;font-size:12px;">
-          ${trend.desc} Restore cars to Mint, fit Brand-Synergy Body Kits, and attach a <strong>Verified 1/4-Mile Time Slip</strong> to trigger whale bidding wars.
+          ${trend.desc} <strong>No buyouts:</strong> standard auctions climb 110%–200%, Bid Wars hit 300%–500%, Frenzies hit 500%–800%, and Ultra-Rare Whales can push all the way to the <strong>1000% hard cap</strong>.
         </p>
-
-        ${m ? `
-          <div class="t-card active-card">
-            <div class="t-card-head">
-              <div class="t-card-title">LIVE FLOOR: ${m.carName}</div>
-              <span class="badge badge-purple" id="mkt-timer">${m.timeLeft}s LEFT</span>
-            </div>
-            <div class="stat-grid-3">
-              <div class="stat-chip"><span class="k">CURRENT BID</span><span class="v text-emerald" id="mkt-bid">${fmt$(m.currentBid)}</span></div>
-              <div class="stat-chip"><span class="k">BUYER</span><span class="v text-cyan" id="mkt-high">${m.highBidder}</span></div>
-              <div class="stat-chip"><span class="k">BUYOUT</span><span class="v">${fmt$(m.buyout)}</span></div>
-            </div>
-            <div class="mono" id="mkt-log" style="font-size:11px;">
-              ${m.log.map(l => `<div style="padding:3px 0;border-bottom:1px solid var(--bg-2);">${l}</div>`).join('')}
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <button class="btn btn-emerald btn-block" id="mkt-hammer">ACCEPT CURRENT BID NOW</button>
-              ${S.god.hype100x ? `<button class="btn btn-purple btn-block" id="mkt-godsell">⚡ INSTANT WHALE SELL</button>` : ''}
-            </div>
-          </div>
-        ` : `
+        ${m ? liveHtml : `
           <div class="card-grid">
             ${S.garage.map(c => {
               const sp = calcCarSpecs(c);
@@ -3094,25 +3302,25 @@
                     <span class="badge ${c.condition==='Mint'?'badge-emerald':'badge-purple'}">${c.condition}</span>
                   </div>
                   <div class="pill-row">
-                    <span class="badge">${sp.kit.id.toUpperCase()}</span>
+                    <span class="badge">${sp.base.cls}</span>
+                    <span class="badge badge-cyan">${sp.kit.id.toUpperCase()}</span>
                     ${sp.hasSynergy ? '<span class="badge badge-emerald">SYNERGY +42%</span>' : ''}
-                    ${c.verifiedSlip ? `<span class="badge badge-cyan">SLIP ${c.verifiedSlip.et.toFixed(3)}s</span>` : '<span class="badge">NO SLIP</span>'}
+                    ${c.verifiedSlip ? `<span class="badge badge-teal">SLIP ${c.verifiedSlip.et.toFixed(3)}s</span>` : ''}
                   </div>
                   <div class="stat-grid-2">
                     <div class="stat-chip"><span class="k">APPRAISED</span><span class="v text-emerald">${fmt$(sp.appraisedValue)}</span></div>
-                    <div class="stat-chip"><span class="k">POWER</span><span class="v text-cyan">${sp.hp.toLocaleString()} HP</span></div>
+                    <div class="stat-chip"><span class="k">1000% CAP</span><span class="v text-purple">${fmt$(sp.appraisedValue * 10)}</span></div>
                   </div>
                   <div>
                     <label>Starting Bid (Default 85%)</label>
-                    <input type="number" id="sb-${c.uid}" value="${defStart}">
+                    <input type="number" id="sb-${c.uid}" value="${defStart}" min="500" step="500">
                   </div>
                   <button class="btn btn-cyan btn-block" data-list="${c.uid}" ${S.garage.length <= 1 ? 'disabled' : ''}>
-                    ${S.garage.length <= 1 ? 'KEEP AT LEAST 1 CAR' : 'LIST ON UNDERGROUND FLOOR'}
+                    ${S.garage.length <= 1 ? 'KEEP AT LEAST 1 CAR' : 'LIST ON AUCTION FLOOR'}
                   </button>
                 </div>`;
             }).join('')}
-          </div>
-        `}
+          </div>`}
       </div>
     `;
 
@@ -3124,28 +3332,33 @@
       el.querySelectorAll('[data-list]').forEach(b => b.onclick = () => {
         const uid = b.dataset.list;
         const val = document.getElementById('sb-' + uid).value;
-        listCarOnMarket(uid, val, Math.round(Number(val) * 1.65));
+        listCarOnMarket(uid, val);
       });
     }
   }
 
-  /* --- TAB 7: LADDER, RECORDS, ACHIEVEMENTS & 30-CHASSIS REGISTRY (ALL CARDS) --- */
+  /* --- TAB 7: LADDER, RECORDS, ACHIEVEMENTS & 100-CHASSIS REGISTRY --- */
   function renderLadderTab() {
     const el = document.getElementById('tab-ladder');
-    const sub = S.ui.ladderSub || 'rivals';
     const rec = S.records;
+    const lSub = S.ui.ladderSub || 'rivals';
+    const regCls = S.ui.registryFilterCls || 'ALL';
+    const regList = regCls === 'ALL' ? CARS_DB : CARS_DB.filter(c => c.cls === regCls);
 
     el.innerHTML = `
       <div class="panel">
-        <div class="panel-title">PROGRESSION &amp; RECORDS <span class="badge badge-cyan">RANK ${Math.min(50, S.ladderRank)}/50</span></div>
+        <div class="panel-title">
+          CAREER PROGRESSION
+          <span class="badge badge-cyan">RANK ${Math.min(50, S.ladderRank)}/50 · REG ${Object.keys(S.registry).length}/${CARS_DB.length}</span>
+        </div>
         <div class="sub-tabs">
-          <button class="sub-btn ${sub==='rivals'?'active':''}" data-lsub="rivals">50-RIVAL LADDER</button>
-          <button class="sub-btn ${sub==='records'?'active':''}" data-lsub="records">CLASS RECORDS</button>
-          <button class="sub-btn ${sub==='registry'?'active':''}" data-lsub="registry">30-CHASSIS REGISTRY (${Object.keys(S.registry).length}/30)</button>
-          <button class="sub-btn ${sub==='ach'?'active':''}" data-lsub="ach">ACHIEVEMENTS (${S.achievements.length}/${ACHIEVEMENTS_DB.length})</button>
+          <button class="sub-btn ${lSub==='rivals'?'active':''}" data-lsub="rivals">50-RIVAL LADDER</button>
+          <button class="sub-btn ${lSub==='records'?'active':''}" data-lsub="records">CLASS RECORDS</button>
+          <button class="sub-btn ${lSub==='achieve'?'active':''}" data-lsub="achieve">ACHIEVEMENTS (${S.achievements.length}/${ACHIEVEMENTS_DB.length})</button>
+          <button class="sub-btn ${lSub==='registry'?'active':''}" data-lsub="registry">100-CAR REGISTRY</button>
         </div>
 
-        ${sub === 'rivals' ? `
+        ${lSub === 'rivals' ? `
           <div class="scroll-list">
             ${RIVALS.map(r => {
               const beaten = S.ladderRank > r.rank;
@@ -3154,79 +3367,74 @@
                 <div class="t-card ${current ? 'active-card' : (beaten ? 'done-card' : '')}">
                   <div class="t-card-head">
                     <div>
-                      <div class="t-card-title ${r.isBoss ? 'text-purple' : ''}">#${r.rank} · ${r.name}</div>
-                      <div class="mono text-muted" style="font-size:11px;">${r.carName}</div>
+                      <div class="t-card-title ${r.isBoss ? 'text-purple' : ''}">#${r.rank} ${r.name}</div>
+                      <div class="mono text-muted" style="font-size:11px;">${r.leagueName} · ${r.carName}</div>
                     </div>
-                    <span class="badge ${r.isBoss ? 'badge-purple' : 'badge-teal'}">${r.leagueName}</span>
+                    ${beaten ? '<span class="badge badge-emerald">DEFEATED</span>' : (current ? '<span class="badge badge-cyan">NEXT</span>' : '<span class="badge">LOCKED</span>')}
                   </div>
                   <div class="stat-grid-3">
                     <div class="stat-chip"><span class="k">EST ET</span><span class="v text-cyan">${r.targetEt.toFixed(3)}s</span></div>
                     <div class="stat-chip"><span class="k">TRAP</span><span class="v">${r.trapMph} MPH</span></div>
                     <div class="stat-chip"><span class="k">PURSE</span><span class="v text-emerald">${fmt$(r.purse)}</span></div>
                   </div>
-                  ${current ? `<button class="btn btn-cyan btn-block" data-go-ladder="1">RACE RIVAL #${r.rank}</button>` :
-                    `<div class="mono" style="font-size:11px;text-align:right;">${beaten ? '<span class="badge badge-emerald">DEFEATED</span>' : '<span class="badge">LOCKED</span>'}</div>`}
+                  ${current ? `<button class="btn btn-cyan btn-block" data-go-ladder="1">RACE #${r.rank} ON DRAG STRIP</button>` : ''}
                 </div>`;
             }).join('')}
-          </div>
-        ` : ''}
+          </div>` : ''}
 
-        ${sub === 'records' ? `
-          <div class="card-grid">
-            <div class="t-card"><div class="stat-kv"><span>Fastest Overall</span><span class="text-emerald">${rec.overall.et < 999 ? rec.overall.et.toFixed(3) + 's @ ' + rec.overall.mph : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.overall.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Highest Trap Speed</span><span class="text-cyan">${rec.trap.mph > 0 ? rec.trap.mph + ' MPH' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.trap.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Best 60-Foot</span><span class="text-cyan">${rec.sixty.t < 999 ? rec.sixty.t.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.sixty.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest RWD</span><span>${rec.rwd.et < 999 ? rec.rwd.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.rwd.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest AWD</span><span>${rec.awd.et < 999 ? rec.awd.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.awd.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest FWD</span><span>${rec.fwd.et < 999 ? rec.fwd.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.fwd.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest Wagon</span><span>${rec.wagon.et < 999 ? rec.wagon.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.wagon.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest 4-Cyl</span><span>${rec.c4.et < 999 ? rec.c4.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.c4.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest Rotor</span><span>${rec.rotor.et < 999 ? rec.rotor.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.rotor.car}</div></div>
-            <div class="t-card"><div class="stat-kv"><span>Fastest V8</span><span>${rec.v8.et < 999 ? rec.v8.et.toFixed(3) + 's' : '--'}</span></div><div class="mono text-muted" style="font-size:11px;">${rec.v8.car}</div></div>
-          </div>
-        ` : ''}
+        ${lSub === 'records' ? `
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="stat-kv"><span>Fastest Overall</span><span class="text-emerald">${rec.overall.et < 999 ? rec.overall.et.toFixed(3) + 's @ ' + rec.overall.mph + ' (' + rec.overall.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest RWD</span><span>${rec.rwd.et < 999 ? rec.rwd.et.toFixed(3) + 's (' + rec.rwd.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest AWD</span><span>${rec.awd.et < 999 ? rec.awd.et.toFixed(3) + 's (' + rec.awd.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest FWD</span><span>${rec.fwd.et < 999 ? rec.fwd.et.toFixed(3) + 's (' + rec.fwd.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest Wagon</span><span>${rec.wagon.et < 999 ? rec.wagon.et.toFixed(3) + 's (' + rec.wagon.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest 4-Cyl</span><span>${rec.c4.et < 999 ? rec.c4.et.toFixed(3) + 's (' + rec.c4.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest Rotor</span><span>${rec.rotor.et < 999 ? rec.rotor.et.toFixed(3) + 's (' + rec.rotor.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Fastest V8</span><span>${rec.v8.et < 999 ? rec.v8.et.toFixed(3) + 's (' + rec.v8.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Highest Trap Speed</span><span class="text-cyan">${rec.trap.mph > 0 ? rec.trap.mph + ' MPH (' + rec.trap.car + ')' : '--'}</span></div>
+            <div class="stat-kv"><span>Best 60-Foot</span><span class="text-cyan">${rec.sixty.t < 999 ? rec.sixty.t.toFixed(3) + 's (' + rec.sixty.car + ')' : '--'}</span></div>
+          </div>` : ''}
 
-        ${sub === 'registry' ? `
-          <div class="card-grid">
-            ${CARS_DB.map(c => {
-              const r = S.registry[c.id] || {};
-              const chip = (lbl, ok) => `<span class="badge ${ok ? 'badge-emerald' : ''}">${lbl}</span>`;
-              return `
-                <div class="t-card ${r.owned ? 'done-card' : ''}">
-                  <div class="t-card-head">
-                    <div class="t-card-title">${c.name}</div>
-                    <span class="badge badge-teal">${c.cls} · ${c.dt}</span>
-                  </div>
-                  <div class="pill-row">
-                    ${chip('OWNED', r.owned)}
-                    ${chip('MINT', r.restored)}
-                    ${chip('KITTED', r.kitted)}
-                    ${chip('9s', r.c9)}
-                    ${chip('8s', r.c8)}
-                    ${chip('7s', r.c7)}
-                    ${chip('6s', r.c6)}
-                    ${chip('5s', r.c5)}
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>
-        ` : ''}
-
-        ${sub === 'ach' ? `
-          <div class="card-grid">
+        ${lSub === 'achieve' ? `
+          <div class="scroll-list">
             ${ACHIEVEMENTS_DB.map(a => {
               const got = S.achievements.includes(a.id);
               return `
                 <div class="t-card ${got ? 'done-card' : ''}">
                   <div class="t-card-head">
-                    <div class="t-card-title ${got ? 'text-emerald' : ''}">${a.name}</div>
+                    <div class="t-card-title ${got ? 'text-emerald' : 'text-muted'}">${a.name}</div>
                     <span class="badge ${got ? 'badge-emerald' : ''}">${a.bonus}</span>
                   </div>
-                  <div class="text-muted" style="font-size:12px;">${a.desc}</div>
+                  <div class="text-muted" style="font-size:11px;">${a.desc}</div>
                 </div>`;
             }).join('')}
+          </div>` : ''}
+
+        ${lSub === 'registry' ? `
+          <div style="margin-bottom:10px;">
+            <select id="reg-fcls">
+              <option value="ALL" ${regCls==='ALL'?'selected':''}>All Classes (${CARS_DB.length} Cars)</option>
+              ${CAR_CLASSES.map(cl => `<option value="${cl}" ${regCls===cl?'selected':''}>${cl} (20 Cars)</option>`).join('')}
+            </select>
           </div>
-        ` : ''}
+          <div class="scroll-list">
+            ${regList.map(c => {
+              const r = S.registry[c.id] || {};
+              const tag = (lbl, ok) => `<span class="badge ${ok ? 'badge-emerald' : ''}">${lbl}</span>`;
+              return `
+                <div class="t-card ${r.owned ? 'done-card' : ''}">
+                  <div class="t-card-head">
+                    <div class="t-card-title">${c.name}</div>
+                    <span class="badge">${c.cls} · ${c.dt}</span>
+                  </div>
+                  <div class="pill-row">
+                    ${tag('OWN', r.owned)}${tag('MINT', r.restored)}${tag('KIT', r.kitted)}
+                    ${tag('9s', r.c9)}${tag('8s', r.c8)}${tag('7s', r.c7)}${tag('6s', r.c6)}${tag('5s', r.c5)}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>` : ''}
       </div>
     `;
 
@@ -3234,6 +3442,8 @@
       S.ui.ladderSub = b.dataset.lsub;
       renderLadderTab();
     });
+    const rf = document.getElementById('reg-fcls');
+    if (rf) rf.onchange = e => { S.ui.registryFilterCls = e.target.value; renderLadderTab(); };
     el.querySelectorAll('[data-go-ladder]').forEach(b => b.onclick = () => {
       S.ui.raceMode = 'ladder';
       switchTab('strip');
@@ -3244,79 +3454,79 @@
   const MANUAL_CHAPTERS = [
     {
       title: '1. The 1320 Basics',
-      body: `<h3>Welcome to the 1320</h3>
-      <p>Drag racing is 1,320 feet of controlled violence. Two beams govern the starting line: <strong>Pre-Stage</strong> (7 inches before the line) and <strong>Stage</strong> (you're on the starting line and live).</p>
+      body: `<h3>Welcome to DEAD HOOK</h3>
+      <p>Drag racing is 1,320 feet of controlled violence. Two beams govern the starting line: <strong>Pre-Stage</strong> (7 inches before the line) and <strong>Stage</strong> (you are on the line and live).</p>
       <h3>.400 Pro Tree vs .500 Sportsman Tree</h3>
       <ul>
         <li><strong>.400 Pro Tree:</strong> All three cyan countdown bulbs flash simultaneously. Green hits 0.400s later.</li>
         <li><strong>.500 Sportsman Tree:</strong> Each cyan bulb drops sequentially 0.500s apart, then Green 0.500s after the bottom bulb.</li>
       </ul>
-      <div class="callout">RULE #1: Reaction Time (R/T) NEVER changes your Elapsed Time (ET). Your ET clock doesn't start until your front tire breaks the stage beam.</div>`
+      <div class="callout">RULE #1: Reaction Time (R/T) NEVER changes your Elapsed Time (ET). Your ET clock starts when your front tire breaks the stage beam—but first to the stripe wins.</div>`
     },
     {
-      title: '2. Practice Tree & Delay Boxes',
+      title: '2. Practice Tree & Delay Box',
       body: `<h3>Zero-Cost Starting Line Mastery</h3>
-      <p>Every hit in the <strong>PRACTICE TREE</strong> tab feeds live XP directly into your <strong>Tree Reaction &amp; Staging</strong> skill tree.</p>
+      <p>Every hit in the <strong>PRACTICE TREE</strong> tab feeds XP directly into your <strong>Tree Reaction &amp; Staging</strong> skill. No fuel burned, no broken axles.</p>
       <h3>Rollout &amp; Delay Boxes</h3>
-      <p>Rollout (0.055s–0.400s) is the time between releasing the transbrake and your front tire clearing the stage beam. On a .500 Sportsman Top-Bulb tree, leave off the first cyan bulb and use the Delay Box +/- .005s bumps to dial .000 lights.</p>`
+      <p>Sync Rollout to your active car to train real launch muscle memory. On a .500 Sportsman Top-Bulb tree, leave off the <em>first</em> cyan bulb and use <strong>+/- .005s Bump</strong> buttons on the Delay Box to dial dead-on .000 lights.</p>`
     },
     {
       title: '3. Physics & Traction',
       body: `<h3>The 60-Foot Dictates Everything</h3>
       <p>Every 0.10s shaved off your 60-foot time is worth 0.15s–0.20s at the 1/4-mile stripe.</p>
       <ul>
-        <li><strong>Burnout Box:</strong> Heat tires into the <strong>145°F–185°F</strong> emerald window.</li>
-        <li><strong>Tire Pressure:</strong> Drop PSI on big slicks and drag radials (10–14 PSI) for maximum hook.</li>
-        <li><strong>Drivetrain:</strong> AWD launches hardest; RWD relies on weight transfer and 4-link suspension; FWD unloads the front tires on launch.</li>
+        <li><strong>Burnout Box:</strong> Heat tires into the <strong>145°F–185°F</strong> emerald window. Over 190°F gets greasy.</li>
+        <li><strong>Tire Pressure:</strong> Drop PSI (10–14 PSI on slicks/radials) for maximum wrinkle-wall bite.</li>
+        <li><strong>Drivetrain:</strong> AWD hooks hardest; RWD needs 4-link weight transfer; FWD requires careful launch RPM control.</li>
       </ul>`
     },
     {
       title: '4. Engine, Boost & Fuel',
       body: `<h3>Don't Window the Block</h3>
-      <p>Cranking Target Boost PSI or spraying huge Nitrous on a stock bottom end or pump gas spikes your <strong>Engine Stress</strong> meter. Above 18% stress, you risk grenading the motor mid-pass.</p>
-      <p>Keep <em>Engine Block</em>, <em>Intercooling</em>, and <em>Fuel System</em> within 2–3 tiers of your <em>Forced Induction</em> and <em>Nitrous</em> tiers.</p>`
+      <p>Pushing Target Boost PSI or Nitrous past your Block or Fuel tier spikes <strong>Engine Stress</strong>. Above 18% stress, you risk grenading the motor mid-pass.</p>
+      <p>Keep <em>Engine Block</em>, <em>Intercooling</em>, and <em>Fuel System</em> within 2–3 tiers of <em>Forced Induction</em> and <em>Nitrous</em>.</p>`
     },
     {
       title: '5. Transmission & Gear Tuning',
       body: `<h3>Dialing the Traps</h3>
-      <p>Cross the 1,320-foot finish line just below redline in top gear. If you bounce off the rev limiter (pulsing Royal Purple shift light) early, lower your <strong>Final Drive</strong> numerically (e.g., 4.10 to 3.55).</p>
-      <p>Above 1,500 HP, swap to a <strong>Built TH400</strong> or <strong>Race Powerglide</strong> for fewer shifts and transbrake launches.</p>`
+      <p>Aim to cross the 1,320-foot finish line just below redline in top gear. If you hit the rev limiter (pulsing Royal Purple) before the stripe, lower your <strong>Final Drive</strong> numerically.</p>
+      <p>Above 1,500+ HP, switch to a <strong>Built TH400 (3-Speed)</strong> or <strong>Race Powerglide (2-Speed w/ Transbrake)</strong>.</p>`
     },
     {
       title: '6. Body Kits & Aero',
-      body: `<h3>Fighting the Air Wall Above 140 MPH</h3>
-      <p>Aerodynamic drag scales with velocity squared. Cut drag with <strong>Top Secret</strong> or <strong>Pro-Mod Carbon</strong> bodywork.</p>
-      <p><strong>200+ MPH Parachute Rule:</strong> Any pass trapping 200+ MPH without a Parachute Pack (Pro-Mod Kit or Aero Tier 15+) sends you into the sand trap (-$4,500 recovery).</p>`
+      body: `<h3>Fighting Air Above 140 MPH</h3>
+      <p>Aerodynamic drag climbs with the square of velocity. Cut drag with <strong>Top Secret</strong> or <strong>Pro-Mod Carbon</strong> aero.</p>
+      <p><strong>200+ MPH Parachute Rule:</strong> Trapping 200+ MPH without a Parachute Pack (Pro-Mod Kit or Aero T15+) puts you in the sand trap for a $4,500 recovery fee.</p>`
     },
     {
-      title: '7. The 20x25 Upgrade Matrix',
+      title: '7. 20x25 Upgrade & Skill Matrix',
       body: `<h3>Smart Build Order</h3>
       <ol>
-        <li><strong>Tires &amp; Suspension first:</strong> Hook the power you already have.</li>
+        <li><strong>Tires &amp; Suspension:</strong> Hook the power you already make.</li>
         <li><strong>Block + Fuel + ECU:</strong> Build a safe foundation before turning up boost.</li>
-        <li><strong>Transmission &amp; Clutch:</strong> Watch Drivetrain Stress so torque doesn't snap axles.</li>
-        <li><strong>Weight Reduction &amp; Aero:</strong> Free speed that doesn't stress the motor.</li>
+        <li><strong>Transmission &amp; Clutch:</strong> Watch Drivetrain Stress—raw torque snaps stock gearsets.</li>
+        <li><strong>Weight &amp; Aero:</strong> Free ET without stressing the motor.</li>
       </ol>`
     },
     {
-      title: '8. Police Impound & Flipping',
-      body: `<h3>Buy Low at Impound, Flip High Underground</h3>
-      <p><strong>POLICE IMPOUND</strong> offers straight fixed buyouts at 33% to 99% off on a fast 25–35 second rotation. Grab pulsing Royal Purple <em>Evidence Locker</em> drops whenever they appear.</p>
-      <p>Restore to Mint, fit a <strong>Brand-Synergy Body Kit</strong> (RWB on Porsche, Rocket Bunny on Stagea/S15, Spoon on EG6), run one pass for a <strong>Verified Time Slip</strong>, and flip it on the <strong>UNDERGROUND MARKET</strong> during a matching Weekly Trend.</p>`
+      title: '8. Impound & Underground Flipping',
+      body: `<h3>Buy Straight at Impound, Flip High Underground</h3>
+      <p><strong>POLICE IMPOUND</strong> offers straight fixed buyouts at 33%–99% off on ~30-second timers. Grab steals before they rotate out.</p>
+      <p><strong>UNDERGROUND MARKET</strong> has <strong>no buyouts</strong>: standard sales run 110%–200%, Bid Wars reach 300%–500%, Frenzies hit 500%–800%, and Ultra-Rare Whales can drive bids up to the <strong>1000% cap</strong>. Restore to Mint, fit a Brand-Synergy kit, and attach a Verified Time Slip to boost your odds.</p>`
     },
     {
-      title: '9. Ladder, Shop Empire & Registry',
-      body: `<h3>Long-Term Progression</h3>
+      title: '9. 50-Rival Ladder & 100-Car Registry',
+      body: `<h3>Long-Term Empire</h3>
       <ul>
-        <li><strong>50 Rivals / 5 Leagues:</strong> Climb from 13s Street Legal to 4s Pro-Mod Unlimited. Every 10th rank is a Pink-Slip League Boss.</li>
-        <li><strong>4 to 30 Bays &amp; Crew:</strong> Expand bays and level your Impound Scout, Master Fabricator, Chassis Tuner, and Underground Broker.</li>
-        <li><strong>Registry &amp; Dynasty Prestige:</strong> Track all 30 chassis through the 9s–5s clubs, then Prestige for +35% permanent income.</li>
+        <li><strong>5 Leagues / 50 Rivals:</strong> Climb from 13s Street Legal to 4s Pro-Mod Unlimited. Every 10th rank is a Pink-Slip Boss.</li>
+        <li><strong>100-Bay Compound:</strong> Start with 4 bays and expand to 100 bays to collect all 100 cars across JDM, Euro, Exotics, American Muscle, and Classics.</li>
+        <li><strong>Dynasty Prestige:</strong> Conquer all 50 rivals to Prestige for a permanent +35% income multiplier.</li>
       </ul>`
     },
     {
-      title: '10. God Mode Reference',
-      body: `<h3>Unchained Sandbox Telemetry</h3>
-      <p>Open <strong>⚡ GOD MODE</strong> for instant cash, Infinite Cash, Unlock All 30 Cars, Max 30 Bays &amp; Crew, Max All 20 Categories to T25, Force-Spawn 99% Off Impound Lots, 100x Buyer Hype, 1x–100x Power Multiplier, Glue Track, Zero Aero, Zero Weight, Auto-God Driver Bot, and the 1-Second Quarter-Mile Preset.</p>`
+      title: '10. God Mode Sandbox Reference',
+      body: `<h3>Unchained Sandbox Controls</h3>
+      <p>Open <strong>⚡ GOD MODE</strong> to inject cash, unlock all 100 cars, max all 100 bays and crew, max all 20 categories to Tier 25, force-spawn 99% off Impound lots, freeze timers, trigger 100x Buyer Hype, or run the <strong>1-Second Sound Barrier Preset</strong>.</p>`
     }
   ];
 
@@ -3327,40 +3537,39 @@
     el.innerHTML = `
       <div class="panel">
         <div class="panel-title">DEAD HOOK MANUAL (10 CHAPTERS)</div>
-        <div style="margin-bottom:10px;">
-          <label>Select Chapter</label>
-          <select id="man-sel">
-            ${MANUAL_CHAPTERS.map((c, i) => `<option value="${i}" ${i===idx?'selected':''}>${c.title}</option>`).join('')}
-          </select>
+        <div class="sub-tabs">
+          ${MANUAL_CHAPTERS.map((c, i) => `<button class="sub-btn ${i===idx?'active':''}" data-mch="${i}">${c.title}</button>`).join('')}
         </div>
         <div class="manual-body">${ch.body}</div>
       </div>
     `;
-    document.getElementById('man-sel').onchange = e => {
-      S.ui.manualChap = parseInt(e.target.value, 10);
+    el.querySelectorAll('[data-mch]').forEach(b => b.onclick = () => {
+      S.ui.manualChap = parseInt(b.dataset.mch, 10);
       renderManualTab();
-    };
+    });
   }
 
-  /* --- TAB 9: SAVE & SYSTEM --- */
+  /* --- TAB 9: SAVE & SYSTEM (TWO-CLICK HARD RESET, ZERO confirm()) --- */
   function renderSystemTab() {
     const el = document.getElementById('tab-system');
     el.innerHTML = `
       <div class="layout-2">
         <div class="panel">
           <div class="panel-title">AUTO-SAVE MANAGER</div>
-          <p class="text-muted" style="font-size:12px;margin:0 0 10px;">Auto-saves to localStorage (<code>dead_hook_save_v1</code>) after every pass, practice hit, purchase, tune, and flip.</p>
+          <p class="text-muted" style="font-size:12px;margin:0 0 10px;">Your career auto-saves to localStorage after every pass, practice hit, purchase, tune, and sale.</p>
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
-            <button class="btn btn-emerald btn-block" id="sys-save">FORCE SAVE NOW</button>
-            <button class="btn btn-cyan btn-block" id="sys-export">EXPORT SAVE JSON</button>
-            <button class="btn btn-purple btn-block ${resetConfirmArmed ? 'pulse-purple' : ''}" id="sys-reset">${resetConfirmArmed ? 'TAP AGAIN TO CONFIRM WIPE' : 'HARD RESET CAREER'}</button>
+            <div class="stat-grid-2">
+              <button class="btn btn-emerald btn-block" id="sys-save">FORCE SAVE NOW</button>
+              <button class="btn btn-cyan btn-block" id="sys-export">EXPORT SAVE JSON</button>
+            </div>
+            <button class="btn btn-purple btn-block" id="sys-reset">${resetConfirmArmed ? 'CLICK AGAIN TO CONFIRM WIPE' : 'HARD RESET CAREER'}</button>
           </div>
-          <textarea id="sys-json" rows="6" placeholder="Exported JSON appears here, or paste JSON and tap Import..."></textarea>
+          <textarea id="sys-json" rows="6" placeholder="Exported JSON appears here, or paste save JSON and tap Import..."></textarea>
           <button class="btn btn-teal btn-block" id="sys-import" style="margin-top:8px;">IMPORT SAVE FROM TEXT BOX</button>
         </div>
 
         <div class="panel">
-          <div class="panel-title">CAREER TELEMETRY</div>
+          <div class="panel-title">CAREER TELEMETRY SUMMARY</div>
           <div class="stat-kv"><span>Total 1/4-Mile Passes</span><span>${S.stats.passes}</span></div>
           <div class="stat-kv"><span>Race Record (W / L)</span><span>${S.stats.wins} / ${S.stats.losses}</span></div>
           <div class="stat-kv"><span>Total Jump-Start Fouls</span><span class="text-purple">${S.stats.fouls}</span></div>
@@ -3368,21 +3577,25 @@
           <div class="stat-kv"><span>Total Cars Flipped</span><span>${S.stats.flipCount}</span></div>
           <div class="stat-kv"><span>Total Flip Revenue</span><span class="text-emerald">${fmt$(S.stats.flipRevenue)}</span></div>
           <div class="stat-kv"><span>Practice Tree Hits</span><span>${S.practice.totalHits}</span></div>
+          <div class="stat-kv"><span>Master Registry</span><span class="text-cyan">${Object.keys(S.registry).length} / ${CARS_DB.length}</span></div>
         </div>
       </div>
     `;
-    document.getElementById('sys-save').onclick = () => { saveState(); toast('Career saved!', 'emerald'); };
+    document.getElementById('sys-save').onclick = () => { saveState(); toast('Career saved to localStorage!', 'emerald'); };
     document.getElementById('sys-export').onclick = () => {
-      document.getElementById('sys-json').value = JSON.stringify(S);
-      toast('Save JSON exported.', 'emerald');
+      const ta = document.getElementById('sys-json');
+      ta.value = JSON.stringify(S);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      toast('Save JSON exported (and copied if allowed).', 'emerald');
     };
     document.getElementById('sys-import').onclick = () => {
       try {
         const obj = JSON.parse(document.getElementById('sys-json').value);
-        if (!obj || !Array.isArray(obj.garage)) throw new Error('Invalid');
-        S = { ...defaultState(), ...obj, bays: Math.max(4, obj.bays || 4) };
+        if (!obj || !Array.isArray(obj.garage)) throw new Error('Invalid save');
+        S = { ...defaultState(), ...obj };
         saveState(); updateHud();
-        toast('Save imported!', 'emerald');
+        toast('Save imported successfully!', 'emerald');
         renderSystemTab();
       } catch (e) {
         toast('Invalid Save JSON!', 'purple');
@@ -3391,22 +3604,21 @@
     document.getElementById('sys-reset').onclick = () => {
       if (!resetConfirmArmed) {
         resetConfirmArmed = true;
-        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        clearTimeout(resetConfirmTimer);
         resetConfirmTimer = setTimeout(() => {
           resetConfirmArmed = false;
           if (currentTab === 'system') renderSystemTab();
         }, 4500);
-        toast('Tap HARD RESET again within 4s to wipe career.', 'purple');
         renderSystemTab();
         return;
       }
       resetConfirmArmed = false;
-      if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
-      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      clearTimeout(resetConfirmTimer);
+      localStorage.removeItem(SAVE_KEY);
       S = defaultState();
       refreshImpoundLots(false);
       saveState(); updateHud();
-      toast('Career wiped. Back to your 4-Bay Garage!', 'purple');
+      toast('Career wiped. Back to the 4-Bay Garage!', 'purple');
       switchTab('strip');
     };
   }
@@ -3422,31 +3634,37 @@
         <div class="panel" style="border-color:var(--purple);">
           <div class="panel-title"><span class="text-purple">⚡ ECONOMY &amp; INVENTORY</span></div>
           <div class="stat-grid-3" style="margin-bottom:8px;">
-            <button class="btn btn-emerald" id="gm-100k">+$100K</button>
-            <button class="btn btn-emerald" id="gm-10m">+$10M</button>
-            <button class="btn btn-emerald" id="gm-1b">+$1B</button>
+            <button class="btn btn-emerald btn-block" id="gm-100k">+$100K</button>
+            <button class="btn btn-emerald btn-block" id="gm-10m">+$10M</button>
+            <button class="btn btn-emerald btn-block" id="gm-1b">+$1B</button>
+          </div>
+          <div class="pill-row" style="margin-bottom:8px;">
+            ${tog('infiniteCash', 'Infinite Cash', g.infiniteCash)}
+            ${tog('freeParts', 'Free Parts & Kits', g.freeParts)}
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${tog('infiniteCash', 'Infinite Cash', g.infiniteCash)}
-            ${tog('freeParts', 'All Kits/Swaps/Parts Free', g.freeParts)}
-            <button class="btn btn-cyan btn-block" id="gm-all30">UNLOCK ALL 30 CARS (MINT)</button>
-            <button class="btn btn-cyan btn-block" id="gm-maxshop">MAX 30 BAYS &amp; MAX CREW</button>
-            <button class="btn btn-purple btn-block" id="gm-max20">MAX ACTIVE CAR + ALL 20 CATS T25</button>
+            <button class="btn btn-cyan btn-block" id="gm-all100">UNLOCK ALL ${CARS_DB.length} CARS (MINT)</button>
+            <button class="btn btn-cyan btn-block" id="gm-maxshop">MAX ${MAX_BAYS} BAYS &amp; MAX CREW</button>
+            <button class="btn btn-purple btn-block" id="gm-max20">MAX ACTIVE CAR + ALL 20 CATS TO T25</button>
           </div>
         </div>
 
         <div class="panel" style="border-color:var(--purple);">
-          <div class="panel-title"><span class="text-purple">⚡ AUCTION &amp; MARKET CHAOS</span></div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="panel-title"><span class="text-purple">⚡ IMPOUND &amp; MARKET CHAOS</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
             <button class="btn btn-purple btn-block" id="gm-spawn99">FORCE-SPAWN 99% OFF IMPOUND LOT</button>
-            ${tog('freezeAuctions', 'Freeze Timers', g.freezeAuctions)}
-            ${tog('hype100x', '100x Buyer Hype', g.hype100x)}
+            <div class="pill-row">
+              ${tog('freezeAuctions', 'Freeze Timers', g.freezeAuctions)}
+              ${tog('hype100x', '100x Buyer Hype', g.hype100x)}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
             <select id="gm-trend-sel">
               ${MARKET_TRENDS.map(t => `<option value="${t.id}" ${S.trendId===t.id?'selected':''}>${t.name}</option>`).join('')}
             </select>
             <div class="stat-grid-2">
-              <button class="btn btn-teal" id="gm-set-trend">FORCE TREND</button>
-              <button class="btn" id="gm-nextwk">ADVANCE WEEK</button>
+              <button class="btn btn-teal btn-block" id="gm-set-trend">FORCE TREND</button>
+              <button class="btn btn-block" id="gm-nextwk">ADVANCE WEEK</button>
             </div>
           </div>
         </div>
@@ -3454,31 +3672,31 @@
         <div class="panel" style="border-color:var(--purple);">
           <div class="panel-title"><span class="text-purple">⚡ PHYSICS BREAKERS</span></div>
           <div style="margin-bottom:10px;">
-            <label>Power Multiplier: <strong class="text-purple mono" id="gm-pmult-val">${g.powerMult}x</strong></label>
+            <label>Power Multiplier: <strong class="text-purple mono" id="gm-pmult-v">${g.powerMult}x</strong></label>
             <input type="range" id="gm-pmult" min="1" max="100" step="1" value="${g.powerMult}">
           </div>
-          <div class="stat-grid-2" style="margin-bottom:10px;">
+          <div class="pill-row" style="margin-bottom:10px;">
             ${tog('glueTrack', 'Glue Track', g.glueTrack)}
             ${tog('zeroAero', 'Zero Aero', g.zeroAero)}
-            ${tog('zeroWeight', '100lb Weight', g.zeroWeight)}
+            ${tog('zeroWeight', '100lb Chassis', g.zeroWeight)}
             ${tog('infiniteNos', 'Infinite NOS', g.infiniteNos)}
             ${tog('indestructible', 'Indestructible', g.indestructible)}
             ${tog('godBot', 'Auto-God Bot', g.godBot)}
           </div>
-          <button class="btn btn-purple btn-block" id="gm-mach">⚡ 1-SECOND QUARTER-MILE PRESET</button>
+          <button class="btn btn-purple btn-block" id="gm-mach">⚡ 1-SECOND SOUND BARRIER PRESET</button>
         </div>
 
         <div class="panel" style="border-color:var(--purple);">
           <div class="panel-title"><span class="text-purple">⚡ PROGRESSION &amp; SLIP FORGER</span></div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <button class="btn btn-cyan btn-block" id="gm-opttemp">INSTANT OPTIMAL TIRE TEMP</button>
-            <button class="btn btn-cyan btn-block" id="gm-unlock50">UNLOCK ALL 50 LADDER RIVALS</button>
-            <div class="stat-grid-2">
-              <div><label>Forge ET (s)</label><input type="number" id="gm-forge-et" value="5.000" step="0.1"></div>
-              <div><label>Forge MPH</label><input type="number" id="gm-forge-mph" value="275" step="5"></div>
-            </div>
-            <button class="btn btn-emerald btn-block" id="gm-forge">FORGE VERIFIED TIME SLIP</button>
+          <div class="stat-grid-2" style="margin-bottom:10px;">
+            <button class="btn btn-cyan btn-block" id="gm-opttemp">OPTIMAL TIRE TEMP</button>
+            <button class="btn btn-cyan btn-block" id="gm-unlock50">UNLOCK 50 RIVALS</button>
           </div>
+          <div class="stat-grid-2" style="margin-bottom:8px;">
+            <div><label>Forged ET (s)</label><input type="number" id="gm-forge-et" value="5.000" step="0.1"></div>
+            <div><label>Forged MPH</label><input type="number" id="gm-forge-mph" value="275" step="5"></div>
+          </div>
+          <button class="btn btn-emerald btn-block" id="gm-forge">FORGE VERIFIED TIME SLIP ON ACTIVE CAR</button>
         </div>
       </div>
     `;
@@ -3488,11 +3706,11 @@
       S.god[k] = !S.god[k];
       saveState(); updateHud(); renderGodTab();
     });
-    document.getElementById('gm-100k').onclick = () => { S.cash += 1e5; saveState(); updateHud(); };
-    document.getElementById('gm-10m').onclick = () => { S.cash += 1e7; saveState(); updateHud(); };
-    document.getElementById('gm-1b').onclick = () => { S.cash += 1e9; saveState(); updateHud(); };
-    document.getElementById('gm-all30').onclick = () => {
-      S.bays = 30;
+    document.getElementById('gm-100k').onclick = () => { S.cash += 1e5; saveState(); updateHud(); toast('+$100,000', 'emerald'); };
+    document.getElementById('gm-10m').onclick = () => { S.cash += 1e7; saveState(); updateHud(); toast('+$10,000,000', 'emerald'); };
+    document.getElementById('gm-1b').onclick = () => { S.cash += 1e9; saveState(); updateHud(); toast('+$1,000,000,000', 'emerald'); };
+    document.getElementById('gm-all100').onclick = () => {
+      S.bays = MAX_BAYS;
       CARS_DB.forEach(c => {
         if (!S.garage.some(x => x.carId === c.id)) {
           const nc = makeCarInstance(c.id, { condition: 'Mint' });
@@ -3501,12 +3719,12 @@
         }
       });
       checkAchievements(); saveState(); updateHud();
-      toast('Unlocked all 30 chassis in Mint condition!', 'emerald');
+      toast('Unlocked all ' + CARS_DB.length + ' chassis in Mint condition!', 'emerald');
     };
     document.getElementById('gm-maxshop').onclick = () => {
-      S.bays = 30;
+      S.bays = MAX_BAYS;
       CREW_DB.forEach(cr => S.crew[cr.id] = cr.maxLvl);
-      saveState(); updateHud(); toast('30-Bay Compound & Max Crew unlocked!', 'emerald');
+      saveState(); updateHud(); toast(MAX_BAYS + '-Bay Compound & Max Crew unlocked!', 'emerald');
     };
     document.getElementById('gm-max20').onclick = () => {
       const car = getActiveCar();
@@ -3533,16 +3751,15 @@
     document.getElementById('gm-nextwk').onclick = () => advanceWeek(false);
     document.getElementById('gm-pmult').oninput = e => {
       S.god.powerMult = parseInt(e.target.value, 10);
-      const v = document.getElementById('gm-pmult-val');
-      if (v) v.textContent = S.god.powerMult + 'x';
-      updateHud();
+      const lbl = document.getElementById('gm-pmult-v');
+      if (lbl) lbl.textContent = S.god.powerMult + 'x';
+      saveState(); updateHud();
     };
-    document.getElementById('gm-pmult').onchange = () => { saveState(); };
     document.getElementById('gm-mach').onclick = () => {
       S.god.powerMult = 100; S.god.glueTrack = true; S.god.zeroAero = true;
       S.god.zeroWeight = true; S.god.infiniteNos = true; S.god.indestructible = true; S.god.godBot = true;
       saveState(); updateHud(); renderGodTab();
-      toast('MACH-1 PRESET ENGAGED!', 'purple');
+      toast('MACH-1 PRESET ENGAGED! Go run a 1-second 1/4 mile!', 'purple');
     };
     document.getElementById('gm-opttemp').onclick = () => { RACE.tireTemp = 165; toast('Tire Temp set to 165°F!', 'emerald'); };
     document.getElementById('gm-unlock50').onclick = () => { S.ladderRank = 51; checkAchievements(); saveState(); toast('All 50 Ladder Rivals unlocked!', 'emerald'); };
@@ -3559,7 +3776,7 @@
   }
 
   /* =========================================================================
-     8. NAVIGATION & KEYBOARD HOTKEYS
+     8. NAVIGATION, KEYBOARD HOTKEYS & BOOT
      ========================================================================= */
 
   function switchTab(tab) {
@@ -3601,13 +3818,9 @@
   });
 
   /* BOOT */
-  try {
-    if (!S.impoundLots.length) refreshImpoundLots(false);
-    updateHud();
-    switchTab('strip');
-  } catch (err) {
-    toast('Init error: ' + err.message, 'purple');
-  }
+  if (!S.impoundLots.length) refreshImpoundLots(false);
+  updateHud();
+  switchTab('strip');
 })();
 </script>
 </body>
